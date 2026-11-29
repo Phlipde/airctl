@@ -1,0 +1,60 @@
+package app.airctl.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+/** Error, permission and connection controls shared by both tabs. */
+@Composable
+fun StatusHeader(state: UiState, vm: EarbudsViewModel, onRequestPermission: () -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        state.error?.let { msg ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
+                    TextButton(onClick = vm::dismissError) { Text("OK") }
+                }
+            }
+        }
+        if (!state.hasPermission) {
+            Text(
+                "Die App braucht die Berechtigung „Geräte in der Nähe“, um die gekoppelten Earbuds anzusprechen.",
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Button(onClick = onRequestPermission, modifier = Modifier.padding(vertical = 8.dp)) { Text("Berechtigung erteilen") }
+            return@Column
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+            Text(
+                state.selected?.name ?: "Kein Gerät gewählt",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            if (state.connected) {
+                OutlinedButton(onClick = { vm.disconnect() }) { Text("Trennen") }
+            } else {
+                Button(onClick = vm::connect, enabled = state.selected != null && !state.busy) {
+                    Text(if (state.busy) "Verbinde …" else "Verbinden")
+                }
+            }
+        }
+    }
+}

@@ -20,11 +20,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import app.airctl.ui.ConsoleScreen
-import app.airctl.ui.ConsoleViewModel
+import app.airctl.ui.ControlScreen
+import app.airctl.ui.StatusHeader
+import app.airctl.ui.EarbudsViewModel
 
 class MainActivity : ComponentActivity() {
-    private val vm: ConsoleViewModel by viewModels()
+    private val vm: EarbudsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,17 +50,32 @@ class MainActivity : ComponentActivity() {
                 onPauseOrDispose { }
             }
             MaterialTheme(colorScheme = scheme) {
-                Scaffold(Modifier.fillMaxSize()) { inner ->
-                    ConsoleScreen(
-                        state = state,
-                        vm = vm,
-                        contentPadding = inner,
-                        onRequestPermission = { permission.launch(Manifest.permission.BLUETOOTH_CONNECT) },
-                        onShareLog = {
-                            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, vm.logText())
-                            startActivity(Intent.createChooser(send, "Log teilen"))
-                        },
-                    )
+                var tab by rememberSaveable { mutableIntStateOf(0) }
+                Scaffold(
+                    Modifier.fillMaxSize(),
+                    topBar = {
+                        Column(Modifier.statusBarsPadding()) {
+                            PrimaryTabRow(selectedTabIndex = tab) {
+                                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Steuerung") })
+                                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Debug") })
+                            }
+                            StatusHeader(state, vm) { permission.launch(Manifest.permission.BLUETOOTH_CONNECT) }
+                        }
+                    },
+                ) { inner ->
+                    when {
+                        !state.hasPermission -> Unit
+                        tab == 0 -> ControlScreen(state, vm, inner)
+                        else -> ConsoleScreen(
+                            state = state,
+                            vm = vm,
+                            contentPadding = inner,
+                            onShareLog = {
+                                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, vm.logText())
+                                startActivity(Intent.createChooser(send, "Log teilen"))
+                            },
+                        )
+                    }
                 }
             }
         }

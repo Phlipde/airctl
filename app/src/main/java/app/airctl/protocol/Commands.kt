@@ -4,7 +4,7 @@ package app.airctl.protocol
 class Command(val label: String, val v2: Int, val writes: Boolean = false, val payload: () -> ByteArray = { ByteArray(0) })
 
 object Commands {
-    private fun unixTime(): ByteArray {
+    fun unixTime(): ByteArray {
         val t = (System.currentTimeMillis() / 1000).toInt()
         return byteArrayOf((t shr 24).toByte(), (t shr 16).toByte(), (t shr 8).toByte(), t.toByte())
     }

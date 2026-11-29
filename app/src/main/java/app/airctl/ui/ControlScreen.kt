@@ -1,0 +1,194 @@
+package app.airctl.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.airctl.protocol.Battery
+import app.airctl.protocol.Codes
+import app.airctl.protocol.EarbudState
+import app.airctl.protocol.Gesture
+
+@Composable
+fun ControlScreen(state: UiState, vm: EarbudsViewModel, contentPadding: PaddingValues) {
+    val e = state.earbuds
+    val on = state.connected
+    LazyColumn(
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(horizontal = 16.dp),
+    ) {
+        item { BatteryCard(e, on, vm::refreshBattery) }
+        item { AncCard(e, on, vm::setAnc) }
+        item { EqCard(e, on, vm::setEq) }
+        if (e.gestures.isNotEmpty()) item { GestureCard(e.gestures, on, vm::setGesture) }
+        e.batteryProtect?.let { protect ->
+            item {
+                SectionCard("Optimiertes Laden") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Lädt die Earbuds je nach Nutzung zunächst nur bis ca. 80 %, um den Akku zu schonen.",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = protect, onCheckedChange = vm::setBatteryProtect, enabled = on)
+                    }
+                }
+            }
+        }
+        if (e.devices.isNotEmpty()) item { DevicesCard(e) }
+        e.firmware?.let { item { Text("Firmware: $it", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 16.dp)) } }
+    }
+}
+
+@Composable
+private fun SectionCard(title: String, content: @Composable () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit) = SectionCard("Akku") {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BatteryValue("Links", e.left, Modifier.weight(1f))
+        BatteryValue("Rechts", e.right, Modifier.weight(1f))
+        BatteryValue("Case", e.case, Modifier.weight(1f))
+    }
+    TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
+}
+
+@Composable
+private fun BatteryValue(label: String, b: Battery?, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.labelMedium)
+        Text(b?.let { "${it.percent} %" } ?: "–", style = MaterialTheme.typography.headlineSmall)
+        if (b?.charging == true) Text("lädt", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+private fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) = SectionCard("Klangmodus") {
+    val modes = Codes.ancModes.entries.toList()
+    val anc = e.anc
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modes.forEachIndexed { i, (code, label) ->
+            SegmentedButton(
+                selected = anc?.mode == code,
+                onClick = { onSet(code, if (code == Codes.ANC_ON) anc?.level?.takeIf { anc.mode == code } ?: 100 else 100) },
+                shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                enabled = enabled,
+            ) { Text(if (code == Codes.ANC_ON) "ANC" else label) }
+        }
+    }
+    if (anc?.mode == Codes.ANC_ON) {
+        // Local value while dragging; the command goes out once on release
+        var level by remember(anc.level) { mutableFloatStateOf(anc.level.toFloat()) }
+        Text("Stärke ${level.toInt()} %", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
+        Slider(
+            value = level,
+            onValueChange = { level = it },
+            onValueChangeFinished = { onSet(Codes.ANC_ON, level.toInt()) },
+            valueRange = 0f..100f,
+            enabled = enabled,
+            modifier = Modifier.semantics { contentDescription = "ANC-Stärke" },
+        )
+    }
+}
+
+@Composable
+private fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) = SectionCard("Klang") {
+    val presets = Codes.eqPresets.filterKeys { e.eqPresets.isEmpty() || it in e.eqPresets }
+    for ((id, label) in presets) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+                .selectable(selected = e.eqPreset == id, enabled = enabled, role = Role.RadioButton) { onSet(id) }
+                .padding(vertical = 4.dp),
+        ) {
+            RadioButton(selected = e.eqPreset == id, onClick = null, enabled = enabled)
+            Spacer(Modifier.width(8.dp))
+            Text(label)
+        }
+    }
+}
+
+@Composable
+private fun GestureCard(gestures: List<Gesture>, enabled: Boolean, onSet: (Gesture) -> Unit) = SectionCard("Tippen") {
+    for (g in gestures) {
+        var open by remember { mutableStateOf(false) }
+        val current = Codes.gestureActions[g.action] ?: "Andere (0x%02X)".format(g.action)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${if (g.side == 1) "Links" else "Rechts"} · ${if (g.tap == 2) "2×" else "3×"} tippen",
+                modifier = Modifier.weight(1f),
+            )
+            Box {
+                TextButton(onClick = { open = true }, enabled = enabled) { Text(current) }
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    for ((code, label) in Codes.gestureActions) {
+                        DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onSet(g.copy(action = code)) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+// LED colour index as seen in the official app's device list (1..4)
+private val ledColors = mapOf(1 to Color(0xFFF5A623), 2 to Color(0xFF5B5BF0), 3 to Color(0xFFE8E04A), 4 to Color(0xFFF08BC0))
+
+@Composable
+private fun DevicesCard(e: EarbudState) = SectionCard("Verbundene Geräte") {
+    for (d in e.devices) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+            Box(Modifier.size(10.dp).background(ledColors[d.color] ?: Color.Gray, CircleShape))
+            Spacer(Modifier.width(12.dp))
+            Text(d.name, modifier = Modifier.weight(1f))
+            Text(
+                when (d.state) { 3 -> "aktiv"; 2 -> "verbunden"; else -> "nicht verbunden" },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

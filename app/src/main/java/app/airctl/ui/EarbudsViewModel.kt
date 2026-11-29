@@ -9,7 +9,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.airctl.protocol.Command
+import app.airctl.protocol.Anc
+import app.airctl.protocol.Commands
 import app.airctl.protocol.Decoder
+import app.airctl.protocol.EarbudState
+import app.airctl.protocol.Gesture
+import app.airctl.protocol.Setters
 import app.airctl.protocol.FrameParser
 import app.airctl.protocol.Gaia
 import app.airctl.protocol.hex
@@ -38,16 +43,18 @@ data class UiState(
     val error: String? = null,
     val writesEnabled: Boolean = false,
     val log: List<LogEntry> = emptyList(),
+    val earbuds: EarbudState = EarbudState(),
 )
 
 @SuppressLint("MissingPermission") // every Bluetooth call is behind the hasPermission check in refresh()
-class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
+class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
 
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
     private var transport: ControlTransport? = null
     private var readJob: Job? = null
+    private var autoConnectTried = false
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
 
     fun refresh() {
@@ -70,8 +77,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 devices = devices,
                 selected = selected,
                 error = error ?: if (granted && devices.isNotEmpty() && selected == null)
-                    "Keine „AIR+ 3“ gekoppelt. Bitte in den Bluetooth-Einstellungen koppeln oder unten auswählen." else s.error,
+                    "Keine „AIR+ 3“ gekoppelt. Bitte in den Bluetooth-Einstellungen koppeln oder im Debug-Tab auswählen." else s.error,
             )
+        }
+        // Connect once on start; later reconnects stay manual so a busy channel does not loop
+        val s = _state.value
+        if (!autoConnectTried && s.selected != null && !s.connected && !s.busy) {
+            autoConnectTried = true
+            connect()
         }
     }
 
@@ -104,20 +117,48 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             transport = t
             note("Verbunden mit ${device.name}")
-            _state.update { it.copy(busy = false, connected = true) }
+            _state.update { it.copy(busy = false, connected = true, earbuds = EarbudState()) }
             readJob = launch {
                 val parser = FrameParser()
                 try {
                     t.incoming.collect { chunk ->
-                        for (p in parser.feed(chunk)) add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
+                        for (p in parser.feed(chunk)) {
+                            _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
+                            add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
+                        }
                     }
                 } catch (e: IOException) {
                     // socket closed: handled below
                 }
                 if (transport === t) disconnect("Verbindung getrennt.")
             }
+            // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
+            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x0344 to "001F")) {
+                sendFrame(v2, parseHex(payload), "Start")
+            }
         }
     }
+
+    fun refreshBattery() = sendFrame(0x0303, Commands.unixTime(), "Akku")
+
+    fun setAnc(mode: Int, level: Int) =
+        write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, level)) }
+
+    fun setEq(preset: Int) = write(Setters.eq(preset)) { it.copy(eqPreset = preset) }
+
+    fun setGesture(g: Gesture) = write(Setters.gesture(g)) { s ->
+        s.copy(gestures = s.gestures.map { if (it.side == g.side && it.tap == g.tap) g else it })
+    }
+
+    fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }
+
+    /** Confirmed writes get no state echo from the earbuds, so the UI updates optimistically. */
+    private fun write(cmd: Pair<Int, ByteArray>, update: (EarbudState) -> EarbudState) {
+        if (transport == null) return
+        _state.update { it.copy(earbuds = update(it.earbuds)) }
+        sendFrame(cmd.first, cmd.second, "UI")
+    }
+
 
     fun disconnect(reason: String = "Getrennt.") {
         readJob?.cancel()
