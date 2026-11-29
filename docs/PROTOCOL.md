@@ -20,7 +20,8 @@ Zwei Wege, die App nimmt je nach Verbindungszustand einen davon (`LSSDPNode.prot
 | Aussage | Status | Beleg |
 |---|---|---|
 | **Classic:** App öffnet RFCOMM mit Standard-SPP-UUID `00001101-0000-1000-8000-00805F9B34FB` | aus Code | `BluetoothDeviceExtKt.getSppUUID` (GAIA-Geräte → `SPP_UUID`), `BTService` ReadThread |
-| Das Gerät meldet `1101` nicht in seinen UUIDs → SDP-Suche nach `1101` könnte scheitern; dann wechselt die App auf BLE. Für unsere App zuerst `0000eb07-d102-11e1-9b23-00025b00a5a5` probieren, sonst `1101` | Vermutung | Geräte-UUIDs, `BlueToothUtil` Receiver (protocol 2 → 5) |
+| Offizielle App spricht mit dem AIR+ 3 über **RFCOMM (Classic)**, Serverkanal **1** (DLCI 3), nicht über BLE | **bestätigt** | Mitschnitt Pixel 7a, 2026-11-29 (L2CAP PSM 3, alle GAIA-Rahmen auf DLCI 3) |
+| Welche SDP-UUID die App für Kanal 1 auflöst, ist nicht ausgewertet (Gerät listet `1101` nicht, Verbindung klappt trotzdem). Unsere App: `1101` versuchen, dann `0000eb07-d102-11e1-9b23-00025b00a5a5` | Vermutung | Geräte-UUIDs |
 | SDP-Kennungen GAIA v3 (zur Erkennung): `a5a5005b-0200-239b-e111-02d107eb0000` / `0000eb07-d102-11e1-9b23-00025b00a5a5` | aus Code | `BlueToothUtil.GAIA_V3_UUID` |
 | **BLE:** GATT-Service `00001100-d102-11e1-9b23-00025b00a5a5`, Command (write) `00001101-…`, Response (notify) `00001102-d102-11e1-9b23-00025b00a5a5` | aus Code | `BlueToothUtil.UUID_GAIA_BLE_*`, `GaiaBleCommandController` |
 | Plan für unsere App: zuerst **RFCOMM** (kein Scan, keine Standort-Berechtigung, Earbuds sind ohnehin gekoppelt) | Entscheidung | – |
@@ -43,6 +44,8 @@ SOF Ver Flg Len Vendor Command             Checksum (nur wenn Flag 0x01)
 | Checksumme | XOR über alle vorherigen Bytes | aus Code |
 | **BLE:** GATT-Wert = derselbe Inhalt **ohne** die 4 Kopfbytes `FF 03 FL LN`, also `VV VV CC CC Payload` | aus Code | `GaiaBleCommandController.writeCommand2Air3` (`drop(4)`) |
 | GAIA v2 (andere Modelle): `FF 01 …`, Command-Feld = rohe v2-Nummer. Für AIR+ 3 nicht erwartet | aus Code | `GaiaPacketBREDR` |
+| SOF `FF`, Version `03`, Flags `00` (keine Checksumme), Länge = Payload-Länge, Vendor `034B`, Command-Bitaufbau inkl. Typ 0–3 | **bestätigt** | Mitschnitt: ~480 Rahmen in beide Richtungen fehlerfrei dekodiert (`snoop_gaia.py`) |
+| v2→v3-Umrechnung (`feature = (v2>>7)<<3`) | **bestätigt** | Mitschnitt: alle Befehls-IDs passen zu den App-Namen und Aktionen |
 
 ### Umrechnung der Libratone-Befehlsnummern (v2 → v3)
 Die App kennt intern 16-Bit-„v2“-Nummern (Liste unten) und rechnet sie um (`BTCommandToPacket.convertV2ForV3Rfcomm`):
@@ -54,18 +57,66 @@ Daraus: v2 `0x01xx` (< 0x180) → Feature `0x10`, v2 `0x018x–0x01FF` → Featu
 ### Antworten
 | Aussage | Status | Beleg |
 |---|---|---|
-| Antwort = gleicher Befehl mit Typ 2 (Command-Feld + `0x0100`), Notification Typ 1 (+ `0x0080`), Error Typ 3 | aus Code | `BTService.parseGAIAPacketV3` |
-| App setzt vor die Antwort-Payload ein Statusbyte `0x00` und wertet sie dann wie GAIA v2 aus | aus Code | `parseGAIAPacketV3` → `parseGAIAPacketCommon` |
+| Antwort = gleicher Befehl mit Typ 2 (Command-Feld + `0x0100`), Notification Typ 1 (+ `0x0080`), Error Typ 3 | **bestätigt** | Mitschnitt |
+| Auf der Leitung hat die Antwort-Payload **kein** Statusbyte; die Daten beginnen sofort (die App fügt `0x00` erst intern ein) | **bestätigt** | Mitschnitt (z. B. Akku-Antwort `64 64 32`) |
+| Schreibbefehle werden mit leerer Response quittiert | **bestätigt** | Mitschnitt (`0x0120`, `0x0104`, `0x0121`, `0x0126`) |
+| Nicht unterstützte Befehle: Error-Typ mit 1 Byte Code (`01`, `06` gesehen) | **bestätigt** | Mitschnitt (`0x030A` → `06`, `0x0358`/`0x0352`/`0x019A`/`0x0199` → `01`) |
+| Die App sendet mehrere Befehle direkt hintereinander, ohne auf Antworten zu warten | **bestätigt** | Mitschnitt (Startsequenz) |
 | Pakete mit anderem Vendor werden nur geloggt | aus Code | ebd. |
 
 ## Handshake / Authentifizierung
 | Aussage | Status | Beleg |
 |---|---|---|
-| Kein Handshake: nach `connect()` direkt Lese-/Schreib-Thread | Vermutung (im Code nichts gefunden) | `BTService` ReadThread |
+| Kein Handshake: nach `connect()` direkt Lese-/Schreib-Thread | aus Code + Mitschnitt (nur normale GET-Befehle zu Beginn gesehen) | `BTService` ReadThread |
 
 ## Befehle
 
-### Beispiel-Rahmen (Prüfwerte für Unit-Tests, alle **aus Code** berechnet, noch nicht im Mitschnitt gesehen)
+### Im Mitschnitt bestätigt (Pixel 7a, Libratone 8.3.1, Firmware-Antwort `80 00 01 15 01 00 01 15 00 00 00 3C`)
+Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine personenbezogenen Daten.
+
+**Akku** – `GET 0x0303`, App sendet 4 Byte Unix-Zeit (BE) mit. Antwort 3 Byte: links, rechts, Case; Bit7 = lädt, Bit0–6 = %. Gesehen: `64 64 32` = 100/100/50 % (passt zur App-Anzeige). **bestätigt**
+
+**ANC / Klangmodus** – `SET 0x0120` (SET_ANCV3), 5 Byte: `MM 00 00 LL 64`
+| Byte | Bedeutung | Status |
+|---|---|---|
+| MM | Modus: `01` = Transparenz/Umgebung, `03` = Geräuschreduzierung, `06` = Sport/Laufen | **bestätigt** |
+| LL | ANC-Stärke 0–100 (`00` = „Minimum“, `64` = „Maximal“; Stufen dazwischen sind nur App-Beschriftung des Reglers) | **bestätigt** |
+| Byte 2, 3 = `00`, Byte 5 = `64` | immer so gesendet, Bedeutung offen | Vermutung |
+- Lesen: `GET 0x01A0` → 6 Byte `MM 00 00 LL 64 05` (6. Byte offen). **bestätigt**
+- Earbuds melden Moduswechsel unaufgefordert: Notification `0x03F7` mit denselben 6 Byte. **bestätigt** (einmal kam `01 00 00 00 64 05`, Ursache offen)
+- Beim Ziehen des Reglers sendet die App viele `SET 0x0120` kurz hintereinander.
+
+**EQ / Klang-Presets** – `SET 0x0104` (SET_CURRENT_EQ), 1 Byte Preset-ID
+| ID | App-Preset | Status |
+|---|---|---|
+| `00` | 1 „natürlich/neutral“ | **bestätigt** |
+| `09` | 2 „kräftiger Bass“ | **bestätigt** |
+| `0A` | 3 „klarer Gesang“ | **bestätigt** |
+| `0D` | 4. Preset laut `GET 0x0305` (Antwort `00 09 0A 0D` = Liste unterstützter IDs) | Vermutung |
+- Lesen: `GET 0x0184` → `00 FE 01 00 00` (1. Byte = aktuelles Preset, Rest offen). **bestätigt** (1. Byte), Rest Vermutung
+
+**Tipp-Belegung** – `SET 0x0121` (SET_GESTURE_V2), 3 Byte: `Seite Tipp Aktion`
+| Feld | Werte | Status |
+|---|---|---|
+| Seite | `01` = links, `02` = rechts | **bestätigt** |
+| Tipp | `02` = Doppeltipp, `03` = Dreifachtipp | **bestätigt** |
+| Aktion | `02` = Play/Pause, `04` = Lautstärke −, `05` = Vorheriger Titel, `06` = Nächster Titel, `14` = Modusschalter „Noise Cancelling ↔ Sport“ | **bestätigt** |
+| Aktion (nicht gesehen) | Lautstärke +, Modusschalter Transparenz↔NC, Gerät wechseln, Sprachsteuerung, Aus | offen – vermutlich `03`, … (Vermutung) |
+- Lesen: `GET 0x01A1` → Liste von 3-Byte-Einträgen, z. B. `01 02 02 01 03 14 02 02 06 02 03 06`. **bestätigt**
+- `GET 0x033B` (GESTURE_CAPABILITY_V2) liefert die erlaubten Aktionen je Taste (Format offen).
+
+**Optimiertes Laden** – `SET 0x0126` (SET_SWITCHER_BAT_PROTECT): `01` an, `00` aus; lesen `GET 0x01A6` → `00`/`01`. **bestätigt**
+
+**Multipoint / Geräteliste** – Achtung, enthält Gerätenamen und MAC-Adressen
+- `GET 0x0344` (Payload `00 1F`) → Liste der gekoppelten Geräte mit Namen und MAC; `GET 0x0342` ohne MAC. **bestätigt** (Format im Detail offen)
+- `GET 0x0362` (MULTICONNECT_SWITCH) → `01`. **bestätigt**
+- `0x0351` (Farbe eines Geräts setzen) und `0x0343` (Gerät entfernen, Payload = 6 Byte MAC) gesehen. **bestätigt** – beide bleiben in unserer App gesperrt bzw. nur nach Rückfrage.
+- „Mit Gerät verbinden“ im Geräteschalter erzeugte **keinen** GAIA-Rahmen im Mitschnitt – Mechanismus offen.
+
+**Weitere bei App-Start gelesene Befehle** (Antworten gesehen, Bedeutung teils offen): `0x0301` Firmware, `0x0302`/`0x033A` Seriennummer(n), `0x0304` CURRENT_STATE (`80 20 08 01 20 00`), `0x0337` ALL_INFO (Sammelantwort, enthält u. a. Firmware + Akku), `0x019F` (`00 00`), `0x01A5` (`01 00`), `0x019D` (`00`), `0x035C` (`00 00 00 18 00 00`), `0x035F` (`03 3A`), `0x0188` WEAR_DETECT (`01`), `0x0309` EARBUD_ADDR (enthält MACs).
+Unaufgeforderte Notifications: `0x03D3`, `0x03D5`, `0x03F7` (ANC-Status), `0x03F8` – außer `0x03F7` Bedeutung offen.
+
+### Beispiel-Rahmen (Prüfwerte für Unit-Tests, berechnet; Aufbau im Mitschnitt bestätigt)
 | Zweck | v2 | v3-Command | Rahmen |
 |---|---|---|---|
 | Protokollversion lesen | `0x0300` | `0x6000` | `FF 03 00 00 03 4B 60 00` |
@@ -81,7 +132,7 @@ Daraus: v2 `0x01xx` (< 0x180) → Feature `0x10`, v2 `0x018x–0x01FF` → Featu
 ### Akkustand – Antwort-Payload
 | Aussage | Status | Beleg |
 |---|---|---|
-| 3 Bytes: links, rechts, Case; je Bit7 = lädt, Bit0–6 = Prozent | aus Code | `BTService.parseInformation` (Battery_Level, limit == 3) |
+| 3 Bytes: links, rechts, Case; je Bit7 = lädt, Bit0–6 = Prozent | **bestätigt** (Werte), Ladebit aus Code | `BTService.parseInformation` + Mitschnitt |
 | Case-Ladeflag erst ab Firmware ≥ 213 (AIR+ 3) bzw. ≥ 214 (3S) ausgewertet | aus Code | ebd. |
 | 1-Byte-Variante (ein Wert, Bit7 = lädt) für andere Modelle | aus Code | ebd. |
 

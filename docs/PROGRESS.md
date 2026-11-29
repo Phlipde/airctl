@@ -1,5 +1,7 @@
 ## Stand
-Phase 1 (Protokoll) zum großen Teil **aus Code** geklärt: AIR+ 3 = Qualcomm GAIA v3 über RFCOMM (SPP-UUID), Vendor Libratone 0x034B, Rahmenformat und Befehlsliste in `docs/PROTOCOL.md`. Noch nichts **bestätigt** – dafür fehlt der HCI-Mitschnitt.
+Phase 1 (Protokoll) abgeschlossen: GAIA v3 über RFCOMM Kanal 1, Vendor 0x034B. Im Mitschnitt **bestätigt**: Rahmenformat, Akku, ANC-Modus + Stärke, EQ-Presets, Tipp-Belegung, Optimiertes Laden, Multipoint-Liste (lesend). Details in `docs/PROTOCOL.md`.
+
+Mitschnitt-Weg: Samsung S25 liefert kein Snoop-Log ohne Root (Bugreport, dumpsys-btsnooz ohne ACL, SysDump alles erfolglos). Funktioniert hat ein **Pixel 7a**: Snoop „Aktiviert“ → `adb bugreport` → `FS/data/misc/bluetooth/logs/btsnoop_hci.log` → `research/scripts/snoop_gaia.py`. Bildschirmvideo-Zeitstempel im Dateinamen = **Ende** der Aufnahme.
 
 ## Erledigt (mit Commit-Hash)
 - Phase 0: Android-Projekt (Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, Compose-BOM 2026.11.01, Material 3), `assembleDebug` + `test` grün – c82fb70
@@ -7,13 +9,12 @@ Phase 1 (Protokoll) zum großen Teil **aus Code** geklärt: AIR+ 3 = Qualcomm GA
 - Phase 1: PROTOCOL.md (Transport, Rahmen, v2→v3-Umrechnung, Akku-Format, Befehlsliste inkl. Sperrliste), `research/scripts/gaia_frame.py` (Encoder/Decoder mit Self-Check) – siehe `git log`
 
 ## Als Nächstes
-1. HCI-Snoop-Log vom Nutzer auswerten (tshark/Python, `gaia_frame.py --decode`), Aussagen in PROTOCOL.md auf **bestätigt** heben.
-2. Payload-Formate für ANC (`0x0197`/`0x01A0`), EQ (`0x0184`), Gesten (`0x01A1`) im Code nachlesen (`BTService.parseSound`, `parseGAIAPacketCommon`), mit Mitschnitt abgleichen.
-3. Phase 2: Debug-Konsole (RFCOMM-Transport, `protocol/` mit Unit-Tests aus den Beispiel-Rahmen).
+1. Phase 2: Debug-Konsole (RFCOMM-Transport Kanal 1, `protocol/` mit Unit-Tests aus echten Mitschnitt-Bytes).
+2. Offene Punkte aus PROTOCOL.md (fehlende Gesten-Aktions-IDs, 4. EQ-Preset, Geräteschalter-Mechanismus) bei Bedarf per Konsole oder weiterem Mitschnitt klären.
 
 ## Brauche vom Nutzer
-- HCI-Snoop-Log (Modus „Aktiviert“, nicht gefiltert) + `research/input/actions.md` (Anleitung im Chat). Bugreport zieht Claude per adb.
-- (erledigt) Modell: „Libratone AIR+ 3“, GAIA-v3-UUID `eb07` gemeldet, kein SPP `1101`
+- Nichts für den Start von Phase 2. Danach: Tests der Debug-Konsole am S25.
+- Hinweis: Im Mitschnitt wurde ein Gerät aus der Earbud-Geräteliste gelöscht (`0x0343`) – war das gewollt?
 
 ## Offene Fragen / Vermutungen
 - Kein Handshake gefunden (Vermutung) – Mitschnitt zeigt es.
