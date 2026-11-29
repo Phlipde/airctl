@@ -67,7 +67,7 @@ class EarbudsService : Service() {
             this, 1, Intent(this, EarbudsService::class.java).setAction(ACTION_CYCLE), PendingIntent.FLAG_IMMUTABLE,
         )
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setSmallIcon(R.drawable.ic_headset)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(open)

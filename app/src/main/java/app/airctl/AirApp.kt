@@ -2,9 +2,20 @@ package app.airctl
 
 import android.app.Application
 import android.content.Context
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.launch
 
 class AirApp : Application() {
-    private val lazyEarbuds = lazy { Earbuds(this) }
+    private val lazyEarbuds = lazy {
+        Earbuds(this).also { e ->
+            // Widget follows the live state; it keeps the last values once the process is gone
+            MainScope().launch {
+                e.state.distinctUntilChangedBy { listOf(it.connected, it.earbuds.left, it.earbuds.right, it.earbuds.case, it.earbuds.anc?.mode) }
+                    .collect { BatteryWidget.update(this@AirApp, it) }
+            }
+        }
+    }
     val earbuds by lazyEarbuds
 
     /** False until something in this process (activity, service, tile) used the connection. */
