@@ -25,7 +25,7 @@ object Gaia {
     /** Commands our app never sends: reset, firmware update, pairing/TWS changes, device removal, renaming. */
     val BLOCKED: Set<Int> = setOf(
         0x0105, 0x0107, 0x011C, 0x011F, 0x0326, 0x0327, 0x0328,
-        0x0343, 0x0100, 0x0330, 0x0101, 0x0351, 0x0122,
+        0x0100, 0x0330, 0x0101, 0x0122,
     )
 
     fun isBlocked(v2: Int) = v2 in BLOCKED

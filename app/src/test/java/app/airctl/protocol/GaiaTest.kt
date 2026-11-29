@@ -50,6 +50,6 @@ class GaiaTest {
     }
 
     @Test fun blocksDangerousCommands() {
-        for (v2 in listOf(0x0105, 0x0107, 0x0343, 0x0328)) assertTrue(Gaia.isBlocked(v2))
+        for (v2 in listOf(0x0105, 0x0107, 0x011C, 0x0328)) assertTrue(Gaia.isBlocked(v2))
     }
 }

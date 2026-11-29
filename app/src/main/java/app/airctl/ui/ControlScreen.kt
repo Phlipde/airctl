@@ -27,6 +27,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.clickable
+import app.airctl.protocol.PairedDevice
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
@@ -92,7 +96,7 @@ fun ControlScreen(
                 }
             }
         }
-        if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, on, state.switching, vm::switchDevice, vm::setMultipoint) }
+        if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice) }
         item {
             SectionCard("Hintergrund") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -260,8 +264,11 @@ private fun GestureCard(e: EarbudState, enabled: Boolean, onSet: (Gesture) -> Un
     }
 }
 
-// LED colour index as seen in the official app's device list (1..4)
-private val ledColors = mapOf(1 to Color(0xFFF5A623), 2 to Color(0xFF5B5BF0), 3 to Color(0xFFE8E04A), 4 to Color(0xFFF08BC0))
+// Case LED colour per index, values as in the official app's device list
+private val ledColors = linkedMapOf(
+    1 to ("Orange" to Color(0xFFFFB74A)), 2 to ("Blau" to Color(0xFF5F5BFF)), 3 to ("Gelb" to Color(0xFFF2FF5C)),
+    4 to ("Pink" to Color(0xFFFF96C8)), 5 to ("Türkis" to Color(0xFF3DFBEF)),
+)
 
 @Composable
 private fun DevicesCard(
@@ -270,7 +277,19 @@ private fun DevicesCard(
     switching: String?,
     onConnect: (String) -> Unit,
     onMultipoint: (Boolean) -> Unit,
+    onColor: (String, Int) -> Unit,
+    onRemove: (String) -> Unit,
 ) = SectionCard("Geräte") {
+    var removing by remember { mutableStateOf<PairedDevice?>(null) }
+    removing?.let { d ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text("„${d.name}“ entfernen?") },
+            text = { Text("Die Earbuds vergessen dieses Gerät. Um es wieder zu nutzen, musst du es neu koppeln.") },
+            confirmButton = { TextButton(onClick = { onRemove(d.mac); removing = null }) { Text("Entfernen") } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text("Abbrechen") } },
+        )
+    }
     e.multipoint?.let { multi ->
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
             Text(
@@ -281,11 +300,42 @@ private fun DevicesCard(
             Switch(checked = multi, onCheckedChange = onMultipoint, enabled = enabled)
         }
     }
+    if (e.devices.isNotEmpty()) {
+        Text(
+            "Gerät antippen: Farbe am Case ändern oder entfernen.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     for (d in e.devices) {
+        var menu by remember { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
-            Box(Modifier.size(10.dp).background(ledColors[d.color] ?: Color.Gray, CircleShape))
-            Spacer(Modifier.width(12.dp))
-            Text(d.name, modifier = Modifier.weight(1f))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f).clickable(enabled = enabled) { menu = true }.padding(vertical = 8.dp),
+            ) {
+                Box(Modifier.size(12.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape))
+                Spacer(Modifier.width(12.dp))
+                Text(d.name)
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    Text("Farbe am Case", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                    for ((idx, pair) in ledColors) {
+                        DropdownMenuItem(
+                            text = { Text(pair.first + if (idx == d.color) "  ✓︎" else "") },
+                            leadingIcon = { Box(Modifier.size(14.dp).background(pair.second, CircleShape)) },
+                            onClick = { menu = false; if (idx != d.color) onColor(d.mac, idx) },
+                        )
+                    }
+                    HorizontalDivider()
+                    // The active source is the phone in use; removing it would cut this very connection
+                    val active = d.state and 0x04 != 0
+                    DropdownMenuItem(
+                        text = { Text(if (active) "Entfernen (aktives Gerät nicht möglich)" else "Entfernen …") },
+                        enabled = !active,
+                        onClick = { menu = false; removing = d },
+                    )
+                }
+            }
             // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
             if (switching == d.mac || d.state == 0x02) {
                 Text("verbindet …", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

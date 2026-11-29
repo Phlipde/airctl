@@ -60,6 +60,17 @@ class EarbudStateTest {
         assertEquals("FF 03 00 06 03 4B 60 45 AA BB CC DD EE FF", Gaia.encode(v2, p).hex())
     }
 
+    @Test fun colorAndRemoveSetters() {
+        // Same layout as the captured 0x0351: MAC + colour per device, all devices
+        val devs = listOf(PairedDevice("Phone", "11:22:33:44:55:66", 7, 1), PairedDevice("Laptop", "AA:BB:CC:DD:EE:FF", 1, 5))
+        val (v2, p) = Setters.deviceColors(devs)
+        assertEquals(0x0351, v2)
+        assertEquals("11 22 33 44 55 66 01 AA BB CC DD EE FF 05", p.hex())
+        val (r, rp) = Setters.removeDevice("AA:BB:CC:DD:EE:FF")
+        assertEquals(0x0343, r)
+        assertEquals("AA BB CC DD EE FF", rp.hex())
+    }
+
     @Test fun wearStateFromStatusAndNotification() {
         // S25 console log: both in ear (left primary), then left reported in case
         val s = state("FF 03 00 06 03 4B 61 04 80 20 08 01 20 00")

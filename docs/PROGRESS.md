@@ -49,6 +49,8 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Akku-Verlauf: jede Änderung landet in `files/battery.csv` (30 Tage), Karte „Akku-Verlauf“ mit Diagramm 24 h / 7 Tage und Verbrauch %/h + Restlaufzeit
 - Schalter „Akkuschonend abfragen“ (Standard an = nur gemeldete Werte; aus = zusätzlich jede Minute `0x0303`)
 
+- Geräte antippen → Menü: Farbe am Case (5 Farben, belegte Farbe wird getauscht; am S25 getestet) und „Entfernen …“ mit Rückfrage (`0x0343`, auf Nutzerwunsch freigegeben, nicht am Gerät ausgeführt)
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten

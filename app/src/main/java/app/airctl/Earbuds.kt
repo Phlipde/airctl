@@ -301,6 +301,28 @@ class Earbuds(private val app: Application) {
         }
     }
 
+    /** Colours are unique per device: taking one that is in use swaps the two. */
+    fun setDeviceColor(mac: String, color: Int) {
+        val devs = _state.value.earbuds.devices
+        val old = devs.firstOrNull { it.mac == mac }?.color ?: return
+        val updated = devs.map {
+            when {
+                it.mac == mac -> it.copy(color = color)
+                it.color == color -> it.copy(color = old)
+                else -> it
+            }
+        }
+        write(Setters.deviceColors(updated)) { it.copy(devices = updated) }
+    }
+
+    fun removeDevice(mac: String) {
+        write(Setters.removeDevice(mac)) { s -> s.copy(devices = s.devices.filter { it.mac != mac }) }
+        scope.launch {
+            delay(1_500)
+            if (transport != null) sendFrame(0x0344, parseHex("001F"), "Entfernt")
+        }
+    }
+
     fun setMultipoint(on: Boolean) = write(Setters.multipoint(on)) { it.copy(multipoint = on) }
 
     fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }

@@ -120,4 +120,9 @@ object Setters {
     fun batteryProtect(on: Boolean) = 0x0126 to byteArrayOf(if (on) 1 else 0)
     fun multipoint(on: Boolean) = 0x0361 to byteArrayOf(if (on) 1 else 0)
     fun switchDevice(mac: String) = 0x0345 to parseHex(mac.replace(":", ""))
+    /** Case LED colour per device: always the full list `{MAC color}*` (as in the capture). */
+    fun deviceColors(devices: List<PairedDevice>) =
+        0x0351 to devices.flatMap { parseHex(it.mac.replace(":", "")).toList() + it.color.toByte() }.toByteArray()
+    /** Earbuds forget the device (it must be paired again). Unblocked on the user's request, 2026-11-30. */
+    fun removeDevice(mac: String) = 0x0343 to parseHex(mac.replace(":", ""))
 }
