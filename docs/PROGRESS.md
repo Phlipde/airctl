@@ -45,7 +45,7 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Widget passt sich der Größe an: klein (Status + L/R/C), schmal-hoch (Zeilen je Earbud), flach (ohne Bilder), 4×2 wie bisher, groß (+ Hauptverbindung, Musik, opt. Laden, Firmware, Stand). Verkleinern/Vergrößern **nicht getestet** (nur Nutzer).
 
 ## Runde 4 (2026-11-30)
-- Mehrere Geräte: Multipoint-Schalter (`0x0362` lesen bestätigt, `0x0361` setzen nur aus Code, ungetestet), Gerätewechsel `0x0345` am S25 bestätigt (Pixel 6a verbunden, Laptop dafür getrennt), Anzeige „verbindet …“ bis `0x0346`
+- Mehrere Geräte: Multipoint-Schalter (lesen und setzen am S25 bestätigt), Gerätewechsel `0x0345` am S25 bestätigt (Pixel 6a verbunden, Laptop dafür getrennt), Anzeige „verbindet …“ bis das Ziel `03` meldet, sonst nach 60 s Fehlermeldung (Windows-Laptop nimmt eingehende Verbindung nicht an)
 - Akku-Verlauf: jede Änderung landet in `files/battery.csv` (30 Tage), Karte „Akku-Verlauf“ mit Diagramm 24 h / 7 Tage und Verbrauch %/h + Restlaufzeit
 - Schalter „Akkuschonend abfragen“ (Standard an = nur gemeldete Werte; aus = zusätzlich jede Minute `0x0303`)
 

@@ -114,7 +114,8 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - `GET 0x0362` (MULTICONNECT_SWITCH) → `01`. **bestätigt**
 - `0x0351` (Farbe eines Geräts setzen) und `0x0343` (Gerät entfernen, Payload = 6 Byte MAC) gesehen. **bestätigt** – beide bleiben in unserer App gesperrt bzw. nur nach Rückfrage.
 - „Mit Gerät verbinden“ im Geräteschalter: `SET 0x0345` (SET_SWITCH_CONNECTED_DEVICE), Payload = 6 Byte MAC des Zielgeräts → leere Response (OK) nach ~0,7 s; ~2,5 s später `0x0346` mit `{MAC[6] Zustand}*` für alle gekoppelten Geräte plus neue `0x0344`. **bestätigt** 2026-11-30 am S25 (Multipoint an, S25 aktiv, Laptop verbunden → Pixel 6a verbinden: Pixel `03`, Laptop `01`, S25 bleibt `07` – die Earbuds halten 2 Geräte, das nicht aktive wird ersetzt).
-- Multipoint an/aus: `SET 0x0361` `01`/`00` **aus Code** (`LSSDPNode`), nicht getestet; lesen `GET 0x0362` → `01` **bestätigt**.
+- Multipoint an/aus: `SET 0x0361` `01`/`00` → OK; `GET 0x0362` liest danach `00`/`01`. **bestätigt** 2026-11-30. Bei aus meldet das aktive Gerät `03` statt `07`; nach an verbindet sich ein vorher gekoppeltes zweites Gerät (Pixel) von selbst wieder.
+- Wechsel zu einem Gerät, das nicht antwortet (Windows-Laptop): `0x0345` OK, das bisherige zweite Gerät wird getrennt, Ziel geht kurz auf `02` und zurück auf `01` (~50 s). Windows nimmt den eingehenden Verbindungsaufbau nicht an → am Laptop selbst verbinden. **bestätigt**
 - Quelle für 0x0345 im Code: (`Air3DeviceManagementFragmentDialog.sendCommand`, `BTCommandToPacket`); im Pixel-Mitschnitt nicht über RFCOMM gesehen – die App schickt Geräteliste-Befehle teils über BLE (`GaiaBleCommandController.cmdList`).
 
 ### Mit eigener Debug-Konsole bestätigt (Galaxy S25, 2026-11-29)

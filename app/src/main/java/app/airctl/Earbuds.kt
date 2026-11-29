@@ -210,10 +210,12 @@ class Earbuds(private val app: Application) {
                         for (p in parser.feed(chunk)) {
                             _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
                             add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
-                            if (p.v2 == 0x0346) {
-                                // Switch result: the list (states) changed, read it again
-                                _state.update { it.copy(switching = null) }
-                                sendFrame(0x0344, parseHex("001F"), "Wechsel")
+                            // Device states changed: read the list again (names + states)
+                            if (p.v2 == 0x0346) sendFrame(0x0344, parseHex("001F"), "Wechsel")
+                            // A switch is done once the target reports "connected" (03 or 07)
+                            _state.update { s ->
+                                val target = s.switching
+                                if (target != null && s.earbuds.devices.any { it.mac == target && it.state and 0x03 == 0x03 }) s.copy(switching = null) else s
                             }
                         }
                     }
@@ -288,8 +290,14 @@ class Earbuds(private val app: Application) {
         _state.update { it.copy(switching = mac) }
         sendFrame(v2, payload, "UI")
         scope.launch {
-            delay(20_000)
-            _state.update { if (it.switching == mac) it.copy(switching = null) else it }
+            delay(60_000)
+            _state.update { s ->
+                if (s.switching != mac) return@update s
+                val name = s.earbuds.devices.firstOrNull { it.mac == mac }?.name ?: mac
+                // Seen with a Windows laptop: the earbuds page it, it does not answer (connect from the laptop instead)
+                s.copy(switching = null, error = "„$name“ hat die Verbindung nicht angenommen. Ist es in der Nähe und Bluetooth an? " +
+                    "Notfalls am Gerät selbst verbinden.")
+            }
         }
     }
 
