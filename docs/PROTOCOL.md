@@ -113,6 +113,26 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - `0x0351` (Farbe eines Geräts setzen) und `0x0343` (Gerät entfernen, Payload = 6 Byte MAC) gesehen. **bestätigt** – beide bleiben in unserer App gesperrt bzw. nur nach Rückfrage.
 - „Mit Gerät verbinden“ im Geräteschalter erzeugte **keinen** GAIA-Rahmen im Mitschnitt – Mechanismus offen.
 
+### Mit eigener Debug-Konsole bestätigt (Galaxy S25, 2026-11-29)
+- RFCOMM-Verbindung aus eigener App klappt (UUID-Reihenfolge `1101` → `eb07`; welche griff, ist nicht geloggt). **bestätigt**
+- **Nach dem Verbinden senden die Earbuds unaufgefordert** eine Serie von Responses (Seriennummer, ANC `0x01A0`, `0x01A5`, Firmware, Status `0x0304`, `0x030A`, Notification `0x03D5`, Akku), ohne dass wir etwas angefragt haben. **bestätigt**
+- Akku-Responses kommen auch später unaufgefordert (bei Änderung). Ladebit bestätigt: `E4` = 100 % lädt (Earbud im Case). **bestätigt**
+- Alle Schreib-Presets (`0x0120` Transparenz/ANC max/ANC min/Sport, `0x0104` `00`/`09`/`0A`) → leere Response = OK. **bestätigt**
+- `GET 0x0305` lieferte hier `00 09 0A` (3 Presets; im Pixel-Mitschnitt `00 09 0A 0D`) – 4. Preset vermutlich zustandsabhängig (Vermutung).
+- `GET 0x0184` lieferte `00 00 00 00 00` (1. Byte = Preset `00`). **bestätigt**
+- Im Transparenzmodus melden die Earbuds Stärke `00`, auch wenn `64` gesendet wurde. **bestätigt**
+- Einmal „Verbindung getrennt“ ohne Zutun der App; Ursache offen (Earbud ins Case? Multipoint-Wechsel?).
+
+**Geräteliste `0x0344`** (Antwort, auch unaufgefordert bei Änderungen) – **bestätigt**
+```
+00  { LL  Name[LL-8]  MAC[6]  Zustand  Farbe }*
+```
+- `LL` = Länge des Eintrags ohne das Längenbyte (Name + 6 + 2)
+- Zustand: `01` = nicht verbunden, `02` = verbunden, `03` = verbunden + aktiv (Wechsel live beobachtet)
+- Farbe: LED-Farbindex `01`–`04` (passt zu den Farben in der App-Geräteliste)
+- `0x0346` (SWITCH_CONNECTED_DEVICE_RESULT) kommt unaufgefordert: `MAC[6] Zustand`. **bestätigt**
+- Notification `0x03D3` (3 Byte, z. B. `01 00 00` / `01 20 00`) wechselt bei Zustandsänderungen; Bedeutung offen.
+
 **Weitere bei App-Start gelesene Befehle** (Antworten gesehen, Bedeutung teils offen): `0x0301` Firmware, `0x0302`/`0x033A` Seriennummer(n), `0x0304` CURRENT_STATE (`80 20 08 01 20 00`), `0x0337` ALL_INFO (Sammelantwort, enthält u. a. Firmware + Akku), `0x019F` (`00 00`), `0x01A5` (`01 00`), `0x019D` (`00`), `0x035C` (`00 00 00 18 00 00`), `0x035F` (`03 3A`), `0x0188` WEAR_DETECT (`01`), `0x0309` EARBUD_ADDR (enthält MACs).
 Unaufgeforderte Notifications: `0x03D3`, `0x03D5`, `0x03F7` (ANC-Status), `0x03F8` – außer `0x03F7` Bedeutung offen.
 

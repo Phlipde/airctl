@@ -8,7 +8,7 @@ Mitschnitt-Weg: Samsung S25 liefert kein Snoop-Log ohne Root (Bugreport, dumpsys
 - graphify-Graphen (Hersteller-Code + Repo) – 6b62884
 - Phase 1: PROTOCOL.md (Transport, Rahmen, v2→v3-Umrechnung, Akku-Format, Befehlsliste inkl. Sperrliste), `research/scripts/gaia_frame.py` (Encoder/Decoder mit Self-Check) – siehe `git log`
 
-## Phase 2 – Debug-Konsole (gebaut, Hardware-Test ausstehend)
+## Phase 2 – Debug-Konsole (fertig, am S25 getestet 2026-11-29: Verbinden, alle Lese- und Schreib-Presets OK)
 - `protocol/Gaia.kt` (Encoder, Stream-Parser, Sperrliste), `protocol/Commands.kt` (Preset-Befehle, Decoder), 8 Unit-Tests mit Mitschnitt-Bytes
 - `transport/RfcommTransport.kt`: RFCOMM, probiert SPP-UUID `1101`, dann GAIA-v3-UUID `eb07`
 - `ui/ConsoleScreen.kt` + `ConsoleViewModel.kt`: Gerätewahl (gekoppelte Geräte, AIR+ 3 automatisch), Verbinden/Trennen, Lese-Buttons, Schreib-Buttons hinter Schalter, Roh-Eingabe „Befehl [Payload]“, Log mit Hex + Klartext, Teilen
@@ -16,12 +16,11 @@ Mitschnitt-Weg: Samsung S25 liefert kein Snoop-Log ohne Root (Bugreport, dumpsys
 - Gesperrte Befehle (Reset, DFU, TWS, Gerät entfernen, Umbenennen) werden auch roh nicht gesendet
 
 ## Als Nächstes
-1. Hardware-Test der Konsole durch den Nutzer, Log auswerten.
-2. Phase 3 (Funktionen in normaler UI), Reihenfolge mit Nutzer klären.
-3. Offene Punkte aus PROTOCOL.md (fehlende Gesten-Aktions-IDs, 4. EQ-Preset, Geräteschalter-Mechanismus) per Konsole klären.
+1. Phase 3 (Funktionen in normaler UI), Reihenfolge mit Nutzer klären. Bestätigt und bereit: Akku, ANC-Modus/-Stärke, EQ-Presets, Tipp-Belegung (Teil), Optimiertes Laden, Multipoint-Liste (lesend).
+2. Offene Punkte aus PROTOCOL.md (fehlende Gesten-Aktions-IDs, Geräteschalter-Mechanismus, `0x03D3`) per Konsole klären.
 
 ## Brauche vom Nutzer
-- Test der Debug-Konsole am Handy, Log per „Teilen“ schicken.
+- Reihenfolge/Auswahl der Funktionen für Phase 3 und Ziel der App (Kachel, Widget, Benachrichtigung …).
 - Hinweis: Im Mitschnitt wurde ein Gerät aus der Earbud-Geräteliste gelöscht (`0x0343`) – war das gewollt?
 
 ## Offene Fragen / Vermutungen
