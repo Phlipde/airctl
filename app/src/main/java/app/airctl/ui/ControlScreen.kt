@@ -53,7 +53,7 @@ import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
 
 @Composable
-fun ControlScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
+fun ControlScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onBackgroundChange: (Boolean) -> Unit) {
     val e = state.earbuds
     val on = state.connected
     LazyColumn(
@@ -80,6 +80,19 @@ fun ControlScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
             }
         }
         if (e.devices.isNotEmpty()) item { DevicesCard(e, on, vm::switchDevice) }
+        item {
+            SectionCard("Akku-Benachrichtigung") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Hält die Verbindung im Hintergrund und zeigt den Akku dauerhaft an. Verbindet automatisch, " +
+                            "wenn die Earbuds aus dem Case kommen. Solange aktiv, kann die Libratone-App nicht verbinden.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = state.background, onCheckedChange = onBackgroundChange)
+                }
+            }
+        }
         e.firmware?.let { item { Text("Firmware: $it", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 16.dp)) } }
     }
 }

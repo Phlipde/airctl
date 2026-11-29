@@ -48,17 +48,19 @@ data class UiState(
     val writesEnabled: Boolean = false,
     val log: List<LogEntry> = emptyList(),
     val earbuds: EarbudState = EarbudState(),
+    /** Keep the link in a foreground service with a battery notification. */
+    val background: Boolean = false,
 )
 
 /** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
 @SuppressLint("MissingPermission") // every Bluetooth call is behind the permission check in refresh()
 class Earbuds(private val app: Application) {
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(background = Prefs.of(app).getBoolean(Prefs.BACKGROUND, false)))
     val state: StateFlow<UiState> = _state
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
-    private val prefs = app.getSharedPreferences("airctl", Context.MODE_PRIVATE)
+    private val prefs = Prefs.of(app)
     private var transport: ControlTransport? = null
     private var readJob: Job? = null
     private var reconnectJob: Job? = null
@@ -81,7 +83,7 @@ class Earbuds(private val app: Application) {
             adapter.bondedDevices.map { Device(it.name ?: it.address, it.address) }
                 .sortedWith(compareByDescending<Device> { it.name.contains("AIR", ignoreCase = true) }.thenBy { it.name })
         } else emptyList()
-        val saved = prefs.getString(KEY_ADDRESS, null)
+        val saved = prefs.getString(Prefs.ADDRESS, null)
         _state.update { s ->
             val selected = s.selected?.takeIf { it in devices }
                 ?: devices.firstOrNull { it.address == saved }
@@ -109,6 +111,18 @@ class Earbuds(private val app: Application) {
         userDisconnected = false
         // The audio profiles come up first; give the earbuds a moment before opening RFCOMM
         scheduleReconnect(listOf(2_000L, 5_000L, 10_000L))
+    }
+
+    /** Used by the service: connect now, retrying while the earbuds' link settles. */
+    fun ensureConnected() {
+        refresh()
+        userDisconnected = false
+        if (!_state.value.connected) scheduleReconnect(listOf(300L, 3_000L, 8_000L, 15_000L))
+    }
+
+    fun setBackground(on: Boolean) {
+        prefs.edit().putBoolean(Prefs.BACKGROUND, on).apply()
+        _state.update { it.copy(background = on) }
     }
 
     fun onLinkDown(address: String) {
@@ -158,7 +172,7 @@ class Earbuds(private val app: Application) {
                 return@launch
             }
             transport = t
-            prefs.edit().putString(KEY_ADDRESS, device.address).apply()
+            prefs.edit().putString(Prefs.ADDRESS, device.address).apply()
             note("Verbunden mit ${device.name}")
             _state.update { it.copy(busy = false, connected = true, earbuds = EarbudState()) }
             readJob = launch {
@@ -297,7 +311,4 @@ class Earbuds(private val app: Application) {
 
     private fun now() = LocalTime.now().format(timeFmt)
 
-    private companion object {
-        const val KEY_ADDRESS = "address"
-    }
 }
