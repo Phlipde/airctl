@@ -17,3 +17,6 @@ captures/
 .idea/
 *.iml
 .DS_Store
+
+# graphify output (rebuild with: graphify update .)
+graphify-out/
