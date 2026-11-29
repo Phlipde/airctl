@@ -31,7 +31,10 @@ object Gaia {
     fun isBlocked(v2: Int) = v2 in BLOCKED
 }
 
-class Packet(val vendor: Int, val type: Gaia.Type, val feature: Int, val command: Int, val payload: ByteArray) {
+class Packet(
+    val vendor: Int, val type: Gaia.Type, val feature: Int, val command: Int, val payload: ByteArray,
+    val raw: ByteArray = ByteArray(0),
+) {
     /** Libratone command number, the same for a command and its response/notification. */
     val v2: Int get() = command + (feature shl 4)
 }
@@ -55,7 +58,7 @@ class FrameParser {
             if (buf.size < total) break
             val vendor = (buf[4].u() shl 8) or buf[5].u()
             val cmd = (buf[6].u() shl 8) or buf[7].u()
-            out += Packet(vendor, Gaia.Type.entries[(cmd shr 7) and 0x3], cmd shr 9, cmd and 0x7F, buf.copyOfRange(8, 8 + len))
+            out += Packet(vendor, Gaia.Type.entries[(cmd shr 7) and 0x3], cmd shr 9, cmd and 0x7F, buf.copyOfRange(8, 8 + len), buf.copyOfRange(0, total))
             buf = buf.copyOfRange(total, buf.size)
         }
         return out
