@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
 import app.airctl.EarbudsService
+import app.airctl.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +27,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +74,7 @@ fun ControlScreen(
         modifier = Modifier.padding(horizontal = 16.dp),
     ) {
         item { BatteryCard(e, on, vm::refreshBattery) }
-        item { AncCard(e, on, vm::setAnc) }
+        item { AncCard(e, on, vm::setAnc, vm::setOff) }
         item { EqCard(e, on, vm::setEq) }
         if (e.gestures.isNotEmpty()) item { GestureCard(e, on, vm::setGesture) }
         e.batteryProtect?.let { protect ->
@@ -167,29 +170,50 @@ private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, image: 
 }
 
 @Composable
-internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) = SectionCard("Klangmodus") {
+internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) =
+    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { AncControls(e, enabled, onSet, onOff) } }
+
+/** Title with the power toggle ("Aus"), the three modes below, strength slider while ANC is on. */
+@Composable
+internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) {
     val modes = Codes.ancModes.entries.toList()
     val anc = e.anc
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        modes.forEachIndexed { i, (code, label) ->
-            SegmentedButton(
-                selected = anc?.mode == code,
-                onClick = { onSet(code, if (code == Codes.ANC_ON) anc?.level?.takeIf { anc.mode == code } ?: 100 else 100) },
-                shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                enabled = enabled,
-                icon = {}, // no check mark: "Transparenz" must fit on one line
-            ) { Text(if (code == Codes.ANC_ON) "ANC" else label, maxLines = 1, style = MaterialTheme.typography.labelMedium) }
+    val off = anc?.off == true
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Klangmodus", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        FilledIconToggleButton(checked = off, onCheckedChange = onOff, enabled = enabled) {
+            Icon(painterResource(R.drawable.ic_power), contentDescription = "Aus", modifier = Modifier.size(20.dp))
         }
     }
-    if (anc?.mode == Codes.ANC_ON) {
-        // Local value while dragging; the command goes out once on release
+    Row(Modifier.padding(top = 8.dp)) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            modes.forEachIndexed { i, (code, label) ->
+                SegmentedButton(
+                    selected = !off && anc?.mode == code,
+                    onClick = { onSet(code, if (code == Codes.ANC_ON) anc?.level?.takeIf { anc.mode == code && !off } ?: 100 else 100) },
+                    shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                    enabled = enabled,
+                    icon = {}, // no check mark: "Transparenz" must fit on one line
+                ) { Text(if (code == Codes.ANC_ON) "ANC" else label, maxLines = 1, style = MaterialTheme.typography.labelMedium) }
+            }
+        }
+    }
+    if (off) {
+        Text(
+            "Aus: Geräuschreduzierung auf 0 %. Einen echten Aus-Modus haben die AIR+ 3 nicht.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+    } else if (anc?.mode == Codes.ANC_ON) {
+        // Local value while dragging; the command goes out once on release. 0 % is "Aus", so the slider starts at 1.
         var level by remember(anc.level) { mutableFloatStateOf(anc.level.toFloat()) }
         Text("Stärke ${level.toInt()} %", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
         Slider(
             value = level,
             onValueChange = { level = it },
             onValueChangeFinished = { onSet(Codes.ANC_ON, level.toInt()) },
-            valueRange = 0f..100f,
+            valueRange = 1f..100f,
             enabled = enabled,
             modifier = Modifier.semantics { contentDescription = "ANC-Stärke" },
         )

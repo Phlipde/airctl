@@ -4,32 +4,33 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.airctl.ui.AncCard
+import app.airctl.protocol.Battery
+import app.airctl.ui.AncControls
 
-/** Opened by long-pressing the Quick Settings tile: sound mode and ANC strength. */
+/** Opened by long-pressing the Quick Settings tile: sound mode, Aus and ANC strength in a bottom sheet. */
 class AncLevelActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         earbuds.refresh()
@@ -37,36 +38,49 @@ class AncLevelActivity : ComponentActivity() {
             val ctx = LocalContext.current
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
             val state by earbuds.state.collectAsStateWithLifecycle()
+            val e = state.earbuds
             MaterialTheme(colorScheme = scheme) {
-                // Tap outside the card closes the dialog
-                Box(
-                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f))
-                        .clickable(remember { MutableInteractionSource() }, indication = null) { finish() },
-                    contentAlignment = Alignment.Center,
+                ModalBottomSheet(
+                    onDismissRequest = ::finish,
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
-                    Column(
-                        Modifier.padding(12.dp)
-                            .clickable(remember { MutableInteractionSource() }, indication = null) { }
-                            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.extraLarge)
-                            .padding(8.dp),
-                    ) {
-                        if (state.connected) {
-                            AncCard(state.earbuds, true, earbuds::setAnc)
-                        } else {
+                    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp)) {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text("AIR+ 3", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                             Text(
-                                if (state.busy) "Verbinde …" else "Nicht verbunden",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(16.dp),
+                                when {
+                                    state.connected -> listOfNotNull(
+                                        e.left?.let { "L ${it.text}" }, e.right?.let { "R ${it.text}" }, e.case?.let { "Case ${it.text}" },
+                                    ).joinToString("  ·  ")
+                                    state.busy -> "Verbinde …"
+                                    else -> "Nicht verbunden"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Button(
-                                onClick = { startActivity(Intent(this@AncLevelActivity, MainActivity::class.java)); finish() },
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                            ) { Text("App öffnen") }
                         }
-                        TextButton(onClick = ::finish, modifier = Modifier.align(Alignment.End)) { Text("Fertig") }
+                        Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
+                            if (state.connected) {
+                                AncControls(e, true, earbuds::setAnc, earbuds::setOff)
+                            } else {
+                                Button(onClick = ::openApp) { Text("App öffnen") }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            if (state.connected) TextButton(onClick = ::openApp) { Text("Mehr in der App") }
+                            TextButton(onClick = ::finish) { Text("Fertig") }
+                        }
                     }
                 }
             }
         }
+    }
+
+    private val Battery.text get() = "$percent %" + if (charging) " ⚡︎" else ""
+
+    private fun openApp() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
     }
 }

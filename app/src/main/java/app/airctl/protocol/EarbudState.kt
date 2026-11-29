@@ -78,7 +78,11 @@ data class BudStatus(val bits: Int) {
     val label get() = when { inEar -> "im Ohr"; inCase -> "im Case"; else -> "draußen" }
 }
 
-data class Anc(val mode: Int, val level: Int)
+data class Anc(val mode: Int, val level: Int) {
+    /** The earbuds have no off mode (mode 00 is acknowledged but ignored), so "Aus" is ANC at strength 0. */
+    val off get() = mode == Codes.ANC_ON && level == 0
+    val label get() = if (off) "Aus" else Codes.ancModes[mode] ?: "Modus $mode"
+}
 
 data class Gesture(val side: Int, val tap: Int, val action: Int)
 

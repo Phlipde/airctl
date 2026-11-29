@@ -11,7 +11,7 @@ class AirApp : Application() {
         Earbuds(this).also { e ->
             // Widget follows the live state; it keeps the last values once the process is gone
             MainScope().launch {
-                e.state.distinctUntilChangedBy { listOf(it.connected, it.busy, it.earbuds.left, it.earbuds.right, it.earbuds.case, it.earbuds.anc?.mode, it.earbuds.eqPreset, it.earbuds.leftStatus, it.earbuds.rightStatus) }
+                e.state.distinctUntilChangedBy { listOf(it.connected, it.busy, it.earbuds) }
                     .collect { BatteryWidget.update(this@AirApp, it) }
             }
         }

@@ -77,4 +77,16 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
     </LinearLayout>
+
+    <!-- Only in the large size: playback, primary bud, optimised charging, firmware -->
+    <TextView
+        android:id="@+id/widget_details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="4"
+        android:textColor="@color/widget_text"
+        android:textSize="11sp"
+        android:visibility="gone" />
 </LinearLayout>

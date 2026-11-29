@@ -232,11 +232,26 @@ class Earbuds(private val app: Application) {
     fun setAnc(mode: Int, level: Int) =
         write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, level)) }
 
-    /** Transparenz -> ANC -> Sport -> Transparenz; used by the Quick Settings tile. */
+    private var lastOn: Anc? = null
+
+    /** Off = ANC at strength 0; on again restores the mode used before. */
+    fun setOff(off: Boolean) {
+        val anc = _state.value.earbuds.anc
+        if (off) {
+            if (anc != null && !anc.off) lastOn = anc
+            setAnc(Codes.ANC_ON, 0)
+        } else {
+            val back = lastOn ?: Anc(Codes.ANC_TRANSPARENT, 100)
+            setAnc(back.mode, back.level)
+        }
+    }
+
+    /** Transparenz -> ANC -> Sport -> Transparenz (from Aus: Transparenz); used by the tile and notification. */
     fun cycleAncMode() {
         val modes = listOf(Codes.ANC_TRANSPARENT, Codes.ANC_ON, Codes.ANC_SPORT)
-        val current = _state.value.earbuds.anc?.mode
-        setAnc(modes[(modes.indexOf(current) + 1) % modes.size], 100)
+        val anc = _state.value.earbuds.anc
+        val next = if (anc == null || anc.off) 0 else (modes.indexOf(anc.mode) + 1) % modes.size
+        setAnc(modes[next], 100)
     }
 
     fun setEq(preset: Int) = write(Setters.eq(preset)) { it.copy(eqPreset = preset) }

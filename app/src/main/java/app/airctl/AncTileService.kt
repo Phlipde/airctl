@@ -5,13 +5,12 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import app.airctl.protocol.Codes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Quick Settings tile: tap cycles Transparenz → ANC → Sport; opens the app when not connected. */
+/** Quick Settings tile: tap cycles Transparenz → ANC → Sport (shown inactive while Aus); opens the app when not connected. */
 class AncTileService : TileService() {
     private var job: Job? = null
 
@@ -39,13 +38,13 @@ class AncTileService : TileService() {
         val tile = qsTile ?: return
         tile.icon = Icon.createWithResource(this, R.drawable.ic_headset)
         tile.label = "Klangmodus"
-        val mode = s.earbuds.anc?.mode
+        val anc = s.earbuds.anc
         tile.subtitle = when {
             !s.connected -> "Getrennt"
-            mode == null -> "Verbunden"
-            else -> Codes.ancModes[mode] ?: "Modus $mode"
+            anc == null -> "Verbunden"
+            else -> anc.label
         }
-        tile.state = if (s.connected) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = if (s.connected && anc?.off != true) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.updateTile()
     }
 }

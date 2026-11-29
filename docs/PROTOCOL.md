@@ -85,6 +85,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - Lesen: `GET 0x01A0` → 6 Byte `MM 00 00 LL 64 05` (6. Byte offen). **bestätigt**
 - Earbuds melden Moduswechsel unaufgefordert: Notification `0x03F7` mit denselben 6 Byte. **bestätigt** (einmal kam `01 00 00 00 64 05`, Ursache offen)
 - Beim Ziehen des Reglers sendet die App viele `SET 0x0120` kurz hintereinander.
+- Es gibt keinen Aus-Modus: Hersteller-App kennt nur 1/3/4/5/6/7 (AIR+ 3: 1, 3, 6). Test 2026-11-30: `SET 0x0120 00 00 00 00 64` → leere Response (OK), aber die nächste `0x03F7` meldet weiter `01` (Transparenz), nie `00` → Wert wird ignoriert. **bestätigt** (einmal getestet). Unsere App nutzt als „Aus“ `03 00 00 00 64` (ANC, Stärke 0).
 
 **EQ / Klang-Presets** – `SET 0x0104` (SET_CURRENT_EQ), 1 Byte Preset-ID
 | ID | App-Preset | Status |

@@ -39,13 +39,18 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Widget 4×2: Modus, EQ, je Earbud Bild/Prozent/Zustand, Case, „Getrennt · HH:MM“ mit letzten Werten
 - Bluetooth-Einstellungen von Android mit Akku/Bildern: nicht möglich ohne Systemrechte (`BLUETOOTH_PRIVILEGED`, Metadaten nur für System-Apps)
 
+## Runde 3 nach Nutzer-Feedback (2026-11-30)
+- „Aus“-Knopf (Power-Symbol in der Titelzeile „Klangmodus“, App und Kachel-Fenster): Earbuds haben keinen Aus-Modus, `00` wird quittiert, aber ignoriert → Aus = ANC mit Stärke 0; Wiedereinschalten stellt den vorigen Modus her. Am S25 getestet (Aus ↔ Transparenz).
+- Kachel-Fenster als Bottom Sheet (Titel, Akku, Klangmodus, „Mehr in der App“/„Fertig“); am S25 angesehen
+- Widget passt sich der Größe an: klein (Status + L/R/C), schmal-hoch (Zeilen je Earbud), flach (ohne Bilder), 4×2 wie bisher, groß (+ Hauptverbindung, Musik, opt. Laden, Firmware, Stand). Verkleinern/Vergrößern **nicht getestet** (nur Nutzer).
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
-1. Feedback zu Runde 2
+1. Feedback zu Runde 3
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten
 3. Gerätewechsel ausbauen/testen – ganz hinten
 
 ## Brauche vom Nutzer
-- Rückmeldung zu Widget, Kachel-Langdruck, Benachrichtigung
+- Rückmeldung zu Widget-Größen, Aus-Knopf, Kachel-Fenster
 
 ## Offene Fragen / Vermutungen
 - Kein Handshake gefunden (Vermutung) – Mitschnitt zeigt es.

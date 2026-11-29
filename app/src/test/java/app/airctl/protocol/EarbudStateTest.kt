@@ -20,6 +20,13 @@ class EarbudStateTest {
         assertEquals(Anc(Codes.ANC_ON, 0), state("FF 03 00 06 03 4B 70 F7 03 00 00 00 64 05").anc)
     }
 
+    @Test fun offIsAncAtZero() {
+        assertEquals("Aus", Anc(Codes.ANC_ON, 0).label)
+        assertEquals("Geräuschreduzierung", Anc(Codes.ANC_ON, 1).label)
+        // Transparency always reports strength 0; that is not "Aus"
+        assertEquals("Transparenz", Anc(Codes.ANC_TRANSPARENT, 0).label)
+    }
+
     @Test fun eqAndFirmwareAndProtect() {
         val s = state(
             "FF 03 00 05 03 4B 31 04 09 00 00 00 00",

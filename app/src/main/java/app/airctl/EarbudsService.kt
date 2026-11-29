@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import app.airctl.protocol.Codes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,7 +60,7 @@ class EarbudsService : Service() {
             s.busy -> "Verbinde …"
             else -> "Getrennt"
         }
-        val title = "AIR+ 3" + (e.anc?.takeIf { s.connected }?.let { " · " + (Codes.ancModes[it.mode] ?: "Modus ${it.mode}") } ?: "")
+        val title = "AIR+ 3" + (e.anc?.takeIf { s.connected }?.let { " · " + it.label } ?: "")
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE,
         )

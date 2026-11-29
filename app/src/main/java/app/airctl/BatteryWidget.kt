@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import app.airctl.protocol.Battery
@@ -15,49 +16,67 @@ import app.airctl.protocol.Codes
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-/** Home-screen widget: mode, EQ, battery and wear state per earbud; keeps the last values while disconnected. */
+/**
+ * Home-screen widget; shows more the bigger it is (the launcher picks the layout per size).
+ * Keeps the last values while disconnected.
+ */
 class BatteryWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, manager: AppWidgetManager, ids: IntArray) = render(ctx, Snapshot.load(ctx), live = false)
 
     /** What the widget shows; persisted so it survives disconnects and process death. */
-    private data class Snapshot(val mode: String, val values: List<String>, val subs: List<String>, val time: String) {
+    private data class Snapshot(val mode: String, val values: List<String>, val subs: List<String>, val time: String, val details: String) {
         fun save(ctx: Context) = Prefs.of(ctx).edit()
             .putString(K_MODE, mode).putString(K_VALUES, values.joinToString("|"))
-            .putString(K_SUBS, subs.joinToString("|")).putString(K_TIME, time).apply()
+            .putString(K_SUBS, subs.joinToString("|")).putString(K_TIME, time).putString(K_DETAILS, details).apply()
 
         companion object {
             private const val K_MODE = "w_mode"
             private const val K_VALUES = "w_values"
             private const val K_SUBS = "w_subs"
             private const val K_TIME = "w_time"
+            private const val K_DETAILS = "w_details"
 
             fun load(ctx: Context): Snapshot? {
                 val p = Prefs.of(ctx)
                 val values = p.getString(K_VALUES, null)?.split("|") ?: return null
                 val subs = p.getString(K_SUBS, null)?.split("|") ?: return null
                 if (values.size != 3 || subs.size != 3) return null
-                return Snapshot(p.getString(K_MODE, "")!!, values, subs, p.getString(K_TIME, "")!!)
+                return Snapshot(p.getString(K_MODE, "")!!, values, subs, p.getString(K_TIME, "")!!, p.getString(K_DETAILS, "")!!)
             }
         }
     }
 
     companion object {
         private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+        private val NAMES = listOf("Links", "Rechts", "Case")
 
         fun update(ctx: Context, s: UiState) {
             val e = s.earbuds
             if (s.connected && (e.left != null || e.right != null)) {
-                val mode = listOfNotNull(
-                    e.anc?.let { Codes.ancModes[it.mode] ?: "Modus ${it.mode}" },
-                    e.eqPreset?.let { Codes.eqPresets[it] },
-                ).joinToString(" · ")
+                val mode = listOfNotNull(e.anc?.label, e.eqPreset?.let { Codes.eqPresets[it] }).joinToString(" · ")
                 fun v(b: Battery?) = b?.let { "${it.percent} %" } ?: "–"
                 fun sub(b: Battery?, st: BudStatus?) = listOfNotNull(st?.label, "lädt".takeIf { b?.charging == true }).joinToString(" · ")
+                val time = LocalTime.now().format(timeFmt)
+                val primary = when {
+                    e.leftStatus?.primary == true -> "links"
+                    e.rightStatus?.primary == true -> "rechts"
+                    else -> null
+                }
+                val details = listOfNotNull(
+                    listOfNotNull(
+                        primary?.let { "Verbindung über $it" },
+                        "Musik läuft".takeIf { e.leftStatus?.playing == true || e.rightStatus?.playing == true },
+                    ).joinToString(" · ").ifEmpty { null },
+                    e.batteryProtect?.let { "Optimiertes Laden " + if (it) "an" else "aus" },
+                    e.firmware?.let { "Firmware $it" },
+                    "Stand $time",
+                ).joinToString("\n")
                 val snap = Snapshot(
                     mode,
                     listOf(v(e.left), v(e.right), v(e.case)),
                     listOf(sub(e.left, e.leftStatus), sub(e.right, e.rightStatus), sub(e.case, null)),
-                    LocalTime.now().format(timeFmt),
+                    time,
+                    details,
                 )
                 snap.save(ctx)
                 render(ctx, snap, live = true)
@@ -66,39 +85,68 @@ class BatteryWidget : AppWidgetProvider() {
             }
         }
 
-        @SuppressLint("DiscouragedApi") // optional manufacturer images from src/vendor, see app/build.gradle.kts
         private fun render(ctx: Context, snap: Snapshot?, live: Boolean, connecting: Boolean = false) {
             val manager = AppWidgetManager.getInstance(ctx)
             val ids = manager.getAppWidgetIds(ComponentName(ctx, BatteryWidget::class.java))
             if (ids.isEmpty()) return
-            val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-            val views = RemoteViews(ctx.packageName, R.layout.widget_battery)
-            views.setOnClickPendingIntent(R.id.widget_root, open)
-            views.setTextViewText(
-                R.id.widget_status,
-                when {
-                    live -> "Verbunden"
-                    connecting -> "Verbinde …"
-                    snap != null -> "Getrennt · ${snap.time}"
-                    else -> "Getrennt"
-                },
-            )
-            views.setTextViewText(R.id.widget_mode, snap?.mode?.ifEmpty { null } ?: if (snap == null) "Noch keine Daten" else "")
-            val cols = listOf(R.id.col_l to ("Links" to "l"), R.id.col_r to ("Rechts" to "r"), R.id.col_c to ("Case" to "case"))
-            cols.forEachIndexed { i, (col, names) ->
-                val column = RemoteViews(ctx.packageName, R.layout.widget_column)
-                column.setTextViewText(R.id.label, names.first)
-                column.setTextViewText(R.id.value, snap?.values?.get(i) ?: "–")
-                column.setTextViewText(R.id.sub, snap?.subs?.get(i) ?: "")
-                val img = ctx.resources.getIdentifier("vendor_air3_${names.second}", "drawable", ctx.packageName)
-                if (img != 0) {
-                    column.setImageViewResource(R.id.img, img)
-                    column.setViewVisibility(R.id.img, View.VISIBLE)
-                }
-                views.removeAllViews(col)
-                views.addView(col, column)
+            val status = when {
+                live -> "Verbunden"
+                connecting -> "Verbinde …"
+                snap != null -> "Getrennt · ${snap.time}"
+                else -> "Getrennt"
             }
+            val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            fun compact(tall: Boolean) = RemoteViews(ctx.packageName, R.layout.widget_compact).apply {
+                setOnClickPendingIntent(R.id.widget_root, open)
+                setTextViewText(R.id.widget_status, if (live) snap?.mode?.ifEmpty { null } ?: status else status)
+                val text = snap?.let { s ->
+                    if (tall) {
+                        s.values.indices.joinToString("\n") { i -> "${NAMES[i].first()} ${s.values[i]}" + s.subs[i].ifEmpty { null }?.let { " · $it" }.orEmpty() }
+                    } else {
+                        s.values.indices.joinToString(" · ") { i -> "${NAMES[i].first()} ${s.values[i].removeSuffix(" %")}" }
+                    }
+                } ?: "–"
+                setTextViewText(R.id.widget_values, text)
+                setTextViewTextSize(R.id.widget_values, android.util.TypedValue.COMPLEX_UNIT_SP, if (tall) 13f else 14f)
+            }
+            // flat = one row high (no images, no sub lines); large adds the detail lines
+            fun full(flat: Boolean, large: Boolean) = RemoteViews(ctx.packageName, R.layout.widget_battery).apply {
+                setOnClickPendingIntent(R.id.widget_root, open)
+                setTextViewText(R.id.widget_status, if (flat && live) snap?.mode?.ifEmpty { null } ?: status else status)
+                setTextViewText(R.id.widget_mode, snap?.mode?.ifEmpty { null } ?: if (snap == null) "Noch keine Daten" else "")
+                setViewVisibility(R.id.widget_mode, if (flat) View.GONE else View.VISIBLE)
+                setTextViewText(R.id.widget_details, snap?.details.orEmpty())
+                setViewVisibility(R.id.widget_details, if (large && !snap?.details.isNullOrEmpty()) View.VISIBLE else View.GONE)
+                listOf(R.id.col_l to "l", R.id.col_r to "r", R.id.col_c to "case").forEachIndexed { i, (col, img) ->
+                    removeAllViews(col)
+                    addView(col, column(ctx, NAMES[i], img, snap?.values?.get(i) ?: "–", if (flat) "" else snap?.subs?.get(i).orEmpty(), images = !flat))
+                }
+            }
+            // The launcher picks the biggest entry that fits; sizes in dp (4×2 on the S25 is 300×203)
+            val views = RemoteViews(
+                mapOf(
+                    SizeF(60f, 40f) to compact(tall = false),
+                    SizeF(60f, 150f) to compact(tall = true),
+                    SizeF(220f, 80f) to full(flat = true, large = false),
+                    SizeF(220f, 180f) to full(flat = false, large = false),
+                    SizeF(220f, 280f) to full(flat = false, large = true),
+                ),
+            )
             manager.updateAppWidget(ids, views)
         }
+
+        @SuppressLint("DiscouragedApi") // optional manufacturer images from src/vendor, see app/build.gradle.kts
+        private fun column(ctx: Context, label: String, img: String, value: String, sub: String, images: Boolean) =
+            RemoteViews(ctx.packageName, R.layout.widget_column).apply {
+                setTextViewText(R.id.label, label)
+                setTextViewText(R.id.value, value)
+                setTextViewText(R.id.sub, sub)
+                setViewVisibility(R.id.sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+                val id = if (images) ctx.resources.getIdentifier("vendor_air3_$img", "drawable", ctx.packageName) else 0
+                if (id != 0) {
+                    setImageViewResource(R.id.img, id)
+                    setViewVisibility(R.id.img, View.VISIBLE)
+                }
+            }
     }
 }
