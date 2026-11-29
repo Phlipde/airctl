@@ -11,14 +11,16 @@ Eigene Beschreibung, kein kopierter Herstellercode. Belege nennen Klassen aus `r
 |---|---|---|
 | Zwei Varianten: `AIRPLUS3` (interne Typ-ID 32; Farben schwarz/weiß/pink/grün) und `AIRPLUS35141` („AIR+ 3S“, Typ-ID 42; grau) | aus Code | `v3/enums/SpeakerType`, `SpeakerModel`, `DeviceAirResModel` |
 | Beide nutzen **Qualcomm GAIA**, nicht Airoha (Airoha nur AIRLITE, AIR2A, AIRBLADES_A, TRACKLITE, BOAT, TRACKPLUS2) | aus Code | `AbstractSpeakerDevice.isAirohaEarbuds/isAirohaHeadset/isAirPlus3Series` |
-| Gerätename enthält „Air+ 3“ → App wählt GAIA v3 (`TYPE_GAIA_V3`), falls keine SDP-UUIDs bekannt | aus Code | `BluetoothDeviceExtKt.getLbtProtocolType` |
+| Protokollwahl nach SDP-UUIDs: Airoha → GAIA v2 (`GAIA_UUID`/`AIR_UUID`…) → **GAIA v3** (`GAIA_V3_UUID` oder `0000eb07-d102-11e1-9b23-00025b00a5a5`) → Cute → SPP. Ohne UUIDs: Name enthält „Air+ 3“ → v3 | aus Code | `BluetoothDeviceExtKt.getLbtProtocolType`, `checkGaia`, `checkGaiaV3` |
+| Nutzer-Gerät heißt „Libratone AIR+ 3“ (nicht 3S) und meldet `eb04`, `eb05`, `eb06`, `eb07`-`d102-11e1-9b23-00025b00a5a5` + AudioSink/Avrcp/Handsfree, **kein** `1101` (SPP) und kein v2-`eb03` → App wählt **GAIA v3** | bestätigt (Geräte-UUIDs via `dumpsys bluetooth_manager`) + aus Code | 2026-11-29 |
 
 ## Transport
 Zwei Wege, die App nimmt je nach Verbindungszustand einen davon (`LSSDPNode.protocol`: 2 = Classic/SPP, 5 = BLE).
 
 | Aussage | Status | Beleg |
 |---|---|---|
-| **Classic:** RFCOMM, Standard-SPP-UUID `00001101-0000-1000-8000-00805F9B34FB` | aus Code | `BluetoothDeviceExtKt.getSppUUID` (GAIA-Geräte → `SPP_UUID`), `BTService` ReadThread |
+| **Classic:** App öffnet RFCOMM mit Standard-SPP-UUID `00001101-0000-1000-8000-00805F9B34FB` | aus Code | `BluetoothDeviceExtKt.getSppUUID` (GAIA-Geräte → `SPP_UUID`), `BTService` ReadThread |
+| Das Gerät meldet `1101` nicht in seinen UUIDs → SDP-Suche nach `1101` könnte scheitern; dann wechselt die App auf BLE. Für unsere App zuerst `0000eb07-d102-11e1-9b23-00025b00a5a5` probieren, sonst `1101` | Vermutung | Geräte-UUIDs, `BlueToothUtil` Receiver (protocol 2 → 5) |
 | SDP-Kennungen GAIA v3 (zur Erkennung): `a5a5005b-0200-239b-e111-02d107eb0000` / `0000eb07-d102-11e1-9b23-00025b00a5a5` | aus Code | `BlueToothUtil.GAIA_V3_UUID` |
 | **BLE:** GATT-Service `00001100-d102-11e1-9b23-00025b00a5a5`, Command (write) `00001101-…`, Response (notify) `00001102-d102-11e1-9b23-00025b00a5a5` | aus Code | `BlueToothUtil.UUID_GAIA_BLE_*`, `GaiaBleCommandController` |
 | Plan für unsere App: zuerst **RFCOMM** (kein Scan, keine Standort-Berechtigung, Earbuds sind ohnehin gekoppelt) | Entscheidung | – |
@@ -39,6 +41,8 @@ SOF Ver Flg Len Vendor Command             Checksum (nur wenn Flag 0x01)
 | Command | UINT16 BE: `Feature(7 Bit) << 9 \| Typ(2 Bit) << 7 \| Befehl(7 Bit)` | aus Code (`V3Command`) |
 | Typ | 0 = Command, 1 = Notification, 2 = Response, 3 = Error | aus Code (`V3PacketType`) |
 | Checksumme | XOR über alle vorherigen Bytes | aus Code |
+| **BLE:** GATT-Wert = derselbe Inhalt **ohne** die 4 Kopfbytes `FF 03 FL LN`, also `VV VV CC CC Payload` | aus Code | `GaiaBleCommandController.writeCommand2Air3` (`drop(4)`) |
+| GAIA v2 (andere Modelle): `FF 01 …`, Command-Feld = rohe v2-Nummer. Für AIR+ 3 nicht erwartet | aus Code | `GaiaPacketBREDR` |
 
 ### Umrechnung der Libratone-Befehlsnummern (v2 → v3)
 Die App kennt intern 16-Bit-„v2“-Nummern (Liste unten) und rechnet sie um (`BTCommandToPacket.convertV2ForV3Rfcomm`):

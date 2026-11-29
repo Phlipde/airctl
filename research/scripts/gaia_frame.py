@@ -35,6 +35,10 @@ def decode(frame: bytes) -> dict:
             raise ValueError("checksum mismatch")
     vendor = (frame[4] << 8) | frame[5]
     cmd = (frame[6] << 8) | frame[7]
+    payload = frame[8:8 + length].hex(" ").upper()
+    if frame[1] != 0x03:
+        # GAIA v1/v2 frame: command field holds the raw v2 number (bit 15 = acknowledgement)
+        return {"version": frame[1], "vendor": f"0x{vendor:04X}", "v2": f"0x{cmd:04X}", "payload": payload}
     feature, ptype, command = cmd >> 9, (cmd >> 7) & 0x3, cmd & 0x7F
     return {
         "version": frame[1],
@@ -43,8 +47,13 @@ def decode(frame: bytes) -> dict:
         "feature": feature,
         "command": command,
         "v2": f"0x{command + (feature << 4):04X}",
-        "payload": frame[8:8 + length].hex(" ").upper(),
+        "payload": payload,
     }
+
+
+def decode_ble(value: bytes) -> dict:
+    """BLE GATT values carry the v3 content without the 4-byte RFCOMM header."""
+    return decode(bytes([0xFF, 0x03, 0x00, len(value) - 4]) + value)
 
 
 def _self_check():
@@ -67,6 +76,8 @@ def _self_check():
     assert bat == "FF 03 00 04 03 4B 60 03 12 34 56 78", bat
     resp = decode(bytes.fromhex("FF 03 00 03 03 4B 61 03 E4 50 1E"))
     assert resp["type"] == "response" and resp["v2"] == "0x0303" and resp["payload"] == "E4 50 1E"
+    assert decode(bytes.fromhex("FF 01 00 00 03 4B 03 03"))["v2"] == "0x0303"
+    assert decode_ble(bytes.fromhex("03 4B 61 03 E4 50 1E")) == resp
     print("self-check ok")
 
 
@@ -75,5 +86,7 @@ if __name__ == "__main__":
         _self_check()
     elif sys.argv[1] == "--decode":
         print(decode(bytes.fromhex(sys.argv[2])))
+    elif sys.argv[1] == "--decode-ble":
+        print(decode_ble(bytes.fromhex(sys.argv[2])))
     else:
         print(encode(int(sys.argv[1], 0)).hex(" ").upper())

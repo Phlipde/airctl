@@ -12,12 +12,12 @@ Phase 1 (Protokoll) zum großen Teil **aus Code** geklärt: AIR+ 3 = Qualcomm GA
 3. Phase 2: Debug-Konsole (RFCOMM-Transport, `protocol/` mit Unit-Tests aus den Beispiel-Rahmen).
 
 ## Brauche vom Nutzer
-- Genaue Modellbezeichnung der Earbuds in den Bluetooth-Einstellungen (AIR+ 3 oder AIR+ 3S/grau?)
-- HCI-Snoop-Log + `research/input/actions.md` (Anleitung im Chat)
+- HCI-Snoop-Log (Modus „Aktiviert“, nicht gefiltert) + `research/input/actions.md` (Anleitung im Chat). Bugreport zieht Claude per adb.
+- (erledigt) Modell: „Libratone AIR+ 3“, GAIA-v3-UUID `eb07` gemeldet, kein SPP `1101`
 
 ## Offene Fragen / Vermutungen
 - Kein Handshake gefunden (Vermutung) – Mitschnitt zeigt es.
-- Ob die App beim AIR+ 3 RFCOMM oder BLE nimmt, hängt vom Zustand ab; unsere App startet mit RFCOMM.
+- Ob die App beim AIR+ 3 RFCOMM oder BLE nimmt, hängt vom Zustand ab. Gerät meldet kein SPP `1101` → evtl. nutzt die App in der Praxis BLE. Mitschnitt auf RFCOMM **und** ATT prüfen. Unsere App: RFCOMM mit `eb07`-UUID zuerst probieren.
 - Antwort-Payload beginnt evtl. direkt mit Daten (die App fügt selbst ein Status-Byte 0x00 ein) – prüfen.
 
 ## Werkzeuge
