@@ -132,7 +132,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - Zustand: Bitmaske, gesehen `01`, `02`, `03`, `07`. Bit 1 (`02`) = verbunden (**bestätigt**: ohne Bit 1 zeigt die offizielle App „Verbinden“); Bit 2 (`04`) = vermutlich aktive Audioquelle (Vermutung); Bit 0 offen
 - Farbe: LED-Farbindex `01`–`04` (passt zu den Farben in der App-Geräteliste)
 - `0x0346` (SWITCH_CONNECTED_DEVICE_RESULT) kommt unaufgefordert: `MAC[6] Zustand`. **bestätigt**
-- Notification `0x03D3` (3 Byte, z. B. `01 00 00` / `01 20 00`) wechselt bei Zustandsänderungen; Bedeutung offen.
+- **Tragezustand** `0x0304` (CURRENT_STATE, 6 Byte = 2 Gruppen) und Notification `0x03D3` (eine Gruppe bei Änderung): Gruppe = `Seite Hi Lo`, Seite `01` = rechts, sonst links (gesehen `80`); Status = `Hi<<8|Lo`, Bits: `0x2000` im Ohr, `0x1000` im Case, `0x0200` spielt, `0x0010` Telefonat, `0x0008` hält die Verbindung zum Handy. **aus Code** (`LSSDPNode.setAirStatus`) + **bestätigt** (Werte passen: `80 10 08 01 10 00` beide im Case, `80 20 08 01 20 00` beide im Ohr, App-Anzeige „im Ohr“ am S25 korrekt).
 
 **Weitere bei App-Start gelesene Befehle** (Antworten gesehen, Bedeutung teils offen): `0x0301` Firmware, `0x0302`/`0x033A` Seriennummer(n), `0x0304` CURRENT_STATE (`80 20 08 01 20 00`), `0x0337` ALL_INFO (Sammelantwort, enthält u. a. Firmware + Akku), `0x019F` (`00 00`), `0x01A5` (`01 00`), `0x019D` (`00`), `0x035C` (`00 00 00 18 00 00`), `0x035F` (`03 3A`), `0x0188` WEAR_DETECT (`01`), `0x0309` EARBUD_ADDR (enthält MACs).
 Unaufgeforderte Notifications: `0x03D3`, `0x03D5`, `0x03F7` (ANC-Status), `0x03F8` – außer `0x03F7` Bedeutung offen.

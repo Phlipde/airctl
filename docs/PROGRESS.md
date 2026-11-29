@@ -32,11 +32,20 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Produktbilder nur lokal: `app/src/vendor/res` (gitignored), aus dem Original-APK extrahiert; ohne Ordner nur Text
 - Getestet per adb: Auto-Connect, Akku + Bilder, ANC/Stärke/Sport, EQ, Geste ändern+zurück, Opt. Laden an+aus, Service + Benachrichtigungstext, Kachel-Zyklus. Nicht getestet: Widget auf dem Startbildschirm (muss der Nutzer platzieren), Gerätewechsel, Wiederverbinden nach Case
 
-## Als Nächstes
-- Nutzer-Feedback; ggf. Farbe der Earbuds für die Bilder automatisch erkennen (derzeit fest schwarz)
+## Runde 2 nach Nutzer-Feedback (2026-11-29)
+- Tragezustand je Earbud (im Ohr / im Case / draußen) in App und Widget
+- Schalter getrennt: „Hintergrund“ (Dienst) und „Akku in Benachrichtigung“ (Standard aus → stummer Kanal; Android hebt ihn auf LOW, ganz ausblenden über Kanal-Einstellungen, Knopf in der App)
+- Kachel lange drücken → `AncLevelActivity` (Modus + ANC-Stärke)
+- Widget 4×2: Modus, EQ, je Earbud Bild/Prozent/Zustand, Case, „Getrennt · HH:MM“ mit letzten Werten
+- Bluetooth-Einstellungen von Android mit Akku/Bildern: nicht möglich ohne Systemrechte (`BLUETOOTH_PRIVILEGED`, Metadaten nur für System-Apps)
+
+## Als Nächstes (Reihenfolge laut Nutzer)
+1. Feedback zu Runde 2
+2. EQ mit Stufen (eigener Equalizer) – ganz hinten
+3. Gerätewechsel ausbauen/testen – ganz hinten
 
 ## Brauche vom Nutzer
-- Widget platzieren und prüfen, Earbuds einmal in den Case und wieder heraus (Auto-Reconnect)
+- Rückmeldung zu Widget, Kachel-Langdruck, Benachrichtigung
 
 ## Offene Fragen / Vermutungen
 - Kein Handshake gefunden (Vermutung) – Mitschnitt zeigt es.

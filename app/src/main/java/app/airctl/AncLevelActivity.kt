@@ -45,7 +45,7 @@ class AncLevelActivity : ComponentActivity() {
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(
-                        Modifier.padding(24.dp)
+                        Modifier.padding(12.dp)
                             .clickable(remember { MutableInteractionSource() }, indication = null) { }
                             .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.extraLarge)
                             .padding(8.dp),

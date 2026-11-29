@@ -3,6 +3,9 @@ package app.airctl.ui
 import app.airctl.Earbuds
 import app.airctl.UiState
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.provider.Settings
+import app.airctl.EarbudsService
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.platform.LocalContext
@@ -105,6 +108,17 @@ fun ControlScreen(
                         modifier = Modifier.weight(1f),
                     )
                     Switch(checked = state.showNotification, onCheckedChange = onNotificationChange, enabled = state.background)
+                }
+                if (state.background && !state.showNotification) {
+                    val ctx = LocalContext.current
+                    // Turning the silent channel off hides the notification; the service keeps running
+                    TextButton(onClick = {
+                        ctx.startActivity(
+                            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                                .putExtra(Settings.EXTRA_CHANNEL_ID, EarbudsService.CHANNEL_SILENT),
+                        )
+                    }) { Text("Benachrichtigung ganz ausblenden …") }
                 }
             }
         }

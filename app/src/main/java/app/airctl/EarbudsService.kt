@@ -81,7 +81,7 @@ class EarbudsService : Service() {
 
     companion object {
         private const val CHANNEL = "battery"
-        private const val CHANNEL_SILENT = "background"
+        const val CHANNEL_SILENT = "background"
         private const val ID = 1
         private const val ACTION_CYCLE = "app.airctl.CYCLE_ANC"
 
