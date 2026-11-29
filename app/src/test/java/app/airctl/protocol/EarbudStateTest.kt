@@ -53,6 +53,17 @@ class EarbudStateTest {
         assertEquals("FF 03 00 06 03 4B 60 45 AA BB CC DD EE FF", Gaia.encode(v2, p).hex())
     }
 
+    @Test fun wearStateFromStatusAndNotification() {
+        // S25 console log: both in ear (left primary), then left reported in case
+        val s = state("FF 03 00 06 03 4B 61 04 80 20 08 01 20 00")
+        assertEquals(true, s.leftStatus!!.inEar)
+        assertEquals(true, s.leftStatus!!.primary)
+        assertEquals(true, s.rightStatus!!.inEar)
+        val t = s.apply(FrameParser().feed(parseHex("FF 03 00 03 03 4B 70 D3 80 10 08")).single())
+        assertEquals("im Case", t.leftStatus!!.label)
+        assertEquals("im Ohr", t.rightStatus!!.label)
+    }
+
     @Test fun deviceList() {
         // "Phone" (5) + MAC + active/colour 1, "Laptop" (6) + MAC + not connected/colour 2
         val payload = "00 0D 50 68 6F 6E 65 11 22 33 44 55 66 03 01 0E 4C 61 70 74 6F 70 AA BB CC DD EE FF 01 02"

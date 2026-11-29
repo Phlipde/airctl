@@ -14,6 +14,8 @@ data class EarbudState(
     val batteryProtect: Boolean? = null,
     val devices: List<PairedDevice> = emptyList(),
     val firmware: String? = null,
+    val leftStatus: BudStatus? = null,
+    val rightStatus: BudStatus? = null,
 ) {
     fun apply(p: Packet): EarbudState {
         if (p.vendor != Gaia.VENDOR_LIBRATONE) return this
@@ -30,6 +32,11 @@ data class EarbudState(
             }) else this
             0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
             0x0344 -> parseDevices(b)?.let { copy(devices = it) } ?: this
+            // Wear state: groups of `side hi lo`, side 01 = right, anything else = left
+            0x0304, 0x03D3 -> if (b.size % 3 == 0 && b.isNotEmpty()) b.chunked(3).fold(this) { st, (side, hi, lo) ->
+                val bud = BudStatus((hi shl 8) or lo)
+                if (side == 0x01) st.copy(rightStatus = bud) else st.copy(leftStatus = bud)
+            } else this
             0x0301 -> if (b.size >= 12) copy(firmware = "L ${b.u16(2)} · R ${b.u16(6)} · Case ${b.u16(10)}") else this
             else -> this
         }
@@ -59,6 +66,16 @@ data class Battery(val percent: Int, val charging: Boolean) {
     companion object {
         fun of(v: Int) = Battery(v and 0x7F, v and 0x80 != 0)
     }
+}
+
+/** Earbud status bits as decoded by the official app (LSSDPNode.setAirStatus). */
+data class BudStatus(val bits: Int) {
+    val inEar get() = bits and 0x2000 != 0
+    val inCase get() = bits and 0x1000 != 0
+    val playing get() = bits and 0x0200 != 0
+    /** This earbud holds the link to the phone. */
+    val primary get() = bits and 0x0008 != 0
+    val label get() = when { inEar -> "im Ohr"; inCase -> "im Case"; else -> "draußen" }
 }
 
 data class Anc(val mode: Int, val level: Int)

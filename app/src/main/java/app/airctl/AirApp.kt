@@ -30,4 +30,5 @@ object Prefs {
     fun of(ctx: Context) = ctx.getSharedPreferences("airctl", Context.MODE_PRIVATE)
     const val ADDRESS = "address"
     const val BACKGROUND = "background"
+    const val SHOW_NOTIFICATION = "show_notification"
 }

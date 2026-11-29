@@ -50,12 +50,19 @@ data class UiState(
     val earbuds: EarbudState = EarbudState(),
     /** Keep the link in a foreground service with a battery notification. */
     val background: Boolean = false,
+    /** Visible battery notification; when off the service's notification goes to a silent channel. */
+    val showNotification: Boolean = false,
 )
 
 /** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
 @SuppressLint("MissingPermission") // every Bluetooth call is behind the permission check in refresh()
 class Earbuds(private val app: Application) {
-    private val _state = MutableStateFlow(UiState(background = Prefs.of(app).getBoolean(Prefs.BACKGROUND, false)))
+    private val _state = MutableStateFlow(
+        UiState(
+            background = Prefs.of(app).getBoolean(Prefs.BACKGROUND, false),
+            showNotification = Prefs.of(app).getBoolean(Prefs.SHOW_NOTIFICATION, false),
+        ),
+    )
     val state: StateFlow<UiState> = _state
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -123,6 +130,11 @@ class Earbuds(private val app: Application) {
     fun setBackground(on: Boolean) {
         prefs.edit().putBoolean(Prefs.BACKGROUND, on).apply()
         _state.update { it.copy(background = on) }
+    }
+
+    fun setShowNotification(on: Boolean) {
+        prefs.edit().putBoolean(Prefs.SHOW_NOTIFICATION, on).apply()
+        _state.update { it.copy(showNotification = on) }
     }
 
     fun onLinkDown(address: String) {

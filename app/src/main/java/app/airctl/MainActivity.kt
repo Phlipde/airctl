@@ -45,20 +45,16 @@ class MainActivity : ComponentActivity() {
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
             val state by vm.state.collectAsStateWithLifecycle()
             val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refresh() }
-            // The service still runs without notification permission, but the user would see nothing
+            // Visible battery notification needs the permission; the service itself runs without it
             val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                if (granted) {
-                    vm.setBackground(true)
-                    EarbudsService.start(this)
-                }
+                if (granted) vm.setShowNotification(true)
+            }
+            val onNotificationChange: (Boolean) -> Unit = { on ->
+                if (on) notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else vm.setShowNotification(false)
             }
             val onBackgroundChange: (Boolean) -> Unit = { on ->
-                if (on) {
-                    notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    vm.setBackground(false)
-                    EarbudsService.stop(this)
-                }
+                vm.setBackground(on)
+                if (on) EarbudsService.start(this) else EarbudsService.stop(this)
             }
             // Re-check permission, Bluetooth on/off and bonded devices whenever the user comes back
             LifecycleResumeEffect(Unit) {
@@ -81,7 +77,7 @@ class MainActivity : ComponentActivity() {
                 ) { inner ->
                     when {
                         !state.hasPermission -> Unit
-                        tab == 0 -> ControlScreen(state, vm, inner, onBackgroundChange)
+                        tab == 0 -> ControlScreen(state, vm, inner, onBackgroundChange, onNotificationChange)
                         else -> ConsoleScreen(
                             state = state,
                             vm = vm,

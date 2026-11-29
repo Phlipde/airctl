@@ -53,7 +53,13 @@ import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
 
 @Composable
-fun ControlScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onBackgroundChange: (Boolean) -> Unit) {
+fun ControlScreen(
+    state: UiState,
+    vm: Earbuds,
+    contentPadding: PaddingValues,
+    onBackgroundChange: (Boolean) -> Unit,
+    onNotificationChange: (Boolean) -> Unit,
+) {
     val e = state.earbuds
     val on = state.connected
     LazyColumn(
@@ -81,15 +87,24 @@ fun ControlScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, on
         }
         if (e.devices.isNotEmpty()) item { DevicesCard(e, on, vm::switchDevice) }
         item {
-            SectionCard("Akku-Benachrichtigung") {
+            SectionCard("Hintergrund") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Hält die Verbindung im Hintergrund und zeigt den Akku dauerhaft an. Verbindet automatisch, " +
-                            "wenn die Earbuds aus dem Case kommen. Solange aktiv, kann die Libratone-App nicht verbinden.",
+                        "Verbunden bleiben, auch wenn die App zu ist (für Kachel, Widget und automatisches Verbinden, " +
+                            "wenn die Earbuds aus dem Case kommen). Solange aktiv, kann die Libratone-App nicht verbinden.",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f),
                     )
                     Switch(checked = state.background, onCheckedChange = onBackgroundChange)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
+                    Text(
+                        "Akku in der Benachrichtigung anzeigen. Aus: Android verlangt trotzdem eine Benachrichtigung, " +
+                            "sie bleibt aber stumm und ohne Symbol in der Statusleiste.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = state.showNotification, onCheckedChange = onNotificationChange, enabled = state.background)
                 }
             }
         }
@@ -110,9 +125,9 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit) = SectionCard("Akku") {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BatteryValue("Links", e.left, Modifier.weight(1f), "l")
-        BatteryValue("Rechts", e.right, Modifier.weight(1f), "r")
-        BatteryValue("Case", e.case, Modifier.weight(1f), "case")
+        BatteryValue("Links", e.left, Modifier.weight(1f), "l", e.leftStatus?.label)
+        BatteryValue("Rechts", e.right, Modifier.weight(1f), "r", e.rightStatus?.label)
+        BatteryValue("Case", e.case, Modifier.weight(1f), "case", null)
     }
     TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
 }
@@ -126,18 +141,19 @@ private fun vendorImage(name: String): Int {
 }
 
 @Composable
-private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, image: String) {
+private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, image: String, where: String?) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         val img = vendorImage(image)
         if (img != 0) Image(painterResource(img), contentDescription = null, modifier = Modifier.height(72.dp))
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(b?.let { "${it.percent} %" } ?: "–", style = MaterialTheme.typography.headlineSmall)
-        if (b?.charging == true) Text("lädt", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true }).joinToString(" · ")
+        if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
     }
 }
 
 @Composable
-private fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) = SectionCard("Klangmodus") {
+internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) = SectionCard("Klangmodus") {
     val modes = Codes.ancModes.entries.toList()
     val anc = e.anc
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

@@ -28,6 +28,8 @@ class EarbudsService : Service() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Akku der Earbuds", NotificationManager.IMPORTANCE_LOW))
+        // Android requires a notification for the service; MIN keeps it silent and out of the status bar
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_SILENT, "Hintergrundverbindung", NotificationManager.IMPORTANCE_MIN))
         startForeground(ID, build(earbuds.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         scope.launch {
             earbuds.state.map { build(it) to it.notificationKey() }
@@ -49,7 +51,7 @@ class EarbudsService : Service() {
         super.onDestroy()
     }
 
-    private fun UiState.notificationKey() = listOf(connected, busy, earbuds.left, earbuds.right, earbuds.case, earbuds.anc?.mode)
+    private fun UiState.notificationKey() = listOf(showNotification, connected, busy, earbuds.left, earbuds.right, earbuds.case, earbuds.anc?.mode)
 
     private fun build(s: UiState): Notification {
         val e = s.earbuds
@@ -66,7 +68,7 @@ class EarbudsService : Service() {
         val cycle = PendingIntent.getService(
             this, 1, Intent(this, EarbudsService::class.java).setAction(ACTION_CYCLE), PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Builder(this, CHANNEL)
+        return Notification.Builder(this, if (s.showNotification) CHANNEL else CHANNEL_SILENT)
             .setSmallIcon(R.drawable.ic_headset)
             .setContentTitle(title)
             .setContentText(text)
@@ -79,6 +81,7 @@ class EarbudsService : Service() {
 
     companion object {
         private const val CHANNEL = "battery"
+        private const val CHANNEL_SILENT = "background"
         private const val ID = 1
         private const val ACTION_CYCLE = "app.airctl.CYCLE_ANC"
 
