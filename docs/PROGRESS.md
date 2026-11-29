@@ -15,7 +15,7 @@ Mitschnitt-Weg: Samsung S25 liefert kein Snoop-Log ohne Root (Bugreport, dumpsys
 - Fehlermeldungen: Berechtigung, Bluetooth aus, nicht gekoppelt, Verbindung fehlgeschlagen (Hinweis: Libratone-App stoppen)
 - Gesperrte Befehle (Reset, DFU, TWS, Gerät entfernen, Umbenennen) werden auch roh nicht gesendet
 
-## Phase 3 – Funktionen (gebaut, Hardware-Test ausstehend)
+## Phase 3 – Funktionen (fertig, am S25 vom Nutzer getestet 2026-11-29: alles klappt)
 Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Laden → Geräte).
 - `protocol/EarbudState.kt`: Zustand aus Responses/Notifications (Akku, ANC, EQ, Gesten, Opt. Laden, Geräteliste, Firmware) + `Setters`, 7 Tests
 - `ui/ControlScreen.kt` (Tab „Steuerung“), `ui/StatusHeader.kt` (Fehler, Berechtigung, Verbinden – für beide Tabs), Debug-Konsole als Tab „Debug“
@@ -24,12 +24,10 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Bewusst weggelassen: Gerät wechseln/entfernen (Mechanismus offen bzw. gesperrt), nicht bestätigte Gesten-Aktionen, automatisches Wiederverbinden
 
 ## Als Nächstes
-1. Hardware-Test der Steuerung durch den Nutzer.
 2. Offene Punkte aus PROTOCOL.md (fehlende Gesten-Aktions-IDs, Geräteschalter-Mechanismus, `0x03D3`) per Konsole klären.
 3. Phase 4 nur nach Absprache (Kachel, Widget, Akku-Benachrichtigung).
 
 ## Brauche vom Nutzer
-- Test der Steuerung am S25, Rückmeldung was geht/nicht geht.
 - Ziel der App für Phase 4 (Kachel, Widget, Benachrichtigung …).
 - Hinweis: Im Mitschnitt wurde ein Gerät aus der Earbud-Geräteliste gelöscht (`0x0343`) – war das gewollt?
 
