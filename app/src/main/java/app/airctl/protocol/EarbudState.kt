@@ -1,0 +1,85 @@
+package app.airctl.protocol
+
+/** Everything the UI shows, built only from packets confirmed in docs/PROTOCOL.md. */
+data class EarbudState(
+    val left: Battery? = null,
+    val right: Battery? = null,
+    val case: Battery? = null,
+    val anc: Anc? = null,
+    val eqPreset: Int? = null,
+    val eqPresets: List<Int> = emptyList(),
+    val gestures: List<Gesture> = emptyList(),
+    val batteryProtect: Boolean? = null,
+    val devices: List<PairedDevice> = emptyList(),
+    val firmware: String? = null,
+) {
+    fun apply(p: Packet): EarbudState {
+        if (p.vendor != Gaia.VENDOR_LIBRATONE) return this
+        if (p.type != Gaia.Type.RESPONSE && p.type != Gaia.Type.NOTIFICATION) return this
+        val b = p.payload.map { it.u() }
+        return when (p.v2) {
+            0x0303 -> if (b.size == 3) copy(left = Battery.of(b[0]), right = Battery.of(b[1]), case = Battery.of(b[2])) else this
+            0x01A0, 0x03F7 -> if (b.size >= 4) copy(anc = Anc(b[0], b[3])) else this
+            0x0184 -> if (b.isNotEmpty()) copy(eqPreset = b[0]) else this
+            0x0305 -> copy(eqPresets = b)
+            0x01A1 -> if (b.size % 3 == 0) copy(gestures = b.chunked(3).map { (s, t, a) -> Gesture(s, t, a) }) else this
+            0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
+            0x0344 -> parseDevices(b)?.let { copy(devices = it) } ?: this
+            0x0301 -> if (b.size >= 12) copy(firmware = "L ${b.u16(2)} · R ${b.u16(6)} · Case ${b.u16(10)}") else this
+            else -> this
+        }
+    }
+
+    private fun List<Int>.u16(i: Int) = (this[i] shl 8) or this[i + 1]
+
+    /** `00 { len name mac[6] state color }*`, len counts name + 8. */
+    private fun parseDevices(b: List<Int>): List<PairedDevice>? {
+        val out = mutableListOf<PairedDevice>()
+        var i = 1
+        while (i < b.size) {
+            val len = b[i]
+            if (len < 8 || i + 1 + len > b.size) return null
+            val e = b.subList(i + 1, i + 1 + len)
+            val nameLen = len - 8
+            val name = String(ByteArray(nameLen) { e[it].toByte() }, Charsets.UTF_8)
+            val mac = e.subList(nameLen, nameLen + 6).joinToString(":") { "%02X".format(it) }
+            out += PairedDevice(name, mac, e[len - 2], e[len - 1])
+            i += 1 + len
+        }
+        return out
+    }
+}
+
+data class Battery(val percent: Int, val charging: Boolean) {
+    companion object {
+        fun of(v: Int) = Battery(v and 0x7F, v and 0x80 != 0)
+    }
+}
+
+data class Anc(val mode: Int, val level: Int)
+
+data class Gesture(val side: Int, val tap: Int, val action: Int)
+
+/** state: 1 = not connected, 2 = connected, 3 = connected and active. color: LED colour index 1..4. */
+data class PairedDevice(val name: String, val mac: String, val state: Int, val color: Int)
+
+/** Codes confirmed in the capture. */
+object Codes {
+    const val ANC_TRANSPARENT = 0x01
+    const val ANC_ON = 0x03
+    const val ANC_SPORT = 0x06
+    val ancModes = linkedMapOf(ANC_TRANSPARENT to "Transparenz", ANC_ON to "Geräuschreduzierung", ANC_SPORT to "Sport")
+    val eqPresets = linkedMapOf(0x00 to "Natürlich", 0x09 to "Kräftiger Bass", 0x0A to "Klarer Gesang")
+    val gestureActions = linkedMapOf(
+        0x02 to "Play/Pause", 0x05 to "Vorheriger Titel", 0x06 to "Nächster Titel",
+        0x04 to "Lautstärke −", 0x14 to "Modus ANC ↔ Sport",
+    )
+}
+
+/** Write commands with confirmed payloads: v2 number to payload. */
+object Setters {
+    fun anc(mode: Int, level: Int) = 0x0120 to byteArrayOf(mode.toByte(), 0, 0, level.coerceIn(0, 100).toByte(), 0x64)
+    fun eq(preset: Int) = 0x0104 to byteArrayOf(preset.toByte())
+    fun gesture(g: Gesture) = 0x0121 to byteArrayOf(g.side.toByte(), g.tap.toByte(), g.action.toByte())
+    fun batteryProtect(on: Boolean) = 0x0126 to byteArrayOf(if (on) 1 else 0)
+}

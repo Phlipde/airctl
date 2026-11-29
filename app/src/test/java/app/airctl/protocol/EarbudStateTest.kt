@@ -1,0 +1,64 @@
+package app.airctl.protocol
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Payloads from the S25 console log and the Pixel capture; device names/MACs replaced by fakes. */
+class EarbudStateTest {
+    private fun state(vararg frames: String): EarbudState =
+        frames.fold(EarbudState()) { s, f -> FrameParser().feed(parseHex(f)).fold(s) { acc, p -> acc.apply(p) } }
+
+    @Test fun battery() {
+        val s = state("FF 03 00 03 03 4B 61 03 E4 64 32")
+        assertEquals(Battery(100, true), s.left)
+        assertEquals(Battery(100, false), s.right)
+        assertEquals(Battery(50, false), s.case)
+    }
+
+    @Test fun ancFromResponseAndNotification() {
+        assertEquals(Anc(Codes.ANC_TRANSPARENT, 0), state("FF 03 00 06 03 4B 31 20 01 00 00 00 64 05").anc)
+        assertEquals(Anc(Codes.ANC_ON, 0), state("FF 03 00 06 03 4B 70 F7 03 00 00 00 64 05").anc)
+    }
+
+    @Test fun eqAndFirmwareAndProtect() {
+        val s = state(
+            "FF 03 00 05 03 4B 31 04 09 00 00 00 00",
+            "FF 03 00 03 03 4B 61 05 00 09 0A",
+            "FF 03 00 0C 03 4B 61 01 80 00 01 15 01 00 01 15 00 00 00 3C",
+            "FF 03 00 01 03 4B 31 26 01",
+        )
+        assertEquals(0x09, s.eqPreset)
+        assertEquals(listOf(0x00, 0x09, 0x0A), s.eqPresets)
+        assertEquals("L 277 · R 277 · Case 60", s.firmware)
+        assertEquals(true, s.batteryProtect)
+    }
+
+    @Test fun gestures() {
+        val s = state("FF 03 00 0C 03 4B 31 21 01 02 02 01 03 14 02 02 06 02 03 06")
+        assertEquals(Gesture(1, 3, 0x14), s.gestures[1])
+        assertEquals(4, s.gestures.size)
+    }
+
+    @Test fun deviceList() {
+        // "Phone" (5) + MAC + active/colour 1, "Laptop" (6) + MAC + not connected/colour 2
+        val payload = "00 0D 50 68 6F 6E 65 11 22 33 44 55 66 03 01 0E 4C 61 70 74 6F 70 AA BB CC DD EE FF 01 02"
+        val len = parseHex(payload).size
+        val s = state("FF 03 00 %02X 03 4B 61 44 %s".format(len, payload))
+        assertEquals(PairedDevice("Phone", "11:22:33:44:55:66", 3, 1), s.devices[0])
+        assertEquals(PairedDevice("Laptop", "AA:BB:CC:DD:EE:FF", 1, 2), s.devices[1])
+    }
+
+    @Test fun ignoresCommandsErrorsAndBrokenLists() {
+        val s = state("FF 03 00 03 03 4B 60 03 E4 64 32", "FF 03 00 01 03 4B 61 8A 06", "FF 03 00 03 03 4B 61 44 00 20 41")
+        assertEquals(EarbudState(), s)
+    }
+
+    @Test fun settersMatchCapture() {
+        val (v2, p) = Setters.anc(Codes.ANC_ON, 100)
+        assertEquals("FF 03 00 05 03 4B 20 20 03 00 00 64 64", Gaia.encode(v2, p).hex())
+        val (g, gp) = Setters.gesture(Gesture(1, 2, 0x05))
+        assertEquals("FF 03 00 03 03 4B 20 21 01 02 05", Gaia.encode(g, gp).hex())
+        val (b, bp) = Setters.batteryProtect(true)
+        assertEquals("FF 03 00 01 03 4B 20 26 01", Gaia.encode(b, bp).hex())
+    }
+}
