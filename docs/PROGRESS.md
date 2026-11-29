@@ -9,6 +9,11 @@ Phase 0 (Setup) abgeschlossen. Phase 1 vorbereitet: APK gezogen und dekompiliert
   `com.airoha.liblinker` (Airoha, SPP + GATT), `com.qualcomm.qti.gaiaclient` (Qualcomm GAIA), `com.renye.actsbluetoothota` (Actions).
   Herausfinden, welcher Pfad für AIR+ 3 genommen wird (Modell-/Produkt-ID → Chip-Zuordnung in `com.libratone.v3`).
 
+- graphify-Graph der Herstellerpakete (lokal, gitignored): `research/decompiled/graph-src/graphify-out/` (graph.json, GRAPH_REPORT.md).
+  Abfrage: `graphify query "<frage>" --graph research/decompiled/graph-src/graphify-out/graph.json`.
+  Auffällige Hubs: `RacePacket` (Airoha RACE), `AirPlusDetailG2Fragment`, `AncV4DetailFragment`, `GaiaPacket`.
+- graphify-Graph des eigenen Repos: `graphify-out/` (gitignored, neu bauen mit `graphify update .`)
+
 ## Brauche vom Nutzer
 - Genaue Modellbezeichnung der Earbuds in den Bluetooth-Einstellungen
 - Später: HCI-Snoop-Log + `actions.md` (Anleitung folgt in Phase 1)
