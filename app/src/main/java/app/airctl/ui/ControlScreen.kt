@@ -147,7 +147,8 @@ private fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit)
                 onClick = { onSet(code, if (code == Codes.ANC_ON) anc?.level?.takeIf { anc.mode == code } ?: 100 else 100) },
                 shape = SegmentedButtonDefaults.itemShape(i, modes.size),
                 enabled = enabled,
-            ) { Text(if (code == Codes.ANC_ON) "ANC" else label) }
+                icon = {}, // no check mark: "Transparenz" must fit on one line
+            ) { Text(if (code == Codes.ANC_ON) "ANC" else label, maxLines = 1, style = MaterialTheme.typography.labelMedium) }
         }
     }
     if (anc?.mode == Codes.ANC_ON) {
@@ -214,12 +215,13 @@ private fun DevicesCard(e: EarbudState, enabled: Boolean, onConnect: (String) ->
             Box(Modifier.size(10.dp).background(ledColors[d.color] ?: Color.Gray, CircleShape))
             Spacer(Modifier.width(12.dp))
             Text(d.name, modifier = Modifier.weight(1f))
-            if (d.state == 1) {
+            // state is a bit mask: 0x02 = connected, 0x04 = active (seen: 01, 02, 03, 07)
+            if (d.state and 0x02 == 0) {
                 // Same action as "Verbinden" in the official app's device switcher (0x0345)
                 TextButton(onClick = { onConnect(d.mac) }, enabled = enabled) { Text("Verbinden") }
             } else {
                 Text(
-                    if (d.state == 3) "aktiv" else "verbunden",
+                    if (d.state and 0x04 != 0) "aktiv" else "verbunden",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

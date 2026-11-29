@@ -79,8 +79,8 @@ object Codes {
     val gestureActions = linkedMapOf(
         0x02 to "Play/Pause", 0x05 to "Vorheriger Titel", 0x06 to "Nächster Titel",
         0x03 to "Lautstärke +", 0x04 to "Lautstärke −", 0x07 to "Sprachassistent", 0x0D to "Gerät wechseln",
-        0x11 to "Modus Transparenz ↔ ANC", 0x14 to "Modus ANC ↔ Sport", 0x10 to "Modus Sport ↔ Transparenz",
-        0x13 to "Modus Transparenz ↔ ANC ↔ Sport", 0x01 to "Aus",
+        0x11 to "Modus Transparenz ↔︎ ANC", 0x14 to "Modus ANC ↔︎ Sport", 0x10 to "Modus Sport ↔︎ Transparenz",
+        0x13 to "Modus Transparenz ↔︎ ANC ↔︎ Sport", 0x01 to "Aus",
     )
 
     /** Actions allowed for this key; all known ones if the earbuds did not report capabilities. */

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.PrimaryTabRow
@@ -37,6 +38,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // After an app update the service is gone although the user enabled it
+        if (vm.state.value.background) EarbudsService.start(this)
         setContent {
             val ctx = LocalContext.current
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
@@ -67,7 +70,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     Modifier.fillMaxSize(),
                     topBar = {
-                        Column(Modifier.statusBarsPadding()) {
+                        Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
                             PrimaryTabRow(selectedTabIndex = tab) {
                                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Steuerung") })
                                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Debug") })

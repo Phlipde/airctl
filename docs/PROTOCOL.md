@@ -119,7 +119,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - **Nach dem Verbinden senden die Earbuds unaufgefordert** eine Serie von Responses (Seriennummer, ANC `0x01A0`, `0x01A5`, Firmware, Status `0x0304`, `0x030A`, Notification `0x03D5`, Akku), ohne dass wir etwas angefragt haben. **bestätigt**
 - Akku-Responses kommen auch später unaufgefordert (bei Änderung). Ladebit bestätigt: `E4` = 100 % lädt (Earbud im Case). **bestätigt**
 - Alle Schreib-Presets (`0x0120` Transparenz/ANC max/ANC min/Sport, `0x0104` `00`/`09`/`0A`) → leere Response = OK. **bestätigt**
-- `GET 0x0305` lieferte hier `00 09 0A` (3 Presets; im Pixel-Mitschnitt `00 09 0A 0D`) – 4. Preset vermutlich zustandsabhängig (Vermutung).
+- `GET 0x0305` lieferte mal `00 09 0A`, mal `00 09 0A 0D` – Preset `0D` ist Bedeutung offen und wird in der App nicht angeboten.
 - `GET 0x0184` lieferte `00 00 00 00 00` (1. Byte = Preset `00`). **bestätigt**
 - Im Transparenzmodus melden die Earbuds Stärke `00`, auch wenn `64` gesendet wurde. **bestätigt**
 - Einmal „Verbindung getrennt“ ohne Zutun der App; Ursache offen (Earbud ins Case? Multipoint-Wechsel?).
@@ -129,7 +129,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 00  { LL  Name[LL-8]  MAC[6]  Zustand  Farbe }*
 ```
 - `LL` = Länge des Eintrags ohne das Längenbyte (Name + 6 + 2)
-- Zustand: `01` = nicht verbunden, `02` = verbunden, `03` = verbunden + aktiv (Wechsel live beobachtet)
+- Zustand: Bitmaske, gesehen `01`, `02`, `03`, `07`. Bit 1 (`02`) = verbunden (**bestätigt**: ohne Bit 1 zeigt die offizielle App „Verbinden“); Bit 2 (`04`) = vermutlich aktive Audioquelle (Vermutung); Bit 0 offen
 - Farbe: LED-Farbindex `01`–`04` (passt zu den Farben in der App-Geräteliste)
 - `0x0346` (SWITCH_CONNECTED_DEVICE_RESULT) kommt unaufgefordert: `MAC[6] Zustand`. **bestätigt**
 - Notification `0x03D3` (3 Byte, z. B. `01 00 00` / `01 20 00`) wechselt bei Zustandsänderungen; Bedeutung offen.

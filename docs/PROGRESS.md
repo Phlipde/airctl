@@ -23,13 +23,20 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Schreibbefehle aktualisieren die Anzeige sofort (die Earbuds bestätigen nur mit leerer Response)
 - Bewusst weggelassen: Gerät wechseln/entfernen (Mechanismus offen bzw. gesperrt), nicht bestätigte Gesten-Aktionen, automatisches Wiederverbinden
 
+## Phase 4 + offene Punkte (fertig, 2026-11-29, per adb am S25 getestet)
+- Tipp-Aktionen vollständig (IDs aus App-Enum, je Taste gefiltert über Fähigkeiten-Maske `0x033B`); Gerätewechsel `0x0345` („Verbinden“ bei nicht verbundenen Geräten – nicht getestet, um die Audioverbindung nicht umzuhängen)
+- Verbindung app-weit (`Earbuds`, `AirApp`), automatisches Wiederverbinden nach Abbruch und wenn die Earbuds den Case verlassen (`LinkReceiver`, ACL-Broadcasts)
+- Akku-Benachrichtigung: Foreground-Service `EarbudsService` (Schalter in der App, Standard aus), Aktion „Modus wechseln“
+- Schnelleinstellungs-Kachel `AncTileService`: Transparenz → ANC → Sport; ohne Verbindung öffnet sie die App
+- Widget `BatteryWidget`: Modus + Akku, behält letzte Werte
+- Produktbilder nur lokal: `app/src/vendor/res` (gitignored), aus dem Original-APK extrahiert; ohne Ordner nur Text
+- Getestet per adb: Auto-Connect, Akku + Bilder, ANC/Stärke/Sport, EQ, Geste ändern+zurück, Opt. Laden an+aus, Service + Benachrichtigungstext, Kachel-Zyklus. Nicht getestet: Widget auf dem Startbildschirm (muss der Nutzer platzieren), Gerätewechsel, Wiederverbinden nach Case
+
 ## Als Nächstes
-2. Offene Punkte aus PROTOCOL.md (fehlende Gesten-Aktions-IDs, Geräteschalter-Mechanismus, `0x03D3`) per Konsole klären.
-3. Phase 4 nur nach Absprache (Kachel, Widget, Akku-Benachrichtigung).
+- Nutzer-Feedback; ggf. Farbe der Earbuds für die Bilder automatisch erkennen (derzeit fest schwarz)
 
 ## Brauche vom Nutzer
-- Ziel der App für Phase 4 (Kachel, Widget, Benachrichtigung …).
-- Hinweis: Im Mitschnitt wurde ein Gerät aus der Earbud-Geräteliste gelöscht (`0x0343`) – war das gewollt?
+- Widget platzieren und prüfen, Earbuds einmal in den Case und wieder heraus (Auto-Reconnect)
 
 ## Offene Fragen / Vermutungen
 - Kein Handshake gefunden (Vermutung) – Mitschnitt zeigt es.
