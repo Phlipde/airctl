@@ -1,0 +1,19 @@
+# Research material: vendor APK, captures, decompiled vendor code stay local
+research/input/
+research/decompiled/
+
+# Android / Gradle
+local.properties
+.gradle/
+build/
+.kotlin/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
