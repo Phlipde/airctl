@@ -1,5 +1,12 @@
 package app.airctl.ui
 
+import app.airctl.Earbuds
+import app.airctl.UiState
+import android.annotation.SuppressLint
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +53,7 @@ import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
 
 @Composable
-fun ControlScreen(state: UiState, vm: EarbudsViewModel, contentPadding: PaddingValues) {
+fun ControlScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     val on = state.connected
     LazyColumn(
@@ -90,16 +97,26 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit) = SectionCard("Akku") {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BatteryValue("Links", e.left, Modifier.weight(1f))
-        BatteryValue("Rechts", e.right, Modifier.weight(1f))
-        BatteryValue("Case", e.case, Modifier.weight(1f))
+        BatteryValue("Links", e.left, Modifier.weight(1f), "l")
+        BatteryValue("Rechts", e.right, Modifier.weight(1f), "r")
+        BatteryValue("Case", e.case, Modifier.weight(1f), "case")
     }
     TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
 }
 
+/** Resource id of an optional manufacturer image from src/vendor (0 if this build has none). */
+@SuppressLint("DiscouragedApi")
 @Composable
-private fun BatteryValue(label: String, b: Battery?, modifier: Modifier) {
-    Column(modifier) {
+private fun vendorImage(name: String): Int {
+    val ctx = LocalContext.current
+    return remember(name) { ctx.resources.getIdentifier("vendor_air3_$name", "drawable", ctx.packageName) }
+}
+
+@Composable
+private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, image: String) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        val img = vendorImage(image)
+        if (img != 0) Image(painterResource(img), contentDescription = null, modifier = Modifier.height(72.dp))
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(b?.let { "${it.percent} %" } ?: "–", style = MaterialTheme.typography.headlineSmall)
         if (b?.charging == true) Text("lädt", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)

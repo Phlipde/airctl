@@ -35,13 +35,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.airctl.Earbuds
+import app.airctl.UiState
 import app.airctl.protocol.Command
 import app.airctl.protocol.Commands
 
 @Composable
 fun ConsoleScreen(
     state: UiState,
-    vm: EarbudsViewModel,
+    vm: Earbuds,
     contentPadding: PaddingValues,
     onShareLog: () -> Unit,
 ) {

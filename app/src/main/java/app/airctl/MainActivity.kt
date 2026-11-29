@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +30,9 @@ import androidx.compose.runtime.setValue
 import app.airctl.ui.ConsoleScreen
 import app.airctl.ui.ControlScreen
 import app.airctl.ui.StatusHeader
-import app.airctl.ui.EarbudsViewModel
 
 class MainActivity : ComponentActivity() {
-    private val vm: EarbudsViewModel by viewModels()
+    private val vm by lazy { earbuds }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -1,5 +1,7 @@
 package app.airctl.ui
 
+import app.airctl.Earbuds
+import app.airctl.UiState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +22,7 @@ import androidx.compose.ui.unit.dp
 
 /** Error, permission and connection controls shared by both tabs. */
 @Composable
-fun StatusHeader(state: UiState, vm: EarbudsViewModel, onRequestPermission: () -> Unit) {
+fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp)) {
         state.error?.let { msg ->
             Card(

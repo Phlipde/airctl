@@ -20,3 +20,6 @@ captures/
 
 # graphify output (rebuild with: graphify update .)
 graphify-out/
+
+# Manufacturer product images, extracted locally from the official APK; never committed
+app/src/vendor/

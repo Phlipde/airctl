@@ -22,6 +22,9 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Optional, gitignored: manufacturer product images for private builds (see .gitignore)
+    sourceSets["main"].res.directories.add("src/vendor/res")
 }
 
 dependencies {

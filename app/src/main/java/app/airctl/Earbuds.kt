@@ -1,27 +1,31 @@
-package app.airctl.ui
+package app.airctl
 
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
 import android.bluetooth.BluetoothManager
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import app.airctl.protocol.Command
 import app.airctl.protocol.Anc
+import app.airctl.protocol.Command
+import app.airctl.protocol.Codes
 import app.airctl.protocol.Commands
 import app.airctl.protocol.Decoder
 import app.airctl.protocol.EarbudState
-import app.airctl.protocol.Gesture
-import app.airctl.protocol.Setters
 import app.airctl.protocol.FrameParser
 import app.airctl.protocol.Gaia
+import app.airctl.protocol.Gesture
+import app.airctl.protocol.Setters
 import app.airctl.protocol.hex
 import app.airctl.protocol.parseHex
 import app.airctl.transport.ControlTransport
 import app.airctl.transport.RfcommTransport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -46,20 +50,27 @@ data class UiState(
     val earbuds: EarbudState = EarbudState(),
 )
 
-@SuppressLint("MissingPermission") // every Bluetooth call is behind the hasPermission check in refresh()
-class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
+/** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
+@SuppressLint("MissingPermission") // every Bluetooth call is behind the permission check in refresh()
+class Earbuds(private val app: Application) {
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
+    private val prefs = app.getSharedPreferences("airctl", Context.MODE_PRIVATE)
     private var transport: ControlTransport? = null
     private var readJob: Job? = null
+    private var reconnectJob: Job? = null
     private var autoConnectTried = false
+    private var userDisconnected = false
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
 
+    fun hasPermission() =
+        ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+
     fun refresh() {
-        val granted = ContextCompat.checkSelfPermission(getApplication(), Manifest.permission.BLUETOOTH_CONNECT) ==
-            PackageManager.PERMISSION_GRANTED
+        val granted = hasPermission()
         val error = when {
             !granted -> null
             adapter == null -> "Dieses Gerät hat kein Bluetooth."
@@ -70,8 +81,11 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
             adapter.bondedDevices.map { Device(it.name ?: it.address, it.address) }
                 .sortedWith(compareByDescending<Device> { it.name.contains("AIR", ignoreCase = true) }.thenBy { it.name })
         } else emptyList()
+        val saved = prefs.getString(KEY_ADDRESS, null)
         _state.update { s ->
-            val selected = s.selected?.takeIf { it in devices } ?: devices.firstOrNull { it.name.contains("AIR+ 3", true) }
+            val selected = s.selected?.takeIf { it in devices }
+                ?: devices.firstOrNull { it.address == saved }
+                ?: devices.firstOrNull { it.name.contains("AIR+ 3", true) }
             s.copy(
                 hasPermission = granted,
                 devices = devices,
@@ -80,12 +94,26 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
                     "Keine „AIR+ 3“ gekoppelt. Bitte in den Bluetooth-Einstellungen koppeln oder im Debug-Tab auswählen." else s.error,
             )
         }
-        // Connect once on start; later reconnects stay manual so a busy channel does not loop
+        // Connect once on start; later reconnects come from link drops or the earbuds reappearing
         val s = _state.value
         if (!autoConnectTried && s.selected != null && !s.connected && !s.busy) {
             autoConnectTried = true
             connect()
         }
+    }
+
+    /** Called when Android reports a Bluetooth link to [address] (earbuds taken out of the case). */
+    fun onLinkUp(address: String) {
+        refresh()
+        if (address != _state.value.selected?.address) return
+        userDisconnected = false
+        // The audio profiles come up first; give the earbuds a moment before opening RFCOMM
+        scheduleReconnect(listOf(2_000L, 5_000L, 10_000L))
+    }
+
+    fun onLinkDown(address: String) {
+        if (address == _state.value.selected?.address && _state.value.connected) disconnect("Earbuds getrennt.", byUser = false)
+        reconnectJob?.cancel()
     }
 
     fun select(device: Device) = _state.update { it.copy(selected = device, error = null) }
@@ -97,18 +125,32 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
     fun clearLog() = _state.update { it.copy(log = emptyList()) }
 
     fun connect() {
-        val device = _state.value.selected ?: return
+        reconnectJob?.cancel()
+        connectOnce()
+    }
+
+    private fun connectOnce(onFail: (() -> Unit)? = null) {
+        val s = _state.value
+        val device = s.selected ?: return
         val bt = adapter ?: return
+        if (s.connected || s.busy || !hasPermission()) return
+        userDisconnected = false
         _state.update { it.copy(busy = true, error = null) }
-        viewModelScope.launch {
+        scope.launch {
             val t = RfcommTransport(bt.getRemoteDevice(device.address))
             try {
                 t.connect()
             } catch (e: IOException) {
-                _state.update {
-                    it.copy(busy = false, error = "Verbindung fehlgeschlagen. Ist die Libratone-App noch aktiv? " +
-                        "Bitte unter Einstellungen → Apps → Libratone „Beenden erzwingen“ und erneut versuchen. " +
-                        "Sind die Earbuds verbunden (aus dem Case genommen)?\n(${e.message})")
+                _state.update { it.copy(busy = false) }
+                if (onFail != null) {
+                    note("Verbindungsversuch fehlgeschlagen (${e.message})")
+                    onFail()
+                } else {
+                    _state.update {
+                        it.copy(error = "Verbindung fehlgeschlagen. Ist die Libratone-App noch aktiv? " +
+                            "Bitte unter Einstellungen → Apps → Libratone „Beenden erzwingen“ und erneut versuchen. " +
+                            "Sind die Earbuds verbunden (aus dem Case genommen)?\n(${e.message})")
+                    }
                 }
                 return@launch
             } catch (e: SecurityException) {
@@ -116,6 +158,7 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             transport = t
+            prefs.edit().putString(KEY_ADDRESS, device.address).apply()
             note("Verbunden mit ${device.name}")
             _state.update { it.copy(busy = false, connected = true, earbuds = EarbudState()) }
             readJob = launch {
@@ -130,7 +173,10 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
                 } catch (e: IOException) {
                     // socket closed: handled below
                 }
-                if (transport === t) disconnect("Verbindung getrennt.")
+                if (transport === t) {
+                    disconnect("Verbindung getrennt.", byUser = false)
+                    scheduleReconnect(listOf(2_000L, 5_000L, 10_000L))
+                }
             }
             // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
             for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F")) {
@@ -139,10 +185,33 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun scheduleReconnect(delays: List<Long>) {
+        if (userDisconnected) return
+        reconnectJob?.cancel()
+        reconnectJob = scope.launch {
+            for (d in delays) {
+                delay(d)
+                if (userDisconnected || _state.value.connected) return@launch
+                var failed = false
+                connectOnce(onFail = { failed = true })
+                // wait for the attempt to finish
+                while (_state.value.busy) delay(100)
+                if (_state.value.connected || !failed) return@launch
+            }
+        }
+    }
+
     fun refreshBattery() = sendFrame(0x0303, Commands.unixTime(), "Akku")
 
     fun setAnc(mode: Int, level: Int) =
         write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, level)) }
+
+    /** Transparenz -> ANC -> Sport -> Transparenz; used by the Quick Settings tile. */
+    fun cycleAncMode() {
+        val modes = listOf(Codes.ANC_TRANSPARENT, Codes.ANC_ON, Codes.ANC_SPORT)
+        val current = _state.value.earbuds.anc?.mode
+        setAnc(modes[(modes.indexOf(current) + 1) % modes.size], 100)
+    }
 
     fun setEq(preset: Int) = write(Setters.eq(preset)) { it.copy(eqPreset = preset) }
 
@@ -165,8 +234,11 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
         sendFrame(cmd.first, cmd.second, "UI")
     }
 
-
-    fun disconnect(reason: String = "Getrennt.") {
+    fun disconnect(reason: String = "Getrennt.", byUser: Boolean = true) {
+        if (byUser) {
+            userDisconnected = true
+            reconnectJob?.cancel()
+        }
         readJob?.cancel()
         readJob = null
         transport?.close()
@@ -204,12 +276,12 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
         }
         val t = transport ?: return
         val frame = Gaia.encode(v2, payload)
-        viewModelScope.launch {
+        scope.launch {
             try {
                 t.send(frame)
                 add(LogEntry(now(), true, frame.hex(), "%s → 0x%04X %s".format(label, v2, payload.hex())))
             } catch (e: IOException) {
-                disconnect("Senden fehlgeschlagen: ${e.message}")
+                disconnect("Senden fehlgeschlagen: ${e.message}", byUser = false)
             }
         }
     }
@@ -220,11 +292,12 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun note(text: String) = add(LogEntry(now(), false, "", text))
 
-    private fun add(entry: LogEntry) = _state.update { it.copy(log = it.log + entry) }
+    // Capped: the connection may live for days in the background service
+    private fun add(entry: LogEntry) = _state.update { it.copy(log = (it.log + entry).takeLast(500)) }
 
     private fun now() = LocalTime.now().format(timeFmt)
 
-    override fun onCleared() {
-        transport?.close()
+    private companion object {
+        const val KEY_ADDRESS = "address"
     }
 }
