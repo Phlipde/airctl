@@ -101,7 +101,8 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 | Seite | `01` = links, `02` = rechts | **bestätigt** |
 | Tipp | `02` = Doppeltipp, `03` = Dreifachtipp | **bestätigt** |
 | Aktion | `02` = Play/Pause, `04` = Lautstärke −, `05` = Vorheriger Titel, `06` = Nächster Titel, `14` = Modusschalter „Noise Cancelling ↔ Sport“ | **bestätigt** |
-| Aktion (nicht gesehen) | Lautstärke +, Modusschalter Transparenz↔NC, Gerät wechseln, Sprachsteuerung, Aus | offen – vermutlich `03`, … (Vermutung) |
+| Aktion (aus App-Enum `GestureEnum`, Index = Aktions-ID) | `01` Aus · `03` Lautstärke + · `07` Sprachassistent · `0D` Gerät wechseln (2/3 Geräte) · `10` Modus Sport↔Transparenz · `11` Modus Transparenz↔ANC · `13` Modus Transparenz↔ANC↔Sport (Beschriftung Vermutung) | aus Code; alle bestätigten IDs (02/04/05/06/14) stimmen mit dem Enum überein |
+| `GET 0x033B` (GESTURE_CAPABILITY_V2): je Taste 6 Byte `Seite Tipp Maske(UINT32 BE)`; Bit n gesetzt = Aktion n erlaubt. AIR+ 3: Doppeltipp `0x001B20FC`, Dreifachtipp `0x001B20FE` (nur Dreifach erlaubt `01` Aus – passt zur App-Liste im Video) | **bestätigt** (Bytes) + aus Code (Bedeutung) |
 - Lesen: `GET 0x01A1` → Liste von 3-Byte-Einträgen, z. B. `01 02 02 01 03 14 02 02 06 02 03 06`. **bestätigt**
 - `GET 0x033B` (GESTURE_CAPABILITY_V2) liefert die erlaubten Aktionen je Taste (Format offen).
 
@@ -111,7 +112,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - `GET 0x0344` (Payload `00 1F`) → Liste der gekoppelten Geräte mit Namen und MAC; `GET 0x0342` ohne MAC. **bestätigt** (Format im Detail offen)
 - `GET 0x0362` (MULTICONNECT_SWITCH) → `01`. **bestätigt**
 - `0x0351` (Farbe eines Geräts setzen) und `0x0343` (Gerät entfernen, Payload = 6 Byte MAC) gesehen. **bestätigt** – beide bleiben in unserer App gesperrt bzw. nur nach Rückfrage.
-- „Mit Gerät verbinden“ im Geräteschalter erzeugte **keinen** GAIA-Rahmen im Mitschnitt – Mechanismus offen.
+- „Mit Gerät verbinden“ im Geräteschalter: `SET 0x0345` (SET_SWITCH_CONNECTED_DEVICE), Payload = 6 Byte MAC des Zielgeräts; Ergebnis kommt als `0x0346` (`MAC Zustand`). **aus Code** (`Air3DeviceManagementFragmentDialog.sendCommand`, `BTCommandToPacket`); im Pixel-Mitschnitt nicht über RFCOMM gesehen – die App schickt Geräteliste-Befehle teils über BLE (`GaiaBleCommandController.cmdList`).
 
 ### Mit eigener Debug-Konsole bestätigt (Galaxy S25, 2026-11-29)
 - RFCOMM-Verbindung aus eigener App klappt (UUID-Reihenfolge `1101` → `eb07`; welche griff, ist nicht geloggt). **bestätigt**

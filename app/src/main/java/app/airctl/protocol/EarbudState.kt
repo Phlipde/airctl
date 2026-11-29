@@ -9,6 +9,8 @@ data class EarbudState(
     val eqPreset: Int? = null,
     val eqPresets: List<Int> = emptyList(),
     val gestures: List<Gesture> = emptyList(),
+    /** Allowed actions per (side, tap): bit n set = action n allowed. */
+    val gestureCaps: Map<Pair<Int, Int>, Long> = emptyMap(),
     val batteryProtect: Boolean? = null,
     val devices: List<PairedDevice> = emptyList(),
     val firmware: String? = null,
@@ -23,6 +25,9 @@ data class EarbudState(
             0x0184 -> if (b.isNotEmpty()) copy(eqPreset = b[0]) else this
             0x0305 -> copy(eqPresets = b)
             0x01A1 -> if (b.size % 3 == 0) copy(gestures = b.chunked(3).map { (s, t, a) -> Gesture(s, t, a) }) else this
+            0x033B -> if (b.size % 6 == 0) copy(gestureCaps = b.chunked(6).associate { c ->
+                (c[0] to c[1]) to ((c[2].toLong() shl 24) or (c[3].toLong() shl 16) or (c[4].toLong() shl 8) or c[5].toLong())
+            }) else this
             0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
             0x0344 -> parseDevices(b)?.let { copy(devices = it) } ?: this
             0x0301 -> if (b.size >= 12) copy(firmware = "L ${b.u16(2)} · R ${b.u16(6)} · Case ${b.u16(10)}") else this
@@ -70,10 +75,17 @@ object Codes {
     const val ANC_SPORT = 0x06
     val ancModes = linkedMapOf(ANC_TRANSPARENT to "Transparenz", ANC_ON to "Geräuschreduzierung", ANC_SPORT to "Sport")
     val eqPresets = linkedMapOf(0x00 to "Natürlich", 0x09 to "Kräftiger Bass", 0x0A to "Klarer Gesang")
+    // IDs from the official app's gesture enum; 02/04/05/06/14 also seen in the capture
     val gestureActions = linkedMapOf(
         0x02 to "Play/Pause", 0x05 to "Vorheriger Titel", 0x06 to "Nächster Titel",
-        0x04 to "Lautstärke −", 0x14 to "Modus ANC ↔ Sport",
+        0x03 to "Lautstärke +", 0x04 to "Lautstärke −", 0x07 to "Sprachassistent", 0x0D to "Gerät wechseln",
+        0x11 to "Modus Transparenz ↔ ANC", 0x14 to "Modus ANC ↔ Sport", 0x10 to "Modus Sport ↔ Transparenz",
+        0x13 to "Modus Transparenz ↔ ANC ↔ Sport", 0x01 to "Aus",
     )
+
+    /** Actions allowed for this key; all known ones if the earbuds did not report capabilities. */
+    fun actionsFor(caps: Long?): Map<Int, String> =
+        if (caps == null) gestureActions else gestureActions.filterKeys { caps shr it and 1L == 1L }
 }
 
 /** Write commands with confirmed payloads: v2 number to payload. */
@@ -82,4 +94,5 @@ object Setters {
     fun eq(preset: Int) = 0x0104 to byteArrayOf(preset.toByte())
     fun gesture(g: Gesture) = 0x0121 to byteArrayOf(g.side.toByte(), g.tap.toByte(), g.action.toByte())
     fun batteryProtect(on: Boolean) = 0x0126 to byteArrayOf(if (on) 1 else 0)
+    fun switchDevice(mac: String) = 0x0345 to parseHex(mac.replace(":", ""))
 }

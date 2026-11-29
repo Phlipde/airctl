@@ -57,7 +57,7 @@ fun ControlScreen(state: UiState, vm: EarbudsViewModel, contentPadding: PaddingV
         item { BatteryCard(e, on, vm::refreshBattery) }
         item { AncCard(e, on, vm::setAnc) }
         item { EqCard(e, on, vm::setEq) }
-        if (e.gestures.isNotEmpty()) item { GestureCard(e.gestures, on, vm::setGesture) }
+        if (e.gestures.isNotEmpty()) item { GestureCard(e, on, vm::setGesture) }
         e.batteryProtect?.let { protect ->
             item {
                 SectionCard("Optimiertes Laden") {
@@ -72,7 +72,7 @@ fun ControlScreen(state: UiState, vm: EarbudsViewModel, contentPadding: PaddingV
                 }
             }
         }
-        if (e.devices.isNotEmpty()) item { DevicesCard(e) }
+        if (e.devices.isNotEmpty()) item { DevicesCard(e, on, vm::switchDevice) }
         e.firmware?.let { item { Text("Firmware: $it", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 16.dp)) } }
     }
 }
@@ -153,8 +153,8 @@ private fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) = Sec
 }
 
 @Composable
-private fun GestureCard(gestures: List<Gesture>, enabled: Boolean, onSet: (Gesture) -> Unit) = SectionCard("Tippen") {
-    for (g in gestures) {
+private fun GestureCard(e: EarbudState, enabled: Boolean, onSet: (Gesture) -> Unit) = SectionCard("Tippen") {
+    for (g in e.gestures) {
         var open by remember { mutableStateOf(false) }
         val current = Codes.gestureActions[g.action] ?: "Andere (0x%02X)".format(g.action)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -165,7 +165,7 @@ private fun GestureCard(gestures: List<Gesture>, enabled: Boolean, onSet: (Gestu
             Box {
                 TextButton(onClick = { open = true }, enabled = enabled) { Text(current) }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    for ((code, label) in Codes.gestureActions) {
+                    for ((code, label) in Codes.actionsFor(e.gestureCaps[g.side to g.tap])) {
                         DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onSet(g.copy(action = code)) })
                     }
                 }
@@ -178,17 +178,22 @@ private fun GestureCard(gestures: List<Gesture>, enabled: Boolean, onSet: (Gestu
 private val ledColors = mapOf(1 to Color(0xFFF5A623), 2 to Color(0xFF5B5BF0), 3 to Color(0xFFE8E04A), 4 to Color(0xFFF08BC0))
 
 @Composable
-private fun DevicesCard(e: EarbudState) = SectionCard("Verbundene Geräte") {
+private fun DevicesCard(e: EarbudState, enabled: Boolean, onConnect: (String) -> Unit) = SectionCard("Geräte") {
     for (d in e.devices) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
             Box(Modifier.size(10.dp).background(ledColors[d.color] ?: Color.Gray, CircleShape))
             Spacer(Modifier.width(12.dp))
             Text(d.name, modifier = Modifier.weight(1f))
-            Text(
-                when (d.state) { 3 -> "aktiv"; 2 -> "verbunden"; else -> "nicht verbunden" },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (d.state == 1) {
+                // Same action as "Verbinden" in the official app's device switcher (0x0345)
+                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled) { Text("Verbinden") }
+            } else {
+                Text(
+                    if (d.state == 3) "aktiv" else "verbunden",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

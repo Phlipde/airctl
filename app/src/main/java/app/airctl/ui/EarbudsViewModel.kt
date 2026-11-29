@@ -133,7 +133,7 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
                 if (transport === t) disconnect("Verbindung getrennt.")
             }
             // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
-            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x0344 to "001F")) {
+            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F")) {
                 sendFrame(v2, parseHex(payload), "Start")
             }
         }
@@ -148,6 +148,12 @@ class EarbudsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setGesture(g: Gesture) = write(Setters.gesture(g)) { s ->
         s.copy(gestures = s.gestures.map { if (it.side == g.side && it.tap == g.tap) g else it })
+    }
+
+    /** No optimistic update: the earbuds report the new state via 0x0344/0x0346. */
+    fun switchDevice(mac: String) {
+        val (v2, payload) = Setters.switchDevice(mac)
+        sendFrame(v2, payload, "UI")
     }
 
     fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }

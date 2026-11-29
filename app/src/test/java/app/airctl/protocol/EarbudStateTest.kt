@@ -39,6 +39,20 @@ class EarbudStateTest {
         assertEquals(4, s.gestures.size)
     }
 
+    @Test fun gestureCapabilities() {
+        val s = state("FF 03 00 0C 03 4B 61 3B 01 02 00 1B 20 FC 01 03 00 1B 20 FE")
+        val double = Codes.actionsFor(s.gestureCaps[1 to 2])
+        val triple = Codes.actionsFor(s.gestureCaps[1 to 3])
+        assertEquals(false, 0x01 in double)
+        assertEquals(true, 0x01 in triple)
+        assertEquals(setOf(0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0D, 0x10, 0x11, 0x13, 0x14), double.keys)
+    }
+
+    @Test fun switchDeviceSetter() {
+        val (v2, p) = Setters.switchDevice("AA:BB:CC:DD:EE:FF")
+        assertEquals("FF 03 00 06 03 4B 60 45 AA BB CC DD EE FF", Gaia.encode(v2, p).hex())
+    }
+
     @Test fun deviceList() {
         // "Phone" (5) + MAC + active/colour 1, "Laptop" (6) + MAC + not connected/colour 2
         val payload = "00 0D 50 68 6F 6E 65 11 22 33 44 55 66 03 01 0E 4C 61 70 74 6F 70 AA BB CC DD EE FF 01 02"
