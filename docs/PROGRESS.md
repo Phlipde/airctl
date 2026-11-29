@@ -15,12 +15,22 @@ Mitschnitt-Weg: Samsung S25 liefert kein Snoop-Log ohne Root (Bugreport, dumpsys
 - Fehlermeldungen: Berechtigung, Bluetooth aus, nicht gekoppelt, Verbindung fehlgeschlagen (Hinweis: Libratone-App stoppen)
 - Gesperrte Befehle (Reset, DFU, TWS, Gerät entfernen, Umbenennen) werden auch roh nicht gesendet
 
+## Phase 3 – Funktionen (gebaut, Hardware-Test ausstehend)
+Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Laden → Geräte).
+- `protocol/EarbudState.kt`: Zustand aus Responses/Notifications (Akku, ANC, EQ, Gesten, Opt. Laden, Geräteliste, Firmware) + `Setters`, 7 Tests
+- `ui/ControlScreen.kt` (Tab „Steuerung“), `ui/StatusHeader.kt` (Fehler, Berechtigung, Verbinden – für beide Tabs), Debug-Konsole als Tab „Debug“
+- Verbindet beim Start einmal automatisch; danach liest die App EQ, EQ-Liste, Gesten, Opt. Laden, Geräteliste (Akku/ANC/Firmware schicken die Earbuds selbst)
+- Schreibbefehle aktualisieren die Anzeige sofort (die Earbuds bestätigen nur mit leerer Response)
+- Bewusst weggelassen: Gerät wechseln/entfernen (Mechanismus offen bzw. gesperrt), nicht bestätigte Gesten-Aktionen, automatisches Wiederverbinden
+
 ## Als Nächstes
-1. Phase 3 (Funktionen in normaler UI), Reihenfolge mit Nutzer klären. Bestätigt und bereit: Akku, ANC-Modus/-Stärke, EQ-Presets, Tipp-Belegung (Teil), Optimiertes Laden, Multipoint-Liste (lesend).
+1. Hardware-Test der Steuerung durch den Nutzer.
 2. Offene Punkte aus PROTOCOL.md (fehlende Gesten-Aktions-IDs, Geräteschalter-Mechanismus, `0x03D3`) per Konsole klären.
+3. Phase 4 nur nach Absprache (Kachel, Widget, Akku-Benachrichtigung).
 
 ## Brauche vom Nutzer
-- Reihenfolge/Auswahl der Funktionen für Phase 3 und Ziel der App (Kachel, Widget, Benachrichtigung …).
+- Test der Steuerung am S25, Rückmeldung was geht/nicht geht.
+- Ziel der App für Phase 4 (Kachel, Widget, Benachrichtigung …).
 - Hinweis: Im Mitschnitt wurde ein Gerät aus der Earbud-Geräteliste gelöscht (`0x0343`) – war das gewollt?
 
 ## Offene Fragen / Vermutungen
