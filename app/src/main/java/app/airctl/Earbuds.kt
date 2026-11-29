@@ -52,6 +52,10 @@ data class UiState(
     val background: Boolean = false,
     /** Visible battery notification; when off the service's notification goes to a silent channel. */
     val showNotification: Boolean = false,
+    /** On: only the values the earbuds push themselves; off: also ask every minute. */
+    val batterySaver: Boolean = true,
+    /** MAC of the device a switch (0x0345) was sent for, until 0x0346 answers. */
+    val switching: String? = null,
 )
 
 /** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
@@ -61,6 +65,7 @@ class Earbuds(private val app: Application) {
         UiState(
             background = Prefs.of(app).getBoolean(Prefs.BACKGROUND, false),
             showNotification = Prefs.of(app).getBoolean(Prefs.SHOW_NOTIFICATION, false),
+            batterySaver = Prefs.of(app).getBoolean(Prefs.BATTERY_SAVER, true),
         ),
     )
     val state: StateFlow<UiState> = _state
@@ -137,6 +142,11 @@ class Earbuds(private val app: Application) {
         _state.update { it.copy(showNotification = on) }
     }
 
+    fun setBatterySaver(on: Boolean) {
+        prefs.edit().putBoolean(Prefs.BATTERY_SAVER, on).apply()
+        _state.update { it.copy(batterySaver = on) }
+    }
+
     fun onLinkDown(address: String) {
         if (address == _state.value.selected?.address && _state.value.connected) disconnect("Earbuds getrennt.", byUser = false)
         reconnectJob?.cancel()
@@ -189,11 +199,22 @@ class Earbuds(private val app: Application) {
             _state.update { it.copy(busy = false, connected = true, earbuds = EarbudState()) }
             readJob = launch {
                 val parser = FrameParser()
+                launch {
+                    while (transport === t) {
+                        delay(60_000)
+                        if (transport === t && !_state.value.batterySaver) refreshBattery()
+                    }
+                }
                 try {
                     t.incoming.collect { chunk ->
                         for (p in parser.feed(chunk)) {
                             _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
                             add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
+                            if (p.v2 == 0x0346) {
+                                // Switch result: the list (states) changed, read it again
+                                _state.update { it.copy(switching = null) }
+                                sendFrame(0x0344, parseHex("001F"), "Wechsel")
+                            }
                         }
                     }
                 } catch (e: IOException) {
@@ -205,7 +226,7 @@ class Earbuds(private val app: Application) {
                 }
             }
             // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
-            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F")) {
+            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "")) {
                 sendFrame(v2, parseHex(payload), "Start")
             }
         }
@@ -262,9 +283,17 @@ class Earbuds(private val app: Application) {
 
     /** No optimistic update: the earbuds report the new state via 0x0344/0x0346. */
     fun switchDevice(mac: String) {
+        if (transport == null) return
         val (v2, payload) = Setters.switchDevice(mac)
+        _state.update { it.copy(switching = mac) }
         sendFrame(v2, payload, "UI")
+        scope.launch {
+            delay(20_000)
+            _state.update { if (it.switching == mac) it.copy(switching = null) else it }
+        }
     }
+
+    fun setMultipoint(on: Boolean) = write(Setters.multipoint(on)) { it.copy(multipoint = on) }
 
     fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }
 

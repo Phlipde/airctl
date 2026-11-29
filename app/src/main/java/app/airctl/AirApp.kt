@@ -2,8 +2,11 @@ package app.airctl
 
 import android.app.Application
 import android.content.Context
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 class AirApp : Application() {
@@ -14,9 +17,15 @@ class AirApp : Application() {
                 e.state.distinctUntilChangedBy { listOf(it.connected, it.busy, it.earbuds) }
                     .collect { BatteryWidget.update(this@AirApp, it) }
             }
+            // Battery history for the statistics card: every change while connected
+            MainScope().launch(Dispatchers.IO) {
+                e.state.filter { it.connected }.distinctUntilChangedBy { Triple(it.earbuds.left, it.earbuds.right, it.earbuds.case) }
+                    .collect { batteryHistory.append(BatterySample(System.currentTimeMillis(), it.earbuds.left, it.earbuds.right, it.earbuds.case)) }
+            }
         }
     }
     val earbuds by lazyEarbuds
+    val batteryHistory by lazy { BatteryHistory(File(filesDir, "battery.csv")) }
 
     /** False until something in this process (activity, service, tile) used the connection. */
     val earbudsCreated get() = lazyEarbuds.isInitialized()
@@ -31,4 +40,5 @@ object Prefs {
     const val ADDRESS = "address"
     const val BACKGROUND = "background"
     const val SHOW_NOTIFICATION = "show_notification"
+    const val BATTERY_SAVER = "battery_saver"
 }

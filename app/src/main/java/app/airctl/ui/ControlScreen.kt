@@ -74,6 +74,7 @@ fun ControlScreen(
         modifier = Modifier.padding(horizontal = 16.dp),
     ) {
         item { BatteryCard(e, on, vm::refreshBattery) }
+        item { BatteryStatsCard(state, vm::setBatterySaver) }
         item { AncCard(e, on, vm::setAnc, vm::setOff) }
         item { EqCard(e, on, vm::setEq) }
         if (e.gestures.isNotEmpty()) item { GestureCard(e, on, vm::setGesture) }
@@ -91,7 +92,7 @@ fun ControlScreen(
                 }
             }
         }
-        if (e.devices.isNotEmpty()) item { DevicesCard(e, on, vm::switchDevice) }
+        if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, on, state.switching, vm::switchDevice, vm::setMultipoint) }
         item {
             SectionCard("Hintergrund") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -130,7 +131,7 @@ fun ControlScreen(
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
+internal fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
@@ -263,16 +264,34 @@ private fun GestureCard(e: EarbudState, enabled: Boolean, onSet: (Gesture) -> Un
 private val ledColors = mapOf(1 to Color(0xFFF5A623), 2 to Color(0xFF5B5BF0), 3 to Color(0xFFE8E04A), 4 to Color(0xFFF08BC0))
 
 @Composable
-private fun DevicesCard(e: EarbudState, enabled: Boolean, onConnect: (String) -> Unit) = SectionCard("Geräte") {
+private fun DevicesCard(
+    e: EarbudState,
+    enabled: Boolean,
+    switching: String?,
+    onConnect: (String) -> Unit,
+    onMultipoint: (Boolean) -> Unit,
+) = SectionCard("Geräte") {
+    e.multipoint?.let { multi ->
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+            Text(
+                "Mehrere Geräte gleichzeitig (Multipoint). Aus: nur ein Gerät bleibt verbunden.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = multi, onCheckedChange = onMultipoint, enabled = enabled)
+        }
+    }
     for (d in e.devices) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
             Box(Modifier.size(10.dp).background(ledColors[d.color] ?: Color.Gray, CircleShape))
             Spacer(Modifier.width(12.dp))
             Text(d.name, modifier = Modifier.weight(1f))
-            // state is a bit mask: 0x02 = connected, 0x04 = active (seen: 01, 02, 03, 07)
-            if (d.state and 0x02 == 0) {
+            // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
+            if (switching == d.mac || d.state == 0x02) {
+                Text("verbindet …", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            } else if (d.state and 0x03 != 0x03) {
                 // Same action as "Verbinden" in the official app's device switcher (0x0345)
-                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled) { Text("Verbinden") }
+                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled && switching == null) { Text("Verbinden") }
             } else {
                 Text(
                     if (d.state and 0x04 != 0) "aktiv" else "verbunden",

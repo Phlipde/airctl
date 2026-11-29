@@ -113,7 +113,9 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - `GET 0x0344` (Payload `00 1F`) → Liste der gekoppelten Geräte mit Namen und MAC; `GET 0x0342` ohne MAC. **bestätigt** (Format im Detail offen)
 - `GET 0x0362` (MULTICONNECT_SWITCH) → `01`. **bestätigt**
 - `0x0351` (Farbe eines Geräts setzen) und `0x0343` (Gerät entfernen, Payload = 6 Byte MAC) gesehen. **bestätigt** – beide bleiben in unserer App gesperrt bzw. nur nach Rückfrage.
-- „Mit Gerät verbinden“ im Geräteschalter: `SET 0x0345` (SET_SWITCH_CONNECTED_DEVICE), Payload = 6 Byte MAC des Zielgeräts; Ergebnis kommt als `0x0346` (`MAC Zustand`). **aus Code** (`Air3DeviceManagementFragmentDialog.sendCommand`, `BTCommandToPacket`); im Pixel-Mitschnitt nicht über RFCOMM gesehen – die App schickt Geräteliste-Befehle teils über BLE (`GaiaBleCommandController.cmdList`).
+- „Mit Gerät verbinden“ im Geräteschalter: `SET 0x0345` (SET_SWITCH_CONNECTED_DEVICE), Payload = 6 Byte MAC des Zielgeräts → leere Response (OK) nach ~0,7 s; ~2,5 s später `0x0346` mit `{MAC[6] Zustand}*` für alle gekoppelten Geräte plus neue `0x0344`. **bestätigt** 2026-11-30 am S25 (Multipoint an, S25 aktiv, Laptop verbunden → Pixel 6a verbinden: Pixel `03`, Laptop `01`, S25 bleibt `07` – die Earbuds halten 2 Geräte, das nicht aktive wird ersetzt).
+- Multipoint an/aus: `SET 0x0361` `01`/`00` **aus Code** (`LSSDPNode`), nicht getestet; lesen `GET 0x0362` → `01` **bestätigt**.
+- Quelle für 0x0345 im Code: (`Air3DeviceManagementFragmentDialog.sendCommand`, `BTCommandToPacket`); im Pixel-Mitschnitt nicht über RFCOMM gesehen – die App schickt Geräteliste-Befehle teils über BLE (`GaiaBleCommandController.cmdList`).
 
 ### Mit eigener Debug-Konsole bestätigt (Galaxy S25, 2026-11-29)
 - RFCOMM-Verbindung aus eigener App klappt (UUID-Reihenfolge `1101` → `eb07`; welche griff, ist nicht geloggt). **bestätigt**
@@ -130,7 +132,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 00  { LL  Name[LL-8]  MAC[6]  Zustand  Farbe }*
 ```
 - `LL` = Länge des Eintrags ohne das Längenbyte (Name + 6 + 2)
-- Zustand: Bitmaske, gesehen `01`, `02`, `03`, `07`. Bit 1 (`02`) = verbunden (**bestätigt**: ohne Bit 1 zeigt die offizielle App „Verbinden“); Bit 2 (`04`) = vermutlich aktive Audioquelle (Vermutung); Bit 0 offen
+- Zustand: `01` bekannt/nicht verbunden, `02` verbindet, `03` verbunden, `07` verbunden + aktive Audioquelle (Bit `04`). **aus Code** (`Air3DeviceManagementFragmentDialog`: 3 = „verbunden“, 2 = Verbindungsaufbau) + **bestätigt** (nach Wechsel `01` → `03`)
 - Farbe: LED-Farbindex `01`–`04` (passt zu den Farben in der App-Geräteliste)
 - `0x0346` (SWITCH_CONNECTED_DEVICE_RESULT) kommt unaufgefordert: `MAC[6] Zustand`. **bestätigt**
 - **Tragezustand** `0x0304` (CURRENT_STATE, 6 Byte = 2 Gruppen) und Notification `0x03D3` (eine Gruppe bei Änderung): Gruppe = `Seite Hi Lo`, Seite `01` = rechts, sonst links (gesehen `80`); Status = `Hi<<8|Lo`, Bits: `0x2000` im Ohr, `0x1000` im Case, `0x0200` spielt, `0x0010` Telefonat, `0x0008` hält die Verbindung zum Handy. **aus Code** (`LSSDPNode.setAirStatus`) + **bestätigt** (Werte passen: `80 10 08 01 10 00` beide im Case, `80 20 08 01 20 00` beide im Ohr, App-Anzeige „im Ohr“ am S25 korrekt).

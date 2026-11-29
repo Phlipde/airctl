@@ -16,6 +16,8 @@ data class EarbudState(
     val firmware: String? = null,
     val leftStatus: BudStatus? = null,
     val rightStatus: BudStatus? = null,
+    /** Multipoint: several source devices connected at once (0x0362). */
+    val multipoint: Boolean? = null,
 ) {
     fun apply(p: Packet): EarbudState {
         if (p.vendor != Gaia.VENDOR_LIBRATONE) return this
@@ -31,6 +33,7 @@ data class EarbudState(
                 (c[0] to c[1]) to ((c[2].toLong() shl 24) or (c[3].toLong() shl 16) or (c[4].toLong() shl 8) or c[5].toLong())
             }) else this
             0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
+            0x0362 -> if (b.size == 1) copy(multipoint = b[0] == 1) else this
             0x0344 -> parseDevices(b)?.let { copy(devices = it) } ?: this
             // Wear state: groups of `side hi lo`, side 01 = right, anything else = left
             0x0304, 0x03D3 -> if (b.size % 3 == 0 && b.isNotEmpty()) b.chunked(3).fold(this) { st, (side, hi, lo) ->
@@ -115,5 +118,6 @@ object Setters {
     fun eq(preset: Int) = 0x0104 to byteArrayOf(preset.toByte())
     fun gesture(g: Gesture) = 0x0121 to byteArrayOf(g.side.toByte(), g.tap.toByte(), g.action.toByte())
     fun batteryProtect(on: Boolean) = 0x0126 to byteArrayOf(if (on) 1 else 0)
+    fun multipoint(on: Boolean) = 0x0361 to byteArrayOf(if (on) 1 else 0)
     fun switchDevice(mac: String) = 0x0345 to parseHex(mac.replace(":", ""))
 }
