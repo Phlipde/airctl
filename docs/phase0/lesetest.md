@@ -35,4 +35,4 @@ Nur lesende Befehle, Hersteller-App gestoppt. Namen, MACs und Seriennummern hier
 
 ## Gruppe C – nicht gesendet
 
-Unbekannte IDs (`0180`–`01A3`, `0306`–`0359` aus der Namensliste) warten auf Zustimmung.
+Unbekannte IDs (`0180`–`01A3`, `0306`–`0359` aus der Namensliste): Nutzer hat den Test abgebrochen, nicht nötig.

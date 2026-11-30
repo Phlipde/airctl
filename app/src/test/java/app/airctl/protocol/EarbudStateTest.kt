@@ -115,6 +115,14 @@ class EarbudStateTest {
         assertEquals("AA BB CC DD EE FF", rp.hex())
     }
 
+    @Test fun multipointSetterAndReadBack() {
+        assertEquals(0x0361 to "01", Setters.multipoint(true).let { it.first to it.second.hex() })
+        assertEquals("00", Setters.multipoint(false).second.hex())
+        // S25 read test 2026-11-30: GET 0x0362 → 01
+        assertEquals(true, state("FF 03 00 01 03 4B 61 62 01").multipoint)
+        assertEquals(false, state("FF 03 00 01 03 4B 61 62 00").multipoint)
+    }
+
     @Test fun wearStateFromStatusAndNotification() {
         // S25 console log: both in ear (left primary), then left reported in case
         val s = state("FF 03 00 06 03 4B 61 04 80 20 08 01 20 00")

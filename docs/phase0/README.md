@@ -22,7 +22,7 @@ Grundlage: `docs/prd/11-roadmap-tests-fragen.md`. Nur Code und Doku gelesen, kei
 - [x] Regressionstestfälle definiert (Lücken als „neu“ markiert)
 - [x] Offene Fragen 3, 8, 9, 15 (Nutzer-Erfahrung), 12 (Herstellertext)
 
-**Exit-Kriterium** (keine Bestandsfunktion ohne Implementierung, Abhängigkeit oder Testfall): erfüllt bis auf die „neu“-Tests in `regressionstests.md`.
+**Exit-Kriterium** (keine Bestandsfunktion ohne Implementierung, Abhängigkeit oder Testfall): erfüllt. Tests für Verbindung, Polling und Dienst folgen mit der Zustandsmaschine in Phase 1 (siehe `regressionstests.md`).
 
 ## Wichtigste Befunde
 
@@ -30,4 +30,4 @@ Grundlage: `docs/prd/11-roadmap-tests-fragen.md`. Nur Code und Doku gelesen, kei
 2. 14 eigene Funktionen fehlen in der PRD-Liste (u. a. ANC Auto, Trageerkennung, Kachel, Widget, Gerätewechsel) – beim Umbau mitnehmen.
 3. Verstöße gegen PRD-Entscheidungen: Modus heißt „Aus“ mit Power-Knopf; Debug ist Haupttab; Schreiben ist optimistisch ohne „Wird angewendet“; Case-Akku ohne Zeitstempel.
 4. Optimiertes Laden: Text jetzt nach Herstellerbeschreibung (80 % im Alltag, voll nach Tiefentladung).
-5. Ohne Unit-Test: Verbinden/Trennen/Wiederverbinden, Akkuschonend-Polling, Dienst, Benachrichtigung, `setMultipoint`.
+5. Ohne Unit-Test: Verbinden/Trennen/Wiederverbinden, Akkuschonend-Polling, Dienst, Benachrichtigung (an Android gebunden → Phase 1).

@@ -1,7 +1,7 @@
 # Phase 0 – Regressionstests je Hardwarefunktion
 
 U = Unit-Test vorhanden, G = Gerätetest am S25 (adb, Hersteller-App gestoppt, danach Zustand zurücksetzen).
-„neu“ = vor Phase 1 anlegen.
+„neu“ = mit Phase 1 anlegen: `Earbuds` hängt an Android (Context, Bluetooth), testbar erst nach Auslagern der Verbindungs-Zustandsmaschine in reines Kotlin (PRD 6/7).
 
 | Funktion | U | G (Schritte → erwartet) |
 |---|---|---|
@@ -16,7 +16,7 @@ U = Unit-Test vorhanden, G = Gerätetest am S25 (adb, Hersteller-App gestoppt, d
 | Presets | EST, GT `roundTripsEveryPreset` | 00/09/0A setzen → `0x0184` zurück |
 | Gesten L/R | EST `gestures`, `gestureCapabilities` | Aktion ändern → `0x01A1` zurück; Original wiederherstellen |
 | Optimiertes Laden | EST | an/aus → `0x01A6` zurück |
-| Multipoint/Wechsel | EST `deviceList`, `switchDeviceSetter`; neu: `setMultipoint` | Liste = gekoppelte Geräte; Wechsel zu 2. Gerät (nur 2 Geräte gleichzeitig) |
+| Multipoint/Wechsel | EST `deviceList`, `switchDeviceSetter`, `multipointSetterAndReadBack` | Liste = gekoppelte Geräte; Wechsel zu 2. Gerät (nur 2 Geräte gleichzeitig) |
 | LED-Farbe | EST `colorAndRemoveSetters` | Farbe tauschen → nach Neuverbinden gelesen, zurücksetzen |
 | Gerät entfernen | EST | **nicht am Gerät** ohne Nutzerfreigabe |
 | Hintergrunddienst/Benachrichtigung | neu (Robolectric oder manuell) | App schließen, Buds raus → Benachrichtigung mit L/R/C, Aktion wechselt Modus |
