@@ -58,6 +58,8 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Zustandsbild nach den Regeln der offiziellen App (Akku-Karte, Kachel-Fenster, Benachrichtigung): beide draußen, links/rechts im offenen bzw. geschlossenen Case, beide im Case (offen/zu), Seite fehlt, getrennt = Case zu. Einzelbilder L/R/Case im Widget. Alle 12 Bildtypen × 4 Farben nur lokal in `app/src/vendor` (gitignored)
 - **Alles davon noch nicht am Gerät getestet** (S25 nicht per adb verbunden); ANC „Auto“ (`07`) wartet auf Test mit Zustimmung
 
+- App-Icon (adaptiv): lokal Bild „beide im offenen Case“ auf hellem Verlauf, im Repo Ersatz mit Kopfhörer-Symbol; themed Icon = Symbol. `src/vendor` hängt dafür an den Build-Typen statt an `main`
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten

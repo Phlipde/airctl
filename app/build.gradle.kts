@@ -23,8 +23,9 @@ android {
         compose = true
     }
 
-    // Optional, gitignored: manufacturer product images for private builds (see .gitignore)
-    sourceSets["main"].res.directories.add("src/vendor/res")
+    // Optional, gitignored: manufacturer product images for private builds (see .gitignore).
+    // On the build types (not main) so they may override main resources, e.g. the launcher icon.
+    for (type in listOf("debug", "release")) sourceSets[type].res.directories.add("src/vendor/res")
 }
 
 dependencies {
