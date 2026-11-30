@@ -67,6 +67,11 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - ANC „Auto“ `07`: angenommen und zurückgemeldet (bleibt stehen); Wirkung nicht gehört. Jetzt als vierter Knopf „Auto“ im Klangmodus (und im Kachel-Zyklus); „Transparenz“-Knopf etwas breiter, damit er nicht abgeschnitten wird. Am S25 gesetzt und zurückgelesen, danach zurück auf Transparenz
 - Nicht getestet: Gitter-Zähler zurücksetzen (würde echten Zählerstand löschen)
 
+## Testen ohne Handy (2026-11-30)
+- Debug-Build am Handy schreibt jede Verbindung nach `files/recording.txt` (alle empfangenen Frames); geholt nach `app/src/vendor/assets/recording.txt` (gitignored, 29 Frames: Akku, ANC, EQ, Gesten, Geräteliste, Seriennummer, Case …)
+- Debug-Build im Emulator (`Build.HARDWARE == "ranchu"`): Gerät „AIR+ 3 (Aufnahme)“, `ReplayTransport` antwortet mit den aufgezeichneten Frames, SETs im 0x01xx-Block werden beim Zurücklesen gespiegelt
+- Emulator + System-Image noch nicht installiert (Download vom Nutzer abgelehnt)
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten

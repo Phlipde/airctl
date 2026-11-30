@@ -17,6 +17,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `adb install -r app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25 (adb-ID RFCY3005MWE)
 - `adb shell uiautomator dump //sdcard/ui.xml; adb exec-out cat //sdcard/ui.xml` -- UI per adb lesen (doppelter Slash in Git Bash)
 - `"$SDK/build-tools/*/aapt2.exe" dump xmltree <apk> --file res/...` -- prüfen, welche Ressource im APK gelandet ist
+- `adb exec-out run-as app.airctl cat files/recording.txt > app/src/vendor/assets/recording.txt` -- Earbud-Frames der letzten Verbindung (Debug-Build am Handy) holen; im Emulator (Debug, `ranchu`) spielt `ReplayTransport` sie als Fake-Earbuds ab (gitignored, enthält Namen/MACs/Seriennummer)
 - `"/c/Program Files/kdenlive/bin/ffmpeg.exe"` -- Bilder/WebP ansehen, Kontaktbögen, Icon-Vorschau (kein PIL installiert)
 
 ### Gotchas
@@ -50,3 +51,4 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-11-30: [Decisions] Aus-Knopf, Kachel-Bottom-Sheet, größenabhängiges Widget, Multipoint + Gerätewechsel bestätigt, Akku-Verlauf, Farben/Entfernen
 - 2026-11-30: [Architecture] Offene Funktionen der Hersteller-App abgeglichen (Tabelle in PROTOCOL.md): Trageerkennung, Gitter-Zähler, Case-Deckel, Farbe aus Seriennummer
 - 2026-11-30: [Gotchas] Eigener EQ, Trageerkennung, Gitter, Zustandsbilder, App-Icon noch nicht am S25 getestet (Handy nicht verbunden); ANC „Auto“ `07` wartet auf Test
+- 2026-11-30: [Architecture] Aufzeichnung + `ReplayTransport` für Emulator-Tests ohne Handy; Emulator selbst noch nicht installiert (Nutzer: kein Download)

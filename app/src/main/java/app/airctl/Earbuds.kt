@@ -6,6 +6,7 @@ import android.app.Application
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
 import app.airctl.protocol.Command
@@ -21,6 +22,8 @@ import app.airctl.protocol.hex
 import app.airctl.protocol.parseHex
 import app.airctl.transport.ControlTransport
 import app.airctl.transport.RfcommTransport
+import app.airctl.transport.ReplayTransport
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -72,6 +75,11 @@ class Earbuds(private val app: Application) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
+
+    /** Debug build on the emulator (no earbuds there): play back frames recorded on a phone (assets/recording.txt). */
+    private val demo = BuildConfig.DEBUG && Build.HARDWARE == "ranchu"
+    /** Debug build on a phone: every received frame of the current connection, pulled with `adb run-as`. */
+    private val recording = File(app.filesDir, "recording.txt").takeIf { BuildConfig.DEBUG && !demo }
     private val prefs = Prefs.of(app)
     private var transport: ControlTransport? = null
     private var readJob: Job? = null
@@ -80,18 +88,18 @@ class Earbuds(private val app: Application) {
     private var userDisconnected = false
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
 
-    fun hasPermission() =
+    fun hasPermission() = demo ||
         ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     fun refresh() {
         val granted = hasPermission()
         val error = when {
-            !granted -> null
+            !granted || demo -> null
             adapter == null -> "Dieses Gerät hat kein Bluetooth."
             !adapter.isEnabled -> "Bluetooth ist aus. Bitte einschalten."
             else -> null
         }
-        val devices = if (granted && adapter?.isEnabled == true) {
+        val devices = if (demo) listOf(Device("AIR+ 3 (Aufnahme)", "00:00:00:00:00:00")) else if (granted && adapter?.isEnabled == true) {
             adapter.bondedDevices.map { Device(it.name ?: it.address, it.address) }
                 .sortedWith(compareByDescending<Device> { it.name.contains("AIR", ignoreCase = true) }.thenBy { it.name })
         } else emptyList()
@@ -168,12 +176,14 @@ class Earbuds(private val app: Application) {
     private fun connectOnce(onFail: (() -> Unit)? = null) {
         val s = _state.value
         val device = s.selected ?: return
-        val bt = adapter ?: return
+        val bt = adapter
+        if (bt == null && !demo) return
         if (s.connected || s.busy || !hasPermission()) return
         userDisconnected = false
         _state.update { it.copy(busy = true, error = null) }
         scope.launch {
-            val t = RfcommTransport(bt.getRemoteDevice(device.address))
+            val t = if (demo) ReplayTransport(app.assets.open("recording.txt").bufferedReader().readLines())
+                else RfcommTransport(bt!!.getRemoteDevice(device.address))
             try {
                 t.connect()
             } catch (e: IOException) {
@@ -197,6 +207,7 @@ class Earbuds(private val app: Application) {
             prefs.edit().putString(Prefs.ADDRESS, device.address).apply()
             note("Verbunden mit ${device.name}")
             _state.update { it.copy(busy = false, connected = true, earbuds = EarbudState()) }
+            recording?.writeText("")
             readJob = launch {
                 val parser = FrameParser()
                 launch {
@@ -209,6 +220,7 @@ class Earbuds(private val app: Application) {
                     t.incoming.collect { chunk ->
                         for (p in parser.feed(chunk)) {
                             _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
+                            recording?.appendText(p.raw.hex() + "\n")
                             add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
                             // Device states changed: read the list again (names + states)
                             if (p.v2 == 0x0346) sendFrame(0x0344, parseHex("001F"), "Wechsel")
