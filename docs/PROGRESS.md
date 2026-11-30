@@ -60,6 +60,11 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 
 - App-Icon (adaptiv): lokal Bild „beide im offenen Case“ auf hellem Verlauf, im Repo Ersatz mit Kopfhörer-Symbol; themed Icon = Symbol. `src/vendor` hängt dafür an den Build-Typen statt an `main`
 
+## Gerätetest S25 (2026-11-30, 14:30)
+- Bestätigt: Zustandsbild + schwarze Bilder (Akku-Karte, Widget), App-Icon mit Produktbild, Gitter-Zähler lesen (139 h), Trageerkennung lesen **und** setzen (aus → `00`, wieder an → `01`), Case-Zustand `0x030A` `28 01`
+- Eigener EQ: einmal übernommen (Bass −2 → −1), danach von den Earbuds selbst auf „Natürlich 0/0“ zurückgesetzt; seitdem wird `0D` quittiert, aber ignoriert → als unzuverlässig dokumentiert, Option bleibt nur sichtbar, wenn die Earbuds `0D` melden. Zustand jetzt: Natürlich
+- Nicht getestet: Gitter-Zähler zurücksetzen (würde echten Zählerstand löschen), Deckel-Notification `0x03D4` (Case schließen nötig), ANC „Auto“ `07`
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten

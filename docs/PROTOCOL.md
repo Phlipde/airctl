@@ -95,7 +95,9 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 | `0A` | 3 „klarer Gesang“ | **bestätigt** |
 | `0D` | eigener EQ „Custom sound effects“ (Voicing `V113` CUSTOMEQ; IDs = Voicing-Nummer − 100: V100 `00`, V109 `09`, V110 `0A`, V113 `0D`); steht in der Liste `GET 0x0305` | **aus Code** |
 
-**Eigener EQ (Bass/Höhen)** – **aus Code** (`LSSDPNode.setVoicing4Custom`, `SoundEffectSettingActivity`, `BTService` Current_EQ), nicht getestet
+**Eigener EQ (Bass/Höhen)** – **unzuverlässig / vermutlich nicht unterstützt** (S25, 2026-11-30). Herkunft: `LSSDPNode.setVoicing4Custom`; für Bluetooth-Geräte (`isSupportLbtMsgNew`) schickt die Hersteller-App aber nur 1 Byte (Preset), Bass/Höhen nur an WLAN-Lautsprecher.
+- Test: Beim App-Start meldete `0x0184` einmal `0D FE 01 …` (eigener EQ −2/+1); `0104 0D FF 01` wurde übernommen (nach Neuverbindung `0D FF 01`). Kurz danach meldeten die Earbuds von selbst `00 00 00 00 00`; seitdem werden `0104 0D FE 01` und `0104 0D` mit OK quittiert, aber ignoriert (Preset bleibt `00`). Die EQ-Liste enthält `0D` nicht (`00 09 0A`).
+- App: „Eigener EQ“ erscheint nur, wenn die Earbuds `0D` in der Liste oder als aktuelles Preset melden.
 - Setzen: `SET 0x0104` mit 3 Byte `0D BB HH`: Bass, Höhen als vorzeichenbehaftete Bytes, Stufen −3 … +3 (`FD`…`03`)
 - Lesen: `GET 0x0184` → bei AIR+ 3 ≥ 5 Byte `Preset Bass Höhen ?? ??`; Byte 1/2 = gespeicherte Bass/Höhen-Stufe (gesehen bisher nur `09 00 00 00 00`)
 - Die „Custom EQ“-Debugseite der App (`DeviceDebugCustomEqActivity`) ist etwas anderes: Werkzeug, das Filterkoeffizienten aus einer Server-Konfiguration über `SET 0x0122` (DEVICE_TEST, Sub-IDs 8/12) schreibt – bleibt gesperrt.
@@ -147,10 +149,10 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 **Weitere Funktionen der offiziellen App (Abgleich 2026-11-30, Mitschnitt + Code)**
 | Funktion | Befehle | Stand bei AIR+ 3 |
 |---|---|---|
-| Trageerkennung (Auto-Pause beim Herausnehmen) | `GET 0x0188` → `01`; `SET 0x0108` `00`/`01` | lesen **bestätigt** (`01` = an); setzen **aus Code** |
+| Trageerkennung (Auto-Pause beim Herausnehmen) | `GET 0x0188` → `01`; `SET 0x0108` `00`/`01` | lesen + setzen **bestätigt** (S25, 2026-11-30: `SET 0x0108 00` → `GET` `00`, zurück auf `01`) |
 | Mikrofongitter reinigen (Erinnerung) | `GET 0x035F` → `03 3A` = u16 Nutzungszeit in 10-min-Einheiten (826 ≈ 138 h); App erinnert ab 240 h; Zurücksetzen `SET 0x035E` ohne Payload | lesen **bestätigt**, Bedeutung + Reset **aus Code** |
 | ANC „Auto“ (adaptiv, Modus `07`) | `SET 0x0120 07 …` | **aus Code** nur für Variante „AirPlus35141“; nie im Mitschnitt, offen ob unser Modell |
-| Case-Deckel | `0x030A` Response / `0x03D4` Notification: `Case-Akku Deckel` (`01` = offen); S25-Log `32 01` = 50 %, offen; manchmal Fehler `06` | Format **aus Code** (`BTService` 778/84), Wert **bestätigt** |
+| Case-Deckel | `0x030A` Response / `0x03D4` Notification: `Case-Akku Deckel` (`01` = offen); S25-Log `32 01` = 50 %, offen; 2026-11-30 `28 01` = 40 %, offen; manchmal Fehler `06` | Format **aus Code** (`BTService` 778/84), Wert **bestätigt** |
 | Earbud-Farbe | aus Seriennummer (`0x0302`, `getColorFromSN_newRule`, Kopf „600“) | **aus Code** |
 | aptX an/aus `0x0199`/`0x0119`, Passform-Erkennung `0x019A`, Hinweis bei neuem Gerät `0x0358`, `0x0352` | – | Earbuds antworten mit Fehler `01` → nicht unterstützt **bestätigt** |
 | Anrufe zuerst `0x018C`/`0x010C` | – | keine Antwort im Mitschnitt |
