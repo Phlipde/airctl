@@ -271,7 +271,7 @@ class Earbuds(private val app: Application) {
 
     /** Transparenz -> ANC -> Sport -> Transparenz (from Aus: Transparenz); used by the tile and notification. */
     fun cycleAncMode() {
-        val modes = listOf(Codes.ANC_TRANSPARENT, Codes.ANC_ON, Codes.ANC_SPORT)
+        val modes = Codes.ancModes.keys.toList()
         val anc = _state.value.earbuds.anc
         val next = if (anc == null || anc.off) 0 else (modes.indexOf(anc.mode) + 1) % modes.size
         setAnc(modes[next], 100)

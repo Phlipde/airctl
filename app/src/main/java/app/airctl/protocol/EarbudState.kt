@@ -140,7 +140,8 @@ object Codes {
     const val ANC_TRANSPARENT = 0x01
     const val ANC_ON = 0x03
     const val ANC_SPORT = 0x06
-    val ancModes = linkedMapOf(ANC_TRANSPARENT to "Transparenz", ANC_ON to "Geräuschreduzierung", ANC_SPORT to "Sport")
+    const val ANC_AUTO = 0x07 // adaptive; confirmed accepted and reported on the S25
+    val ancModes = linkedMapOf(ANC_TRANSPARENT to "Transparenz", ANC_ON to "Geräuschreduzierung", ANC_AUTO to "Auto", ANC_SPORT to "Sport")
     const val EQ_CUSTOM = 0x0D
     val eqPresets = linkedMapOf(0x00 to "Natürlich", 0x09 to "Kräftiger Bass", 0x0A to "Klarer Gesang", EQ_CUSTOM to "Eigener EQ")
     // IDs from the official app's gesture enum; 02/04/05/06/14 also seen in the capture

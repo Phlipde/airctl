@@ -18,6 +18,8 @@ class EarbudStateTest {
     @Test fun ancFromResponseAndNotification() {
         assertEquals(Anc(Codes.ANC_TRANSPARENT, 0), state("FF 03 00 06 03 4B 31 20 01 00 00 00 64 05").anc)
         assertEquals(Anc(Codes.ANC_ON, 0), state("FF 03 00 06 03 4B 70 F7 03 00 00 00 64 05").anc)
+        // S25 test 2026-11-30: adaptive mode read back after SET 0x0120 07
+        assertEquals("Auto", state("FF 03 00 06 03 4B 31 20 07 00 00 64 64 05").anc!!.label)
     }
 
     @Test fun offIsAncAtZero() {

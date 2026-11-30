@@ -37,6 +37,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
@@ -227,7 +231,7 @@ private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: 
 internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) =
     Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { AncControls(e, enabled, onSet, onOff) } }
 
-/** Title with the power toggle ("Aus"), the three modes below, strength slider while ANC is on. */
+/** Title with the power toggle ("Aus"), the four modes below, strength slider while ANC is on. */
 @Composable
 internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) {
     val modes = Codes.ancModes.entries.toList()
@@ -247,8 +251,17 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
                     onClick = { onSet(code, if (code == Codes.ANC_ON) anc?.level?.takeIf { anc.mode == code && !off } ?: 100 else 100) },
                     shape = SegmentedButtonDefaults.itemShape(i, modes.size),
                     enabled = enabled,
+                    modifier = Modifier.weight(if (code == Codes.ANC_TRANSPARENT) 1.6f else 1f),
                     icon = {}, // no check mark: "Transparenz" must fit on one line
-                ) { Text(if (code == Codes.ANC_ON) "ANC" else label, maxLines = 1, style = MaterialTheme.typography.labelMedium) }
+                ) {
+                    // Four segments: shrink the text instead of clipping "Transparenz"
+                    BasicText(
+                        if (code == Codes.ANC_ON) "ANC" else label,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
+                    )
+                }
             }
         }
     }

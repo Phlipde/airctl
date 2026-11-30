@@ -64,7 +64,7 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Bestätigt: Zustandsbild + schwarze Bilder (Akku-Karte, Widget), App-Icon mit Produktbild, Gitter-Zähler lesen (139 h), Trageerkennung lesen **und** setzen (aus → `00`, wieder an → `01`), Case-Zustand `0x030A` `28 01`
 - Eigener EQ: einmal übernommen (Bass −2 → −1), danach von den Earbuds selbst auf „Natürlich 0/0“ zurückgesetzt; seitdem wird `0D` quittiert, aber ignoriert → als unzuverlässig dokumentiert, Option bleibt nur sichtbar, wenn die Earbuds `0D` melden. Zustand jetzt: Natürlich
 - Deckel-Notification `0x03D4` `28 00` (zu) gesehen → bestätigt
-- ANC „Auto“ `07`: angenommen und zurückgemeldet (bleibt stehen); Wirkung nicht gehört. Danach zurück auf Transparenz. Noch nicht in der UI
+- ANC „Auto“ `07`: angenommen und zurückgemeldet (bleibt stehen); Wirkung nicht gehört. Jetzt als vierter Knopf „Auto“ im Klangmodus (und im Kachel-Zyklus); „Transparenz“-Knopf etwas breiter, damit er nicht abgeschnitten wird. Am S25 gesetzt und zurückgelesen, danach zurück auf Transparenz
 - Nicht getestet: Gitter-Zähler zurücksetzen (würde echten Zählerstand löschen)
 
 ## Als Nächstes (Reihenfolge laut Nutzer)

@@ -43,7 +43,7 @@ object Commands {
 }
 
 object Decoder {
-    private val ancModes = mapOf(0x01 to "Transparenz", 0x03 to "ANC", 0x06 to "Sport")
+    private val ancModes = mapOf(0x01 to "Transparenz", 0x03 to "ANC", 0x06 to "Sport", 0x07 to "Auto")
     private val eqPresets = mapOf(0x00 to "Natürlich", 0x09 to "Bass", 0x0A to "Gesang", 0x0D to "Eigener EQ")
     private val gestureActions = mapOf(0x02 to "Play/Pause", 0x04 to "Lautstärke −", 0x05 to "Vorheriger", 0x06 to "Nächster", 0x14 to "Modus NC↔Sport")
 
