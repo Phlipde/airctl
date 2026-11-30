@@ -41,23 +41,56 @@ class BatteryHistory(private val file: File) {
         /** Readings further apart than this are drawn as separate lines and not used for the drain rate. */
         const val GAP_MS = 45L * 60 * 1000
 
+        /** Small rises inside a discharge are measurement noise (the buds report e.g. 41 → 42 → 37), not charging. */
+        const val NOISE = 2
+
         /**
-         * Drain in %/h over the latest uninterrupted discharge of one bud (not charging, no gap, falling or flat).
-         * Needs at least 30 minutes and 2 % drop, else null.
+         * Latest uninterrupted discharge of one bud: [perHour] by least squares over the readings (each level at
+         * the time it was reached), not just first and last. Ends at charging, a missing value or a gap.
+         * Needs 30 min and 3 % drop, else null.
          */
-        fun drainPerHour(samples: List<BatterySample>, pick: (BatterySample) -> Battery?): Double? {
-            val run = ArrayList<Pair<Long, Int>>()
+        fun discharge(samples: List<BatterySample>, pick: (BatterySample) -> Battery?): Discharge? {
+            val run = ArrayList<Pair<Long, Int>>() // newest first
             for (s in samples.asReversed()) {
                 val b = pick(s) ?: break
                 if (b.charging) break
                 val newer = run.lastOrNull()
-                if (newer != null && (newer.first - s.time > GAP_MS || b.percent < newer.second)) break
+                if (newer != null && (newer.first - s.time > GAP_MS || b.percent < newer.second - NOISE)) break
                 run += s.time to b.percent
             }
-            if (run.size < 2) return null
-            val hours = (run.first().first - run.last().first) / 3_600_000.0
-            val drop = run.last().second - run.first().second
-            return if (hours >= 0.5 && drop >= 2) drop / hours else null
+            // Keep each level once, at the time it was reached (other buds' changes repeat it)
+            val pts = run.asReversed().filterIndexed { i, p -> i == 0 || p.second != run[run.size - i].second }.toMutableList()
+            // Full: may have sat in the case for hours, so start at the first reading below 100
+            if (pts.size > 1 && pts[0].second == 100) pts.removeAt(0)
+            if (pts.size < 3) return null
+            val t0 = pts.first().first
+            val xs = pts.map { (it.first - t0) / 3_600_000.0 }
+            val ys = pts.map { it.second.toDouble() }
+            val hours = xs.last()
+            if (hours < 0.5 || ys.first() - ys.last() < 3) return null
+            val mx = xs.average(); val my = ys.average()
+            val slope = xs.indices.sumOf { (xs[it] - mx) * (ys[it] - my) } / xs.sumOf { (it - mx) * (it - mx) }
+            return if (slope < 0) Discharge(-slope, t0, pts.first().second, pts.last().first, pts.last().second) else null
         }
+
+        /** The discharge before the latest charging: shown while the current one is still too short. */
+        fun previousDischarge(samples: List<BatterySample>, pick: (BatterySample) -> Battery?): Discharge? {
+            var j = samples.indexOfLast { pick(it)?.charging == true }
+            if (j < 0) return null
+            while (j > 0 && pick(samples[j - 1])?.charging == true) j--
+            // The level often rises a moment before the charging flag (7 → 18 → 18 ⚡): that rise is charging too
+            fun pct(i: Int) = pick(samples[i])?.percent ?: 0
+            while (j > 1 && pct(j - 1) > pct(j - 2) + NOISE) j--
+            return discharge(samples.subList(0, j), pick)
+        }
+
+        fun drainPerHour(samples: List<BatterySample>, pick: (BatterySample) -> Battery?) = discharge(samples, pick)?.perHour
+
+        /** Time of the newest reading where the bud was charging, null if none in [samples]. */
+        fun lastCharged(samples: List<BatterySample>, pick: (BatterySample) -> Battery?) =
+            samples.lastOrNull { pick(it)?.charging == true }?.time
     }
 }
+
+/** A discharge: [perHour] % per hour from [since] ([fromPercent]) to [until] ([toPercent]). */
+data class Discharge(val perHour: Double, val since: Long, val fromPercent: Int, val until: Long, val toPercent: Int)

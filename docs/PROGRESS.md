@@ -67,6 +67,12 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - ANC „Auto“ `07`: angenommen und zurückgemeldet (bleibt stehen); Wirkung nicht gehört. Jetzt als vierter Knopf „Auto“ im Klangmodus (und im Kachel-Zyklus); „Transparenz“-Knopf etwas breiter, damit er nicht abgeschnitten wird. Am S25 gesetzt und zurückgelesen, danach zurück auf Transparenz
 - Nicht getestet: Gitter-Zähler zurücksetzen (würde echten Zählerstand löschen)
 
+## Akku-Verlauf verfeinert (2026-11-30)
+- Verbrauch per Ausgleichsgerade über alle Messpunkte statt nur Anfang/Ende; jeder Stand zählt einmal (Wiederholungen durch den anderen Earbud fallen weg); Anstiege bis 2 % gelten als Messrauschen; volle Phase (100 %) wird übersprungen, weil der Earbud dabei im Case liegen kann
+- Ist die aktuelle Entladung zu kurz oder lädt der Earbud, zeigt die Karte die letzte abgeschlossene (Zeitraum, von → bis, %/h, Laufzeit bei voller Ladung). Der Pegel steigt oft eine Sekunde vor dem „lädt“-Flag – das zählt schon als Laden
+- Diagramm: Bereich 6 h / 24 h / 7 Tage, %- und Zeitachse, Ladephasen schattiert, Antippen/Wischen zeigt Werte zum Zeitpunkt
+- S25-Daten: links 96 → 7 % in 2,2 h = 34,6 %/h (voll ca. 2,9 h), rechts im selben Zeitraum fast nichts – links war das primäre Gerät
+
 ## Testen ohne Handy (2026-11-30)
 - Debug-Build am Handy schreibt jede Verbindung nach `files/recording.txt` (alle empfangenen Frames); geholt nach `app/src/vendor/assets/recording.txt` (gitignored, 29 Frames: Akku, ANC, EQ, Gesten, Geräteliste, Seriennummer, Case …)
 - Debug-Build im Emulator (`Build.HARDWARE == "ranchu"`): Gerät „AIR+ 3 (Aufnahme)“, `ReplayTransport` antwortet mit den aufgezeichneten Frames, SETs im 0x01xx-Block werden beim Zurücklesen gespiegelt

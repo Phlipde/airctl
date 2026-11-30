@@ -58,7 +58,7 @@ class EarbudsService : Service() {
         val e = s.earbuds
         fun b(label: String, v: app.airctl.protocol.Battery?) = v?.let { "$label ${it.percent} %" + if (it.charging) " ⚡" else "" }
         val text = when {
-            s.connected -> listOfNotNull(b("L", e.left), b("R", e.right), b("Case", e.case)).joinToString(" · ").ifEmpty { "Verbunden" }
+            s.connected -> listOfNotNull(b("L", e.left), b("R", e.right), b("C", e.case)).joinToString(" · ").ifEmpty { "Verbunden" }
             s.busy -> "Verbinde …"
             else -> "Getrennt"
         }

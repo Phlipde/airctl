@@ -2,6 +2,8 @@ package app.airctl.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,12 +29,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import app.airctl.BatteryHistory
 import app.airctl.BatterySample
@@ -41,29 +47,49 @@ import app.airctl.airApp
 import app.airctl.protocol.Battery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlin.math.roundToInt
 
-private val RANGES = listOf("24 h" to 24L * 3600_000, "7 Tage" to 7L * 24 * 3600_000)
+private const val HOUR = 3_600_000L
+private val RANGES = listOf("6 h" to 6 * HOUR, "24 h" to 24 * HOUR, "7 Tage" to 7 * 24 * HOUR)
+private val NAMES = listOf("Links", "Rechts", "Case")
+private val PICKS = listOf<(BatterySample) -> Battery?>({ it.left }, { it.right }, { it.case })
+private val zone = ZoneId.systemDefault()
+private val hm = DateTimeFormatter.ofPattern("HH:mm")
+private val dayHm = DateTimeFormatter.ofPattern("EE HH:mm", Locale.GERMAN)
+private val day = DateTimeFormatter.ofPattern("EE", Locale.GERMAN)
 
-/** Battery history chart, drain rate / remaining time, and the battery-saving query switch. */
+/** Battery history chart (touch to read values), per-bud drain / runtime, and the battery-saving query switch. */
 @Composable
 internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) = SectionCard("Akku-Verlauf") {
     val history = LocalContext.current.airApp.batteryHistory
-    var range by remember { mutableIntStateOf(0) }
+    var range by remember { mutableIntStateOf(1) }
     var samples by remember { mutableStateOf(emptyList<BatterySample>()) }
+    var all by remember { mutableStateOf(emptyList<BatterySample>()) }
+    var picked by remember { mutableStateOf<Long?>(null) }
     val e = state.earbuds
     val span = RANGES[range].second
     // Reload whenever a new value arrived (the app writes it to the history at the same time)
     LaunchedEffect(range, e.left, e.right, e.case) {
-        samples = withContext(Dispatchers.IO) { history.load(System.currentTimeMillis() - span) }
+        withContext(Dispatchers.IO) {
+            all = history.load(System.currentTimeMillis() - BatteryHistory.KEEP_MS)
+        }
+        samples = all.filter { it.time >= System.currentTimeMillis() - span }
     }
     val colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.outline)
 
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         RANGES.forEachIndexed { i, (label, _) ->
-            SegmentedButton(selected = range == i, onClick = { range = i }, shape = SegmentedButtonDefaults.itemShape(i, RANGES.size), icon = {}) {
-                Text(label, style = MaterialTheme.typography.labelMedium)
-            }
+            SegmentedButton(
+                selected = range == i,
+                onClick = { range = i; picked = null },
+                shape = SegmentedButtonDefaults.itemShape(i, RANGES.size),
+                icon = {},
+            ) { Text(label, style = MaterialTheme.typography.labelMedium) }
         }
     }
     if (samples.size < 2) {
@@ -74,14 +100,29 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
             modifier = Modifier.padding(top = 12.dp),
         )
     } else {
-        Chart(samples, span, colors)
+        // Touched point: values at that time, else the legend
+        val at = picked?.let { t -> samples.lastOrNull { it.time <= t } }
+        Text(
+            if (picked != null) {
+                Instant.ofEpochMilli(picked!!).atZone(zone).format(if (span > 24 * HOUR) dayHm else hm) + "  " +
+                    PICKS.indices.joinToString("  ·  ") { i -> "${NAMES[i].first()} " + (at?.let(PICKS[i])?.let { "${it.percent} %" + if (it.charging) " ⚡︎" else "" } ?: "–") }
+            } else "Zum Ablesen ins Diagramm tippen oder wischen",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Chart(samples, span, colors, picked) { picked = it }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            listOf("Links", "Rechts", "Case").forEachIndexed { i, name ->
+            NAMES.forEachIndexed { i, name ->
                 Box(Modifier.size(8.dp).background(colors[i], CircleShape))
                 Text(name, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp, end = 12.dp))
             }
+            Box(Modifier.size(width = 12.dp, height = 8.dp).background(colors[0].copy(alpha = CHARGE_ALPHA)))
+            Text("lädt", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp))
         }
-        Text(summary(samples, e.left, e.right), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+        for (line in summary(all, e.left, e.right)) {
+            Text(line, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+        }
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
         Text(
@@ -95,20 +136,60 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
     }
 }
 
+private const val CHARGE_ALPHA = 0.14f
+
 @Composable
-private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>) {
+private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>, picked: Long?, onPick: (Long) -> Unit) {
     val grid = MaterialTheme.colorScheme.outlineVariant
-    val picks = listOf<(BatterySample) -> Battery?>({ it.left }, { it.right }, { it.case })
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val cursor = MaterialTheme.colorScheme.onSurface
+    val measurer = rememberTextMeasurer()
     val end = System.currentTimeMillis()
     val start = end - span
     Canvas(
-        Modifier.fillMaxWidth().height(140.dp).padding(vertical = 12.dp)
+        Modifier.fillMaxWidth().height(170.dp).padding(top = 8.dp, bottom = 4.dp)
+            .pointerInput(span) {
+                // Left 32 dp hold the % labels
+                fun time(x: Float) = start + ((x - 32.dp.toPx()) / (size.width - 32.dp.toPx())).coerceIn(0f, 1f).times(span).toLong()
+                detectTapGestures { onPick(time(it.x)) }
+            }
+            .pointerInput(span) {
+                fun time(x: Float) = start + ((x - 32.dp.toPx()) / (size.width - 32.dp.toPx())).coerceIn(0f, 1f).times(span).toLong()
+                detectHorizontalDragGestures { change, _ -> onPick(time(change.position.x)) }
+            }
             .semantics { contentDescription = "Akku-Verlauf, ${samples.size} Messwerte" },
     ) {
-        fun x(t: Long) = (t - start).toFloat() / span * size.width
-        fun y(p: Int) = size.height * (1 - p / 100f)
-        for (p in listOf(0, 50, 100)) drawLine(grid, Offset(0f, y(p)), Offset(size.width, y(p)), 1.dp.toPx())
-        picks.forEachIndexed { i, pick ->
+        val left = 32.dp.toPx()
+        val bottom = size.height - 16.dp.toPx() // time labels below
+        val w = size.width - left
+        fun x(t: Long) = left + (t - start).toFloat() / span * w
+        fun y(p: Int) = bottom * (1 - p / 100f)
+        for (p in listOf(0, 50, 100)) {
+            drawLine(grid, Offset(left, y(p)), Offset(size.width, y(p)), 1.dp.toPx())
+            val label = measurer.measure("$p %", labelStyle)
+            drawText(label, topLeft = Offset(0f, (y(p) - label.size.height / 2).coerceIn(0f, bottom - label.size.height)))
+        }
+        // Time ticks: every 1/6/24 h, labelled with the clock time (or weekday for 7 days)
+        val step = when { span <= 6 * HOUR -> HOUR; span <= 24 * HOUR -> 6 * HOUR; else -> 24 * HOUR }
+        var tick = Instant.ofEpochMilli(start).atZone(zone).truncatedTo(if (step == 24 * HOUR) ChronoUnit.DAYS else ChronoUnit.HOURS)
+        while (tick.toInstant().toEpochMilli() <= end) {
+            val t = tick.toInstant().toEpochMilli()
+            if (t >= start && (step != 6 * HOUR || tick.hour % 6 == 0)) {
+                drawLine(grid, Offset(x(t), bottom), Offset(x(t), bottom + 3.dp.toPx()), 1.dp.toPx())
+                val label = measurer.measure(tick.format(if (step == 24 * HOUR) day else hm), labelStyle)
+                val lx = (x(t) - label.size.width / 2).coerceIn(left, size.width - label.size.width)
+                drawText(label, topLeft = Offset(lx, bottom + 3.dp.toPx()))
+            }
+            tick = if (step == 24 * HOUR) tick.plusDays(1) else tick.plusHours(1)
+        }
+        // Charging: shaded band from a charging reading to the next reading (either bud)
+        for ((i, s) in samples.withIndex()) {
+            if (s.left?.charging != true && s.right?.charging != true) continue
+            val until = samples.getOrNull(i + 1)?.time ?: minOf(end, s.time + BatteryHistory.GAP_MS)
+            if (until - s.time > BatteryHistory.GAP_MS) continue
+            drawRect(colors[0].copy(alpha = CHARGE_ALPHA), Offset(x(s.time), 0f), Size(x(until) - x(s.time), bottom))
+        }
+        PICKS.forEachIndexed { i, pick ->
             val path = Path()
             var prev: BatterySample? = null
             for (s in samples) {
@@ -128,15 +209,38 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>)
             prev?.let { last -> path.lineTo(x(minOf(end, last.time + BatteryHistory.GAP_MS)), y(pick(last)!!.percent)) }
             drawPath(path, colors[i], style = Stroke(width = 2.dp.toPx()))
         }
+        picked?.let { drawLine(cursor, Offset(x(it), 0f), Offset(x(it), bottom), 1.dp.toPx()) }
     }
 }
 
-private fun summary(samples: List<BatterySample>, left: Battery?, right: Battery?): String {
-    val rates = listOf("L" to (BatteryHistory.drainPerHour(samples) { it.left } to left), "R" to (BatteryHistory.drainPerHour(samples) { it.right } to right))
-        .filter { it.second.first != null }
-    if (rates.isEmpty()) return "Verbrauch: noch keine Entladephase von mindestens 30 Minuten aufgezeichnet."
-    val drain = rates.joinToString(" · ") { (side, r) -> "$side ${"%.1f".format(r.first)} %/h" }
-    // Remaining time: the bud that runs out first
-    val left_ = rates.mapNotNull { (_, r) -> r.second?.takeIf { !it.charging }?.let { b -> b.percent / r.first!! } }.minOrNull()
-    return "Verbrauch zuletzt: $drain" + (left_?.let { " · reicht noch ca. ${it.roundToInt()} h" } ?: "")
+/** One line per bud: current drain with remaining and full runtime, else the last finished discharge. */
+private fun summary(samples: List<BatterySample>, left: Battery?, right: Battery?): List<String> {
+    val lines = listOf(Triple("Links", PICKS[0], left), Triple("Rechts", PICKS[1], right)).mapNotNull { (name, pick, now) ->
+        val d = BatteryHistory.discharge(samples, pick)?.takeIf { now?.charging != true }
+        val prev = BatteryHistory.previousDischarge(samples, pick)
+        val charged = BatteryHistory.lastCharged(samples, pick)
+        when {
+            d != null -> {
+                val rest = now?.let { " · reicht noch ca. ${hours(it.percent / d.perHour)}" }.orEmpty()
+                "$name: ${rate(d.perHour)} seit ${when_(d.since)} (${d.fromPercent} %)$rest · voll ca. ${hours(100 / d.perHour)}"
+            }
+            prev != null -> (if (now?.charging == true) "$name lädt. " else "$name: ") +
+                "Letzte Entladung ${when_(prev.since)}–${when_(prev.until, short = true)}, ${prev.fromPercent} → ${prev.toPercent} %: " +
+                "${rate(prev.perHour)} · voll ca. ${hours(100 / prev.perHour)}"
+            now?.charging == true -> "$name: lädt"
+            charged != null -> "$name: zuletzt geladen ${when_(charged)}"
+            else -> null
+        }
+    }
+    return lines.ifEmpty { listOf("Verbrauch: noch keine Entladephase von mindestens 30 Minuten aufgezeichnet.") }
+}
+
+private fun rate(perHour: Double) = "${"%.1f".format(Locale.GERMAN, perHour)} %/h"
+
+private fun hours(h: Double) = if (h < 1) "${(h * 60).roundToInt()} min" else "${"%.1f".format(Locale.GERMAN, h)} h"
+
+/** Clock time today (or [short]: always), else weekday + time. */
+private fun when_(t: Long, short: Boolean = false): String {
+    val z = Instant.ofEpochMilli(t).atZone(zone)
+    return z.format(if (short || z.toLocalDate() == java.time.LocalDate.now(zone)) hm else dayHm)
 }
