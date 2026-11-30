@@ -51,6 +51,8 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 
 - Geräte antippen → Menü: Farbe am Case (5 Farben, belegte Farbe wird getauscht; am S25 getestet) und „Entfernen …“ mit Rückfrage (`0x0343`, auf Nutzerwunsch freigegeben, nicht am Gerät ausgeführt)
 
+- Eigener EQ (`0D` + Bass/Höhen −3…+3) in der Karte „Klang“ eingebaut; **noch nicht am Gerät getestet** (S25 war beim Build nicht per adb verbunden)
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten

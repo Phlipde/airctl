@@ -8,6 +8,8 @@ data class EarbudState(
     val anc: Anc? = null,
     val eqPreset: Int? = null,
     val eqPresets: List<Int> = emptyList(),
+    /** Stored levels of the custom EQ (0x0D): bass to treble, each -3..+3. */
+    val eqCustom: Pair<Int, Int>? = null,
     val gestures: List<Gesture> = emptyList(),
     /** Allowed actions per (side, tap): bit n set = action n allowed. */
     val gestureCaps: Map<Pair<Int, Int>, Long> = emptyMap(),
@@ -26,7 +28,9 @@ data class EarbudState(
         return when (p.v2) {
             0x0303 -> if (b.size == 3) copy(left = Battery.of(b[0]), right = Battery.of(b[1]), case = Battery.of(b[2])) else this
             0x01A0, 0x03F7 -> if (b.size >= 4) copy(anc = Anc(b[0], b[3])) else this
-            0x0184 -> if (b.isNotEmpty()) copy(eqPreset = b[0]) else this
+            // AIR+ 3: `preset bass treble ?? ??`, bass/treble signed
+            0x0184 -> if (b.size >= 3) copy(eqPreset = b[0], eqCustom = b[1].toByte().toInt() to b[2].toByte().toInt())
+                else if (b.isNotEmpty()) copy(eqPreset = b[0]) else this
             0x0305 -> copy(eqPresets = b)
             0x01A1 -> if (b.size % 3 == 0) copy(gestures = b.chunked(3).map { (s, t, a) -> Gesture(s, t, a) }) else this
             0x033B -> if (b.size % 6 == 0) copy(gestureCaps = b.chunked(6).associate { c ->
@@ -98,7 +102,8 @@ object Codes {
     const val ANC_ON = 0x03
     const val ANC_SPORT = 0x06
     val ancModes = linkedMapOf(ANC_TRANSPARENT to "Transparenz", ANC_ON to "Geräuschreduzierung", ANC_SPORT to "Sport")
-    val eqPresets = linkedMapOf(0x00 to "Natürlich", 0x09 to "Kräftiger Bass", 0x0A to "Klarer Gesang")
+    const val EQ_CUSTOM = 0x0D
+    val eqPresets = linkedMapOf(0x00 to "Natürlich", 0x09 to "Kräftiger Bass", 0x0A to "Klarer Gesang", EQ_CUSTOM to "Eigener EQ")
     // IDs from the official app's gesture enum; 02/04/05/06/14 also seen in the capture
     val gestureActions = linkedMapOf(
         0x02 to "Play/Pause", 0x05 to "Vorheriger Titel", 0x06 to "Nächster Titel",
@@ -116,6 +121,9 @@ object Codes {
 object Setters {
     fun anc(mode: Int, level: Int) = 0x0120 to byteArrayOf(mode.toByte(), 0, 0, level.coerceIn(0, 100).toByte(), 0x64)
     fun eq(preset: Int) = 0x0104 to byteArrayOf(preset.toByte())
+    /** Custom EQ: `0D bass treble`, levels -3..+3 (official app: SoundEffectSettingActivity). */
+    fun eqCustom(bass: Int, treble: Int) =
+        0x0104 to byteArrayOf(Codes.EQ_CUSTOM.toByte(), bass.coerceIn(-3, 3).toByte(), treble.coerceIn(-3, 3).toByte())
     fun gesture(g: Gesture) = 0x0121 to byteArrayOf(g.side.toByte(), g.tap.toByte(), g.action.toByte())
     fun batteryProtect(on: Boolean) = 0x0126 to byteArrayOf(if (on) 1 else 0)
     fun multipoint(on: Boolean) = 0x0361 to byteArrayOf(if (on) 1 else 0)

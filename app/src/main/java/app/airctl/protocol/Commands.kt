@@ -44,7 +44,7 @@ object Commands {
 
 object Decoder {
     private val ancModes = mapOf(0x01 to "Transparenz", 0x03 to "ANC", 0x06 to "Sport")
-    private val eqPresets = mapOf(0x00 to "Natürlich", 0x09 to "Bass", 0x0A to "Gesang")
+    private val eqPresets = mapOf(0x00 to "Natürlich", 0x09 to "Bass", 0x0A to "Gesang", 0x0D to "Eigener EQ")
     private val gestureActions = mapOf(0x02 to "Play/Pause", 0x04 to "Lautstärke −", 0x05 to "Vorheriger", 0x06 to "Nächster", 0x14 to "Modus NC↔Sport")
 
     fun describe(p: Packet): String {
@@ -58,7 +58,8 @@ object Decoder {
                 "$s ${v and 0x7F} %" + if (v and 0x80 != 0) " ⚡" else ""
             }
             (p.v2 == 0x01A0 || p.v2 == 0x03F7) && b.size >= 4 -> "${ancModes[b[0]] ?: "Modus 0x%02X".format(b[0])}, Stärke ${b[3]}"
-            p.v2 == 0x0184 && b.isNotEmpty() -> "Preset ${eqPresets[b[0]] ?: "0x%02X".format(b[0])}"
+            p.v2 == 0x0184 && b.isNotEmpty() -> "Preset ${eqPresets[b[0]] ?: "0x%02X".format(b[0])}" +
+                (if (b.size >= 3) ", Bass ${b[1].toByte()}, Höhen ${b[2].toByte()}" else "")
             p.v2 == 0x01A6 && b.size == 1 -> if (b[0] == 1) "an" else "aus"
             p.v2 == 0x01A1 && b.size % 3 == 0 -> b.chunked(3).joinToString(" · ") { (side, tap, action) ->
                 "${if (side == 1) "L" else "R"}${if (tap == 2) "2×" else "3×"} ${gestureActions[action] ?: "0x%02X".format(action)}"

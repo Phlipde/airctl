@@ -60,6 +60,17 @@ class EarbudStateTest {
         assertEquals("FF 03 00 06 03 4B 60 45 AA BB CC DD EE FF", Gaia.encode(v2, p).hex())
     }
 
+    @Test fun customEq() {
+        val (v2, p) = Setters.eqCustom(2, -3)
+        assertEquals(0x0104, v2)
+        assertEquals("0D 02 FD", p.hex())
+        assertEquals("0D 03 FD", Setters.eqCustom(9, -9).second.hex()) // clamped to the 7 steps
+        // GET 0x0184 response: preset 0D, bass +2, treble -3
+        val s = state("FF 03 00 05 03 4B 31 04 0D 02 FD 00 00")
+        assertEquals(Codes.EQ_CUSTOM, s.eqPreset)
+        assertEquals(2 to -3, s.eqCustom)
+    }
+
     @Test fun colorAndRemoveSetters() {
         // Same layout as the captured 0x0351: MAC + colour per device, all devices
         val devs = listOf(PairedDevice("Phone", "11:22:33:44:55:66", 7, 1), PairedDevice("Laptop", "AA:BB:CC:DD:EE:FF", 1, 5))

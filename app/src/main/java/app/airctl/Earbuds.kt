@@ -277,7 +277,18 @@ class Earbuds(private val app: Application) {
         setAnc(modes[next], 100)
     }
 
-    fun setEq(preset: Int) = write(Setters.eq(preset)) { it.copy(eqPreset = preset) }
+    /** The custom EQ is always sent with its levels, so choosing it restores the stored bass/treble. */
+    fun setEq(preset: Int) {
+        if (preset == Codes.EQ_CUSTOM) {
+            val (b, t) = _state.value.earbuds.eqCustom ?: (0 to 0)
+            setEqCustom(b, t)
+        } else {
+            write(Setters.eq(preset)) { it.copy(eqPreset = preset) }
+        }
+    }
+
+    fun setEqCustom(bass: Int, treble: Int) =
+        write(Setters.eqCustom(bass, treble)) { it.copy(eqPreset = Codes.EQ_CUSTOM, eqCustom = bass to treble) }
 
     fun setGesture(g: Gesture) = write(Setters.gesture(g)) { s ->
         s.copy(gestures = s.gestures.map { if (it.side == g.side && it.tap == g.tap) g else it })

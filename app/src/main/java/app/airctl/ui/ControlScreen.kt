@@ -61,6 +61,7 @@ import app.airctl.protocol.Battery
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
+import kotlin.math.roundToInt
 
 @Composable
 fun ControlScreen(
@@ -80,7 +81,7 @@ fun ControlScreen(
         item { BatteryCard(e, on, vm::refreshBattery) }
         item { BatteryStatsCard(state, vm::setBatterySaver) }
         item { AncCard(e, on, vm::setAnc, vm::setOff) }
-        item { EqCard(e, on, vm::setEq) }
+        item { EqCard(e, on, vm::setEq, vm::setEqCustom) }
         if (e.gestures.isNotEmpty()) item { GestureCard(e, on, vm::setGesture) }
         e.batteryProtect?.let { protect ->
             item {
@@ -226,7 +227,7 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
 }
 
 @Composable
-private fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) = SectionCard("Klang") {
+private fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard("Klang") {
     val presets = Codes.eqPresets.filterKeys { e.eqPresets.isEmpty() || it in e.eqPresets }
     for ((id, label) in presets) {
         Row(
@@ -240,6 +241,32 @@ private fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) = Sec
             Text(label)
         }
     }
+    if (e.eqPreset == Codes.EQ_CUSTOM) {
+        val (bass, treble) = e.eqCustom ?: (0 to 0)
+        LevelSlider("Bass", bass, enabled) { onCustom(it, treble) }
+        LevelSlider("Höhen", treble, enabled) { onCustom(bass, it) }
+    }
+}
+
+/** One custom EQ band, 7 steps from -3 to +3; sends once on release. */
+@Composable
+private fun LevelSlider(label: String, value: Int, enabled: Boolean, onSet: (Int) -> Unit) {
+    var v by remember(value) { mutableFloatStateOf(value.toFloat()) }
+    val shown = v.roundToInt()
+    Text(
+        "$label ${if (shown > 0) "+$shown" else "$shown"}",
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    Slider(
+        value = v,
+        onValueChange = { v = it },
+        onValueChangeFinished = { if (v.roundToInt() != value) onSet(v.roundToInt()) },
+        valueRange = -3f..3f,
+        steps = 5,
+        enabled = enabled,
+        modifier = Modifier.semantics { contentDescription = label },
+    )
 }
 
 @Composable
