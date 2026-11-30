@@ -29,6 +29,11 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - RFCOMM-Steuerverbindung bricht gelegentlich ab, ACL bleibt; automatische Wiederverbindung fängt das ab
 - Gradle-Build kann >10 min hängen → mit `timeout` oder im Hintergrund starten
 - PowerShell zerstört Binärausgaben (`screencap`) → Git Bash nutzen
+- SET/GET-Paar per Bit 7 (`0x0120`↔`0x01A0`) gilt nur im `0x01xx`-Block; bei `0x03xx` gemischt (`0x0361` SET, `0x0362` GET), `0x0105` ist SET (gesperrt), EQ-Liste = `GET 0x0305`
+- Akku: Pegel steigt oft 1 s vor dem „lädt“-Flag (7 → 18 → 18⚡); Werte springen mehrere % in Sekunden → Verbrauch per Ausgleichsgerade, ±2 % Rauschen
+- adb-UI-Tests: Layout verschiebt sich (Snackbar, nachgeladene Listen) → vor jedem Tap `uiautomator dump` und Bounds lesen; `KEYCODE_BACK` verlässt die App; Bildschirm sperrt → `adb shell svc power stayon usb` (danach `false`)
+- Gemischte CRLF/LF-Dateien: mehrzeilige sed/perl/python-Ersetzungen mit `
+` im Kotlin-String gehen schief → Edit-Tool nutzen
 - Ressourcen in einem Source-Set dürfen sich nicht doppeln → `src/vendor/res` hängt an `debug`/`release`, damit es `main` überschreiben kann (App-Icon)
 
 ### Patterns
@@ -36,13 +41,16 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Neue Funktion: Parser in `EarbudState.apply` + `Setters` + Unit-Test mit echtem Frame aus Log/Mitschnitt; Schreibbefehle via `Earbuds.write()` (optimistisch)
 - Funktion erst in die normale UI, wenn in `PROTOCOL.md` bestätigt; Status-Spalte pflegen
 - Gerätetest per adb, danach Testzustand zurücksetzen (Farbe, EQ, Modus)
+- Testen ohne Handy: Debug-Build am Handy schreibt `files/recording.txt`; im Emulator (`ranchu`) spielt `ReplayTransport` sie ab (`src/vendor/assets`, gitignored)
 - Herstellercode nur in `research/decompiled/` (gitignored) lesen, nie kopieren; Farbwerte/IDs als eigene Werte notieren
 
 ### Decisions
 
 - „Aus“-Modus = ANC Stärke 0: Earbuds haben keinen Aus-Modus (`00` wird ignoriert)
 - `0x0343` (Gerät entfernen) und `0x0351` (Farbe) auf Nutzerwunsch freigegeben (2026-11-30), Entfernen nur mit Rückfrage, nicht für aktives Gerät
-- `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ läuft über `0x0104 0D bass treble`
+- `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ (`0x0104 0D bass treble`) ist bei AIR+ 3 unzuverlässig (Hersteller-App schickt BT-Geräten nur 1 Byte) → nur sichtbar, wenn Earbuds `0D` melden
+- ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
+- Emulator/System-Image nicht installiert (Nutzer lehnte Download ab); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
 
@@ -50,5 +58,6 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 
 - 2026-11-30: [Decisions] Aus-Knopf, Kachel-Bottom-Sheet, größenabhängiges Widget, Multipoint + Gerätewechsel bestätigt, Akku-Verlauf, Farben/Entfernen
 - 2026-11-30: [Architecture] Offene Funktionen der Hersteller-App abgeglichen (Tabelle in PROTOCOL.md): Trageerkennung, Gitter-Zähler, Case-Deckel, Farbe aus Seriennummer
-- 2026-11-30: [Gotchas] Eigener EQ, Trageerkennung, Gitter, Zustandsbilder, App-Icon noch nicht am S25 getestet (Handy nicht verbunden); ANC „Auto“ `07` wartet auf Test
+- 2026-11-30: [Gotchas] S25-Test: Bilder, Icon, Gitter lesen, Trageerkennung lesen+setzen, Case-Deckel `0x03D4`, ANC `07` bestätigt; eigener EQ unzuverlässig; Gitter-Reset ungetestet (löscht echten Zähler)
 - 2026-11-30: [Architecture] Aufzeichnung + `ReplayTransport` für Emulator-Tests ohne Handy; Emulator selbst noch nicht installiert (Nutzer: kein Download)
+- 2026-11-30: [Patterns] Akku-Verlauf: `BatteryHistory.discharge` (Ausgleichsgerade, Stand einmal je Level, 100 %-Phase übersprungen) + `previousDischarge` (letzte fertige Entladung vor dem Laden); S25: links ~35 %/h als primärer Earbud
