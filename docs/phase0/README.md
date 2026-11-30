@@ -26,7 +26,7 @@ Grundlage: `docs/prd/11-roadmap-tests-fragen.md`. Nur Code und Doku gelesen, kei
 ## Wichtigste Befunde
 
 1. Alle 26 PRD-Funktionen existieren ganz oder teilweise; keine fehlt komplett.
-2. 15 eigene Funktionen fehlen in der PRD-Liste (u. a. ANC Auto, Trageerkennung, Kachel, Widget, Gerätewechsel) – beim Umbau mitnehmen.
+2. 14 eigene Funktionen fehlen in der PRD-Liste (u. a. ANC Auto, Trageerkennung, Kachel, Widget, Gerätewechsel) – beim Umbau mitnehmen.
 3. Verstöße gegen PRD-Entscheidungen: Modus heißt „Aus“ mit Power-Knopf; Debug ist Haupttab; Schreiben ist optimistisch ohne „Wird angewendet“; Case-Akku ohne Zeitstempel.
 4. Text „bis ca. 80 %“ beim optimierten Laden hat keinen Beleg.
 5. Ohne Unit-Test: Verbinden/Trennen/Wiederverbinden, Akkuschonend-Polling, Dienst, Benachrichtigung, `setMultipoint`.
