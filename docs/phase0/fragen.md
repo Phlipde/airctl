@@ -18,4 +18,4 @@
 | 14 | Firmware L/R/Case | teils | `0x0301` als 3× u16 (277/277/60); Offsets in `PROTOCOL.md` nachtragen |
 | 15 | Was überlebt Neustart im Gerät | beantwortet (Nutzer) | Earbuds speichern die Einstellungen selbst; App liest nach Verbinden immer vom Gerät. Ausnahme: eigener EQ (`0D`) wird zurückgesetzt |
 
-Hardware-Test nur noch für 12 (falls der Herstellertext nicht reicht) nur lesend bzw. mit Zurücksetzen danach; Hersteller-App gestoppt.
+Hardware-Test nur noch für 12 (falls der Herstellertext nicht reicht): nur lesend bzw. mit Zurücksetzen danach; Hersteller-App gestoppt.
