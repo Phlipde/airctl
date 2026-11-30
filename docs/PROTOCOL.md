@@ -93,7 +93,12 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 | `00` | 1 „natürlich/neutral“ | **bestätigt** |
 | `09` | 2 „kräftiger Bass“ | **bestätigt** |
 | `0A` | 3 „klarer Gesang“ | **bestätigt** |
-| `0D` | 4. Preset laut `GET 0x0305` (Antwort `00 09 0A 0D` = Liste unterstützter IDs) | Vermutung |
+| `0D` | eigener EQ „Custom sound effects“ (Voicing `V113` CUSTOMEQ; IDs = Voicing-Nummer − 100: V100 `00`, V109 `09`, V110 `0A`, V113 `0D`); steht in der Liste `GET 0x0305` | **aus Code** |
+
+**Eigener EQ (Bass/Höhen)** – **aus Code** (`LSSDPNode.setVoicing4Custom`, `SoundEffectSettingActivity`, `BTService` Current_EQ), nicht getestet
+- Setzen: `SET 0x0104` mit 3 Byte `0D BB HH`: Bass, Höhen als vorzeichenbehaftete Bytes, Stufen −3 … +3 (`FD`…`03`)
+- Lesen: `GET 0x0184` → bei AIR+ 3 ≥ 5 Byte `Preset Bass Höhen ?? ??`; Byte 1/2 = gespeicherte Bass/Höhen-Stufe (gesehen bisher nur `09 00 00 00 00`)
+- Die „Custom EQ“-Debugseite der App (`DeviceDebugCustomEqActivity`) ist etwas anderes: Werkzeug, das Filterkoeffizienten aus einer Server-Konfiguration über `SET 0x0122` (DEVICE_TEST, Sub-IDs 8/12) schreibt – bleibt gesperrt.
 - Lesen: `GET 0x0184` → `00 FE 01 00 00` (1. Byte = aktuelles Preset, Rest offen). **bestätigt** (1. Byte), Rest Vermutung
 
 **Tipp-Belegung** – `SET 0x0121` (SET_GESTURE_V2), 3 Byte: `Seite Tipp Aktion`
