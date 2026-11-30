@@ -1,7 +1,7 @@
 # AIR+ Control – Projektnotizen für Agenten
 
 Android-App (Kotlin, Compose, Material 3) zur Steuerung von Libratone AIR+ 3 ohne Hersteller-App. Paket `app.airctl`.
-Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/PRD.md`; Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
+Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
 
 ### Architecture
 
@@ -46,6 +46,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 
 ### Decisions
 
+- Keine großen Dateien: Doku und Code nach Thema aufteilen (~200–250 Zeilen), bei Aufteilung Index-README
 - Subagenten: Sonnet für einfache Aufgaben, Haiku für Routine (Suchen, Umbenennen, Doku-Abgleich); bei Unsicherheit Nutzer fragen
 - „Aus“-Modus = ANC Stärke 0: Earbuds haben keinen Aus-Modus (`00` wird ignoriert)
 - `0x0343` (Gerät entfernen) und `0x0351` (Farbe) auf Nutzerwunsch freigegeben (2026-11-30), Entfernen nur mit Rückfrage, nicht für aktives Gerät

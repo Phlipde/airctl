@@ -142,7 +142,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 ```
 - `LL` = Länge des Eintrags ohne das Längenbyte (Name + 6 + 2)
 - Zustand: `01` bekannt/nicht verbunden, `02` verbindet, `03` verbunden, `07` verbunden + aktive Audioquelle (Bit `04`). **aus Code** (`Air3DeviceManagementFragmentDialog`: 3 = „verbunden“, 2 = Verbindungsaufbau) + **bestätigt** (nach Wechsel `01` → `03`)
-- Farbe: LED-Farbindex `01`–`04` (passt zu den Farben in der App-Geräteliste)
+- Farbe: LED-Farbindex `01`–`05` (passt zu den Farben in der App-Geräteliste)
 - `0x0346` (SWITCH_CONNECTED_DEVICE_RESULT) kommt unaufgefordert: `MAC[6] Zustand`. **bestätigt**
 - **Tragezustand** `0x0304` (CURRENT_STATE, 6 Byte = 2 Gruppen) und Notification `0x03D3` (eine Gruppe bei Änderung): Gruppe = `Seite Hi Lo`, Seite `01` = rechts, sonst links (gesehen `80`); Status = `Hi<<8|Lo`, Bits: `0x2000` im Ohr, `0x1000` im Case, `0x0200` spielt, `0x0010` Telefonat, `0x0008` hält die Verbindung zum Handy. **aus Code** (`LSSDPNode.setAirStatus`) + **bestätigt** (Werte passen: `80 10 08 01 10 00` beide im Case, `80 20 08 01 20 00` beide im Ohr, App-Anzeige „im Ohr“ am S25 korrekt).
 
