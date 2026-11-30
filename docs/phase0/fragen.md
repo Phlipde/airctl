@@ -13,9 +13,9 @@
 | 9 | Socket-Konflikt Hersteller-App | beantwortet (Nutzer) | Wer zuerst verbunden ist, behält RFCOMM; die später gestartete App bekommt einen Fehler (unsere zeigt einen Hinweis) |
 | 10 | Persistenz | beantwortet | Prefs + `files/battery.csv`, keine Datenbank |
 | 11 | Android-Versionen/Rechte | beantwortet | minSdk 31, targetSdk 37; `BLUETOOTH_CONNECT`, FGS connectedDevice, `POST_NOTIFICATIONS` |
-| 12 | Semantik 80 %-Limit | offen – Nutzer schickt am 2026-12-01 den Text aus der Hersteller-App | nur Ein/Aus `0x0126` belegt; danach ggf. Test: Schutz an, über Nacht laden, Endwert notieren. Bis dahin Text „bis ca. 80 %“ entschärfen |
+| 12 | Semantik 80 %-Limit | beantwortet (Herstellertext, nicht gemessen) | Earbuds laden im Alltag bis 80 %, voll erst nach sehr tiefer Entladung; Case nicht erwähnt. UI-Text angepasst. Optionaler Gerätetest: Schutz an, laden, Endwert notieren |
 | 13 | Parameter der Presets | offen, nicht lösbar ohne Messung | nur IDs bekannt; `0x0122` bleibt gesperrt |
 | 14 | Firmware L/R/Case | teils | `0x0301` als 3× u16 (277/277/60); Offsets in `PROTOCOL.md` nachtragen |
 | 15 | Was überlebt Neustart im Gerät | beantwortet (Nutzer) | Earbuds speichern die Einstellungen selbst; App liest nach Verbinden immer vom Gerät. Ausnahme: eigener EQ (`0D`) wird zurückgesetzt |
 
-Hardware-Test nur noch für 12 (falls der Herstellertext nicht reicht): nur lesend bzw. mit Zurücksetzen danach; Hersteller-App gestoppt.
+Optionaler Hardware-Test für 12: nur lesend bzw. mit Zurücksetzen danach; Hersteller-App gestoppt.

@@ -96,7 +96,7 @@ fun ControlScreen(
                 SectionCard("Optimiertes Laden") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Lädt die Earbuds je nach Nutzung zunächst nur bis ca. 80 %, um den Akku zu schonen.",
+                            "Earbuds laden im Alltag nur bis 80 % und erst nach sehr leerem Akku wieder voll. Schont den Akku bei häufiger, kurzer Nutzung.",
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )

@@ -114,7 +114,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - Lesen: `GET 0x01A1` → Liste von 3-Byte-Einträgen, z. B. `01 02 02 01 03 14 02 02 06 02 03 06`. **bestätigt**
 - `GET 0x033B` (GESTURE_CAPABILITY_V2) liefert die erlaubten Aktionen je Taste (Format offen).
 
-**Optimiertes Laden** – `SET 0x0126` (SET_SWITCHER_BAT_PROTECT): `01` an, `00` aus; lesen `GET 0x01A6` → `00`/`01`. **bestätigt**
+**Optimiertes Laden** – `SET 0x0126` (SET_SWITCHER_BAT_PROTECT): `01` an, `00` aus; lesen `GET 0x01A6` → `00`/`01`. **bestätigt**. Wirkung laut Hersteller-App-Text (2026-12-01, vom Nutzer): Earbuds laden im Alltag nur bis 80 %, voll erst nach sehr tiefer Entladung; gedacht für häufige kurze Nutzung. Gilt laut Text für die Earbuds (Case nicht erwähnt). Am Gerät nicht gemessen.
 
 **Multipoint / Geräteliste** – Achtung, enthält Gerätenamen und MAC-Adressen
 - `GET 0x0344` (Payload `00 1F`) → Liste der gekoppelten Geräte mit Namen und MAC; `GET 0x0342` ohne MAC. **bestätigt** (Format im Detail offen)

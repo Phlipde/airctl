@@ -19,14 +19,14 @@ Grundlage: `docs/prd/11-roadmap-tests-fragen.md`. Nur Code und Doku gelesen, kei
 - [x] Hintergrunddienst und Benachrichtigungen
 - [x] Firmware-/Geräteversionen: FW L/R 277, Case 60; Galaxy S25, Android 17, One UI 9.0
 - [x] Regressionstestfälle definiert (Lücken als „neu“ markiert)
-- [x] Offene Fragen 3, 8, 9, 15 (Nutzer-Erfahrung) · [ ] 12 wartet auf Herstellertext
+- [x] Offene Fragen 3, 8, 9, 15 (Nutzer-Erfahrung), 12 (Herstellertext)
 
-**Exit-Kriterium** (keine Bestandsfunktion ohne Implementierung, Abhängigkeit oder Testfall): erfüllt bis auf die „neu“-Tests in `regressionstests.md` und Frage 12 in `fragen.md`.
+**Exit-Kriterium** (keine Bestandsfunktion ohne Implementierung, Abhängigkeit oder Testfall): erfüllt bis auf die „neu“-Tests in `regressionstests.md`.
 
 ## Wichtigste Befunde
 
 1. Alle 26 PRD-Funktionen existieren ganz oder teilweise; keine fehlt komplett.
 2. 14 eigene Funktionen fehlen in der PRD-Liste (u. a. ANC Auto, Trageerkennung, Kachel, Widget, Gerätewechsel) – beim Umbau mitnehmen.
 3. Verstöße gegen PRD-Entscheidungen: Modus heißt „Aus“ mit Power-Knopf; Debug ist Haupttab; Schreiben ist optimistisch ohne „Wird angewendet“; Case-Akku ohne Zeitstempel.
-4. Text „bis ca. 80 %“ beim optimierten Laden hat keinen Beleg.
+4. Optimiertes Laden: Text jetzt nach Herstellerbeschreibung (80 % im Alltag, voll nach Tiefentladung).
 5. Ohne Unit-Test: Verbinden/Trennen/Wiederverbinden, Akkuschonend-Polling, Dienst, Benachrichtigung, `setMultipoint`.
