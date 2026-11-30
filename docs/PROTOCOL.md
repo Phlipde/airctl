@@ -144,6 +144,17 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 - `0x0346` (SWITCH_CONNECTED_DEVICE_RESULT) kommt unaufgefordert: `MAC[6] Zustand`. **bestätigt**
 - **Tragezustand** `0x0304` (CURRENT_STATE, 6 Byte = 2 Gruppen) und Notification `0x03D3` (eine Gruppe bei Änderung): Gruppe = `Seite Hi Lo`, Seite `01` = rechts, sonst links (gesehen `80`); Status = `Hi<<8|Lo`, Bits: `0x2000` im Ohr, `0x1000` im Case, `0x0200` spielt, `0x0010` Telefonat, `0x0008` hält die Verbindung zum Handy. **aus Code** (`LSSDPNode.setAirStatus`) + **bestätigt** (Werte passen: `80 10 08 01 10 00` beide im Case, `80 20 08 01 20 00` beide im Ohr, App-Anzeige „im Ohr“ am S25 korrekt).
 
+**Weitere Funktionen der offiziellen App (Abgleich 2026-11-30, Mitschnitt + Code)**
+| Funktion | Befehle | Stand bei AIR+ 3 |
+|---|---|---|
+| Trageerkennung (Auto-Pause beim Herausnehmen) | `GET 0x0188` → `01`; `SET 0x0108` `00`/`01` | lesen **bestätigt** (`01` = an); setzen **aus Code** |
+| Mikrofongitter reinigen (Erinnerung) | `GET 0x035F` → `03 3A` = u16 Nutzungszeit in 10-min-Einheiten (826 ≈ 138 h); App erinnert ab 240 h; Zurücksetzen `SET 0x035E` ohne Payload | lesen **bestätigt**, Bedeutung + Reset **aus Code** |
+| ANC „Auto“ (adaptiv, Modus `07`) | `SET 0x0120 07 …` | **aus Code** nur für Variante „AirPlus35141“; nie im Mitschnitt, offen ob unser Modell |
+| Earbud-Farbe | aus Seriennummer (`0x0302`, `getColorFromSN_newRule`, Kopf „600“) | **aus Code** |
+| aptX an/aus `0x0199`/`0x0119`, Passform-Erkennung `0x019A`, Hinweis bei neuem Gerät `0x0358`, `0x0352` | – | Earbuds antworten mit Fehler `01` → nicht unterstützt **bestätigt** |
+| Anrufe zuerst `0x018C`/`0x010C` | – | keine Antwort im Mitschnitt |
+| Test-/Upgrade-Funktionen (`0x01A5` Experience, `0x035C`/`0x035D` Trial, `0x019D` Scrap, `0x019F` OTA-Flag) | – | Hersteller-intern, nicht übernehmen |
+
 **Weitere bei App-Start gelesene Befehle** (Antworten gesehen, Bedeutung teils offen): `0x0301` Firmware, `0x0302`/`0x033A` Seriennummer(n), `0x0304` CURRENT_STATE (`80 20 08 01 20 00`), `0x0337` ALL_INFO (Sammelantwort, enthält u. a. Firmware + Akku), `0x019F` (`00 00`), `0x01A5` (`01 00`), `0x019D` (`00`), `0x035C` (`00 00 00 18 00 00`), `0x035F` (`03 3A`), `0x0188` WEAR_DETECT (`01`), `0x0309` EARBUD_ADDR (enthält MACs).
 Unaufgeforderte Notifications: `0x03D3`, `0x03D5`, `0x03F7` (ANC-Status), `0x03F8` – außer `0x03F7` Bedeutung offen.
 
