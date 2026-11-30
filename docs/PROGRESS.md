@@ -79,9 +79,9 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 - Emulator + System-Image noch nicht installiert (Download vom Nutzer abgelehnt)
 
 ## Als Nächstes (Reihenfolge laut Nutzer)
+3. Gerätewechsel ausbauen/testen
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten
-3. Gerätewechsel ausbauen/testen – ganz hinten
 
 ## Brauche vom Nutzer
 - Rückmeldung zu Widget-Größen, Aus-Knopf, Kachel-Fenster

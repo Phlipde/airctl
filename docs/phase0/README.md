@@ -8,6 +8,7 @@ Grundlage: `docs/prd/11-roadmap-tests-fragen.md`. Nur Code und Doku gelesen, kei
 | `ist-zustand.md` | Screens, Persistenz, Android, Dienst, RFCOMM, Abfrage vs. Push, Lücken zum Zustandsmodell |
 | `fragen.md` | PRD §11 – 15 offene Fragen mit Stand und nächstem Test |
 | `regressionstests.md` | Unit- und Gerätetest je Hardwarefunktion |
+| `lesetest.md` | Ergebnis Lesetest am S25 (2026-11-30) |
 
 ## Checkliste
 

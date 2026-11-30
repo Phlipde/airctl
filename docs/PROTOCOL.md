@@ -159,6 +159,16 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 | Test-/Upgrade-Funktionen (`0x01A5` Experience, `0x035C`/`0x035D` Trial, `0x019D` Scrap, `0x019F` OTA-Flag) | – | Hersteller-intern, nicht übernehmen |
 
 **Weitere bei App-Start gelesene Befehle** (Antworten gesehen, Bedeutung teils offen): `0x0301` Firmware, `0x0302`/`0x033A` Seriennummer(n), `0x0304` CURRENT_STATE (`80 20 08 01 20 00`), `0x0337` ALL_INFO (Sammelantwort, enthält u. a. Firmware + Akku), `0x019F` (`00 00`), `0x01A5` (`01 00`), `0x019D` (`00`), `0x035C` (`00 00 00 18 00 00`), `0x035F` (`03 3A`), `0x0188` WEAR_DETECT (`01`), `0x0309` EARBUD_ADDR (enthält MACs).
+
+**Lesetest 2026-11-30 am S25** (Gruppe A+B, Details `docs/phase0/lesetest.md`), alle **bestätigt** außer wo vermerkt:
+- `0x0301` Firmware: 3 Gruppen `Seite 00 u16` – Seite `80` links, `01` rechts, `00` Case → 277 / 277 / 60.
+- `0x0300` Protokollversion → `10`.
+- `0x0309` Ohrhörer-Adressen: 2× `Seite MAC[6]` (`80`, `01`); beide Ohrhörer melden dieselbe MAC.
+- `0x033A` alle Seriennummern: 4 ASCII-Seriennummern, mit `_` getrennt (hier alle gleich).
+- `0x0342` Geräteliste ohne MAC: `?? {Länge Name}*`; 1. Byte `01` bei 2 Geräten → Bedeutung offen.
+- `0x0337` ALL_INFO: `00` + Firmware (12 B) + `?? ??` + Akku (3 B) + `0x0304`-Status (6 B) + `?? ?? ??` + `0x0309`-Adressen (14 B); markierte Bytes offen.
+- `0x0197` (ANC-Modus alt): keine Antwort, auch kein Fehler → bei AIR+ 3 nicht genutzt.
+- `0x030A` erneut `Case-Akku Deckel` (`5A 01` = 90 %, offen), diesmal ohne Fehler.
 Unaufgeforderte Notifications: `0x03D3`, `0x03D5`, `0x03F7` (ANC-Status), `0x03F8` – außer `0x03F7` Bedeutung offen.
 
 ### Beispiel-Rahmen (Prüfwerte für Unit-Tests, berechnet; Aufbau im Mitschnitt bestätigt)
