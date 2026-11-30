@@ -53,6 +53,11 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 
 - Eigener EQ (`0D` + Bass/Höhen −3…+3) in der Karte „Klang“ eingebaut; **noch nicht am Gerät getestet** (S25 war beim Build nicht per adb verbunden)
 
+- Karte „Tragen & Pflege“: Trageerkennung (`0x0188`/`0x0108`) und Erinnerung Mikrofongitter (`0x035F`, ab 240 h, Zurücksetzen `0x035E` mit Rückfrage)
+- Earbud-Farbe aus Seriennummer (`0x0302`, Stelle 10: 4 grün, 5 weiß, 6 schwarz, 7 pink) → Bilder in passender Farbe (App + Widget)
+- Akku-Karte: ein großes Zustandsbild wie in der offiziellen App (beide im Case / links bzw. rechts im Case / beide draußen / eine Seite fehlt); Bilder nur lokal in `app/src/vendor` (gitignored)
+- **Alles davon noch nicht am Gerät getestet** (S25 nicht per adb verbunden); ANC „Auto“ (`07`) wartet auf Test mit Zustimmung
+
 ## Als Nächstes (Reihenfolge laut Nutzer)
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten

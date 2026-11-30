@@ -228,7 +228,7 @@ class Earbuds(private val app: Application) {
                 }
             }
             // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
-            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "")) {
+            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "", 0x0188 to "", 0x035F to "", 0x0302 to "")) {
                 sendFrame(v2, parseHex(payload), "Start")
             }
         }
@@ -333,6 +333,10 @@ class Earbuds(private val app: Application) {
             if (transport != null) sendFrame(0x0344, parseHex("001F"), "Entfernt")
         }
     }
+
+    fun setWearDetect(on: Boolean) = write(Setters.wearDetect(on)) { it.copy(wearDetect = on) }
+
+    fun resetMesh() = write(Setters.meshReset()) { it.copy(meshUnits = 0) }
 
     fun setMultipoint(on: Boolean) = write(Setters.multipoint(on)) { it.copy(multipoint = on) }
 

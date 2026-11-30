@@ -1,6 +1,5 @@
 package app.airctl
 
-import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -135,14 +134,13 @@ class BatteryWidget : AppWidgetProvider() {
             manager.updateAppWidget(ids, views)
         }
 
-        @SuppressLint("DiscouragedApi") // optional manufacturer images from src/vendor, see app/build.gradle.kts
-        private fun column(ctx: Context, label: String, img: String, value: String, sub: String, images: Boolean) =
+            private fun column(ctx: Context, label: String, img: String, value: String, sub: String, images: Boolean) =
             RemoteViews(ctx.packageName, R.layout.widget_column).apply {
                 setTextViewText(R.id.label, label)
                 setTextViewText(R.id.value, value)
                 setTextViewText(R.id.sub, sub)
                 setViewVisibility(R.id.sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
-                val id = if (images) ctx.resources.getIdentifier("vendor_air3_$img", "drawable", ctx.packageName) else 0
+                val id = if (images) vendorImage(ctx, img) else 0
                 if (id != 0) {
                     setImageViewResource(R.id.img, id)
                     setViewVisibility(R.id.img, View.VISIBLE)

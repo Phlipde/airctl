@@ -18,6 +18,12 @@ data class EarbudState(
     val firmware: String? = null,
     val leftStatus: BudStatus? = null,
     val rightStatus: BudStatus? = null,
+    /** Serial number (0x0302, ASCII); character 10 is the colour code. */
+    val serial: String? = null,
+    /** Wear detection: pause when an earbud is taken out (0x0188). */
+    val wearDetect: Boolean? = null,
+    /** Usage since the microphone mesh was last cleaned, in 10-minute units (0x035F). */
+    val meshUnits: Int? = null,
     /** Multipoint: several source devices connected at once (0x0362). */
     val multipoint: Boolean? = null,
 ) {
@@ -37,6 +43,9 @@ data class EarbudState(
                 (c[0] to c[1]) to ((c[2].toLong() shl 24) or (c[3].toLong() shl 16) or (c[4].toLong() shl 8) or c[5].toLong())
             }) else this
             0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
+            0x0302 -> if (b.isNotEmpty()) copy(serial = String(ByteArray(b.size) { b[it].toByte() }, Charsets.US_ASCII).trim()) else this
+            0x0188 -> if (b.size == 1) copy(wearDetect = b[0] == 1) else this
+            0x035F -> if (b.size >= 2) copy(meshUnits = (b[0] shl 8) or b[1]) else this
             0x0362 -> if (b.size == 1) copy(multipoint = b[0] == 1) else this
             0x0344 -> parseDevices(b)?.let { copy(devices = it) } ?: this
             // Wear state: groups of `side hi lo`, side 01 = right, anything else = left
@@ -68,6 +77,25 @@ data class EarbudState(
         return out
     }
 }
+
+/** Colour from the serial number, as the official app does (digit at index 10; shortcut: only the 4 AIR+ 3 colours). */
+val EarbudState.color: String?
+    get() = when (serial?.getOrNull(10)) { '4' -> "green"; '5' -> "white"; '6' -> "black"; '7' -> "pink"; else -> null }
+
+/** Name of the product picture that matches the wear state (local vendor images, as in the official app). */
+val EarbudState.heroImage: String
+    get() = when {
+        left == null && right != null -> "lostl"
+        right == null && left != null -> "lostr"
+        leftStatus?.inCase == true && rightStatus?.inCase == true -> "caseopen"
+        leftStatus?.inCase == true -> "lincase"
+        rightStatus?.inCase == true -> "rincase"
+        else -> "master"
+    }
+
+/** Hours since the mesh was last cleaned; the official app reminds at 240 h. */
+val EarbudState.meshHours: Int? get() = meshUnits?.let { it * 10 / 60 }
+const val MESH_REMIND_HOURS = 240
 
 data class Battery(val percent: Int, val charging: Boolean) {
     companion object {
@@ -126,6 +154,8 @@ object Setters {
         0x0104 to byteArrayOf(Codes.EQ_CUSTOM.toByte(), bass.coerceIn(-3, 3).toByte(), treble.coerceIn(-3, 3).toByte())
     fun gesture(g: Gesture) = 0x0121 to byteArrayOf(g.side.toByte(), g.tap.toByte(), g.action.toByte())
     fun batteryProtect(on: Boolean) = 0x0126 to byteArrayOf(if (on) 1 else 0)
+    fun wearDetect(on: Boolean) = 0x0108 to byteArrayOf(if (on) 1 else 0)
+    fun meshReset() = 0x035E to ByteArray(0)
     fun multipoint(on: Boolean) = 0x0361 to byteArrayOf(if (on) 1 else 0)
     fun switchDevice(mac: String) = 0x0345 to parseHex(mac.replace(":", ""))
     /** Case LED colour per device: always the full list `{MAC color}*` (as in the capture). */

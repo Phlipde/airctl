@@ -60,6 +60,30 @@ class EarbudStateTest {
         assertEquals("FF 03 00 06 03 4B 60 45 AA BB CC DD EE FF", Gaia.encode(v2, p).hex())
     }
 
+    @Test fun serialColourWearAndMesh() {
+        // Serial "2338-W4061600-53" (shortened fake), wear detect on, mesh counter 0x033A (from the capture)
+        val serial = "2338-W4061600-53".toByteArray().joinToString(" ") { "%02X".format(it) }
+        val s = state(
+            "FF 03 00 10 03 4B 61 02 $serial",
+            "FF 03 00 01 03 4B 31 08 01",
+            "FF 03 00 02 03 4B 61 5F 03 3A",
+        )
+        assertEquals("black", s.color)
+        assertEquals(true, s.wearDetect)
+        assertEquals(826, s.meshUnits)
+        assertEquals(137, s.meshHours)
+        assertEquals("01 08 00", Setters.wearDetect(false).let { "%02X %02X".format(it.first shr 8, it.first and 0xFF) + " " + it.second.hex() })
+    }
+
+    @Test fun heroImageFollowsWearState() {
+        val inCase = BudStatus(0x1000); val inEar = BudStatus(0x2000); val b = Battery(80, false)
+        assertEquals("caseopen", EarbudState(left = b, right = b, leftStatus = inCase, rightStatus = inCase).heroImage)
+        assertEquals("lincase", EarbudState(left = b, right = b, leftStatus = inCase, rightStatus = inEar).heroImage)
+        assertEquals("rincase", EarbudState(left = b, right = b, leftStatus = inEar, rightStatus = inCase).heroImage)
+        assertEquals("master", EarbudState(left = b, right = b, leftStatus = inEar, rightStatus = inEar).heroImage)
+        assertEquals("lostl", EarbudState(right = b).heroImage)
+    }
+
     @Test fun customEq() {
         val (v2, p) = Setters.eqCustom(2, -3)
         assertEquals(0x0104, v2)

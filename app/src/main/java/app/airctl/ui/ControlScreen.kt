@@ -2,7 +2,6 @@ package app.airctl.ui
 
 import app.airctl.Earbuds
 import app.airctl.UiState
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
 import app.airctl.EarbudsService
@@ -61,6 +60,11 @@ import app.airctl.protocol.Battery
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
+import app.airctl.protocol.heroImage
+import app.airctl.vendorImage
+import app.airctl.protocol.color
+import app.airctl.protocol.meshHours
+import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
 @Composable
@@ -97,6 +101,7 @@ fun ControlScreen(
                 }
             }
         }
+        if (e.wearDetect != null || e.meshUnits != null) item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
         if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice) }
         item {
             SectionCard("Hintergrund") {
@@ -147,27 +152,70 @@ internal fun SectionCard(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit) = SectionCard("Akku") {
+    // One picture of the whole set that follows the wear state (bud in case, out, missing)
+    val hero = vendorImage(e.heroImage, e.color)
+    if (hero != 0) {
+        Image(
+            painterResource(hero),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().height(160.dp).padding(bottom = 8.dp),
+        )
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BatteryValue("Links", e.left, Modifier.weight(1f), "l", e.leftStatus?.label)
-        BatteryValue("Rechts", e.right, Modifier.weight(1f), "r", e.rightStatus?.label)
-        BatteryValue("Case", e.case, Modifier.weight(1f), "case", null)
+        BatteryValue("Links", e.left, Modifier.weight(1f), e.leftStatus?.label)
+        BatteryValue("Rechts", e.right, Modifier.weight(1f), e.rightStatus?.label)
+        BatteryValue("Case", e.case, Modifier.weight(1f), null)
     }
     TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
 }
 
-/** Resource id of an optional manufacturer image from src/vendor (0 if this build has none). */
-@SuppressLint("DiscouragedApi")
+/** Wear detection switch and the microphone-mesh cleaning reminder. */
 @Composable
-private fun vendorImage(name: String): Int {
+private fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Unit, onMeshCleaned: () -> Unit) = SectionCard("Tragen & Pflege") {
+    e.wearDetect?.let { wear ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Trageerkennung: Musik pausiert, wenn du einen Earbud herausnimmst, und läuft beim Einsetzen weiter.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = wear, onCheckedChange = onWear, enabled = enabled)
+        }
+    }
+    e.meshHours?.let { hours ->
+        var confirm by remember { mutableStateOf(false) }
+        val due = hours >= MESH_REMIND_HOURS
+        Text(
+            "Mikrofongitter: ca. $hours h genutzt seit der letzten Reinigung" +
+                if (due) ". Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern." else
+                    " (Erinnerung ab $MESH_REMIND_HOURS h).",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (due) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = if (e.wearDetect != null) 12.dp else 0.dp),
+        )
+        TextButton(onClick = { confirm = true }, enabled = enabled && hours > 0) { Text("Gereinigt – Zähler zurücksetzen") }
+        if (confirm) {
+            AlertDialog(
+                onDismissRequest = { confirm = false },
+                title = { Text("Zähler zurücksetzen?") },
+                text = { Text("Nur bestätigen, wenn du das Mikrofongitter gerade gereinigt hast.") },
+                confirmButton = { TextButton(onClick = { onMeshCleaned(); confirm = false }) { Text("Zurücksetzen") } },
+                dismissButton = { TextButton(onClick = { confirm = false }) { Text("Abbrechen") } },
+            )
+        }
+    }
+}
+
+/** Resource id of an optional manufacturer image in the earbuds' colour (0 if this build has none). */
+@Composable
+private fun vendorImage(name: String, color: String?): Int {
     val ctx = LocalContext.current
-    return remember(name) { ctx.resources.getIdentifier("vendor_air3_$name", "drawable", ctx.packageName) }
+    return remember(name, color) { if (color != null) vendorImage(ctx, name, color) else vendorImage(ctx, name) }
 }
 
 @Composable
-private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, image: String, where: String?) {
+private fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        val img = vendorImage(image)
-        if (img != 0) Image(painterResource(img), contentDescription = null, modifier = Modifier.height(72.dp))
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(b?.let { "${it.percent} %" } ?: "–", style = MaterialTheme.typography.headlineSmall)
         val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true }).joinToString(" · ")

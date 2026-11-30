@@ -1,5 +1,6 @@
 package app.airctl
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import java.io.File
@@ -8,6 +9,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import app.airctl.protocol.color
 
 class AirApp : Application() {
     private val lazyEarbuds = lazy {
@@ -16,6 +18,12 @@ class AirApp : Application() {
             MainScope().launch {
                 e.state.distinctUntilChangedBy { listOf(it.connected, it.busy, it.earbuds) }
                     .collect { BatteryWidget.update(this@AirApp, it) }
+            }
+            // Remember the colour so the widget shows the right images while disconnected
+            MainScope().launch {
+                e.state.distinctUntilChangedBy { it.earbuds.color }.collect { s ->
+                    s.earbuds.color?.let { Prefs.of(this@AirApp).edit().putString(Prefs.COLOR, it).apply() }
+                }
             }
             // Battery history for the statistics card: every change while connected
             MainScope().launch(Dispatchers.IO) {
@@ -41,4 +49,15 @@ object Prefs {
     const val BACKGROUND = "background"
     const val SHOW_NOTIFICATION = "show_notification"
     const val BATTERY_SAVER = "battery_saver"
+    const val COLOR = "earbud_color"
+}
+
+/** Optional manufacturer image (src/vendor, local build only) in the earbuds' colour, black as fallback; 0 if none. */
+@SuppressLint("DiscouragedApi")
+fun vendorImage(ctx: Context, part: String, color: String? = Prefs.of(ctx).getString(Prefs.COLOR, null)): Int {
+    val res = ctx.resources
+    if (color != null && color != "black") {
+        res.getIdentifier("vendor_air3_${color}_$part", "drawable", ctx.packageName).takeIf { it != 0 }?.let { return it }
+    }
+    return res.getIdentifier("vendor_air3_$part", "drawable", ctx.packageName)
 }
