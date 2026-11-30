@@ -17,11 +17,11 @@ Grundlage: `docs/prd/11-roadmap-tests-fragen.md`. Nur Code und Doku gelesen, kei
 - [x] Abfragen vs. passive Meldungen
 - [x] Akkuhistorie und Persistenz
 - [x] Hintergrunddienst und Benachrichtigungen
-- [ ] Firmware-/Geräteversionen erfassen (bekannt: FW L/R 277, Case 60, Galaxy S25 – Android-Version noch notieren)
+- [x] Firmware-/Geräteversionen: FW L/R 277, Case 60; Galaxy S25, Android 17, One UI 9.0
 - [x] Regressionstestfälle definiert (Lücken als „neu“ markiert)
-- [ ] Offene Fragen 3, 8, 9, 12, 15 am Gerät beantworten
+- [x] Offene Fragen 3, 8, 9, 15 (Nutzer-Erfahrung) · [ ] 12 wartet auf Herstellertext
 
-**Exit-Kriterium** (keine Bestandsfunktion ohne Implementierung, Abhängigkeit oder Testfall): erfüllt bis auf die „neu“-Tests in `regressionstests.md` und die Gerätetests in `fragen.md`.
+**Exit-Kriterium** (keine Bestandsfunktion ohne Implementierung, Abhängigkeit oder Testfall): erfüllt bis auf die „neu“-Tests in `regressionstests.md` und Frage 12 in `fragen.md`.
 
 ## Wichtigste Befunde
 
