@@ -1,6 +1,8 @@
 package app.airctl
 
 import android.app.Notification
+import app.airctl.protocol.heroImage
+import android.graphics.drawable.Icon
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -74,6 +76,11 @@ class EarbudsService : Service() {
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .apply {
+                // Picture of the set in its current state (local vendor images only)
+                val img = vendorImage(this@EarbudsService, s.earbuds.heroImage(s.connected))
+                if (img != 0) setLargeIcon(Icon.createWithResource(this@EarbudsService, img))
+            }
             .apply { if (s.connected) addAction(Notification.Action.Builder(null, "Modus wechseln", cycle).build()) }
             .build()
     }

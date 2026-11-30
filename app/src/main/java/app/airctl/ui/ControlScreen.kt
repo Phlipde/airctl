@@ -152,8 +152,8 @@ internal fun SectionCard(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit) = SectionCard("Akku") {
-    // One picture of the whole set that follows the wear state (bud in case, out, missing)
-    val hero = vendorImage(e.heroImage, e.color)
+    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
+    val hero = vendorImage(e.heroImage(enabled), e.color)
     if (hero != 0) {
         Image(
             painterResource(hero),

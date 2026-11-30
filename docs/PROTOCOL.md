@@ -150,6 +150,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 | Trageerkennung (Auto-Pause beim Herausnehmen) | `GET 0x0188` → `01`; `SET 0x0108` `00`/`01` | lesen **bestätigt** (`01` = an); setzen **aus Code** |
 | Mikrofongitter reinigen (Erinnerung) | `GET 0x035F` → `03 3A` = u16 Nutzungszeit in 10-min-Einheiten (826 ≈ 138 h); App erinnert ab 240 h; Zurücksetzen `SET 0x035E` ohne Payload | lesen **bestätigt**, Bedeutung + Reset **aus Code** |
 | ANC „Auto“ (adaptiv, Modus `07`) | `SET 0x0120 07 …` | **aus Code** nur für Variante „AirPlus35141“; nie im Mitschnitt, offen ob unser Modell |
+| Case-Deckel | `0x030A` Response / `0x03D4` Notification: `Case-Akku Deckel` (`01` = offen); S25-Log `32 01` = 50 %, offen; manchmal Fehler `06` | Format **aus Code** (`BTService` 778/84), Wert **bestätigt** |
 | Earbud-Farbe | aus Seriennummer (`0x0302`, `getColorFromSN_newRule`, Kopf „600“) | **aus Code** |
 | aptX an/aus `0x0199`/`0x0119`, Passform-Erkennung `0x019A`, Hinweis bei neuem Gerät `0x0358`, `0x0352` | – | Earbuds antworten mit Fehler `01` → nicht unterstützt **bestätigt** |
 | Anrufe zuerst `0x018C`/`0x010C` | – | keine Antwort im Mitschnitt |

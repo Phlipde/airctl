@@ -36,7 +36,7 @@ object Commands {
     val names: Map<Int, String> = mapOf(
         0x0301 to "Firmware", 0x0302 to "Seriennummer", 0x0303 to "Akku", 0x0304 to "Status",
         0x0305 to "EQ-Liste", 0x0337 to "Alle Infos", 0x0342 to "Geräteliste", 0x0344 to "Geräteliste+MAC",
-        0x0362 to "Multipoint", 0x0188 to "Trageerkennung", 0x035F to "Gitter-Zähler", 0x0108 to "Trageerkennung setzen", 0x035E to "Gitter-Zähler zurücksetzen", 0x0184 to "EQ", 0x0104 to "EQ setzen", 0x01A0 to "ANC", 0x0120 to "ANC setzen",
+        0x0362 to "Multipoint", 0x0188 to "Trageerkennung", 0x030A to "Case", 0x03D4 to "Case-Meldung", 0x035F to "Gitter-Zähler", 0x0108 to "Trageerkennung setzen", 0x035E to "Gitter-Zähler zurücksetzen", 0x0184 to "EQ", 0x0104 to "EQ setzen", 0x01A0 to "ANC", 0x0120 to "ANC setzen",
         0x01A1 to "Gesten", 0x0121 to "Geste setzen", 0x01A6 to "Opt. Laden", 0x0126 to "Opt. Laden setzen",
         0x03F7 to "ANC-Meldung",
     )

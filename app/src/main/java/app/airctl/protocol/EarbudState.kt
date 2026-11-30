@@ -20,6 +20,8 @@ data class EarbudState(
     val rightStatus: BudStatus? = null,
     /** Serial number (0x0302, ASCII); character 10 is the colour code. */
     val serial: String? = null,
+    /** Case lid open (0x030A response / 0x03D4 notification: `case-battery lid`). */
+    val caseOpen: Boolean? = null,
     /** Wear detection: pause when an earbud is taken out (0x0188). */
     val wearDetect: Boolean? = null,
     /** Usage since the microphone mesh was last cleaned, in 10-minute units (0x035F). */
@@ -44,6 +46,7 @@ data class EarbudState(
             }) else this
             0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
             0x0302 -> if (b.isNotEmpty()) copy(serial = String(ByteArray(b.size) { b[it].toByte() }, Charsets.US_ASCII).trim()) else this
+            0x030A, 0x03D4 -> if (b.size >= 2) copy(caseOpen = b[1] == 1) else this
             0x0188 -> if (b.size == 1) copy(wearDetect = b[0] == 1) else this
             0x035F -> if (b.size >= 2) copy(meshUnits = (b[0] shl 8) or b[1]) else this
             0x0362 -> if (b.size == 1) copy(multipoint = b[0] == 1) else this
@@ -82,16 +85,24 @@ data class EarbudState(
 val EarbudState.color: String?
     get() = when (serial?.getOrNull(10)) { '4' -> "green"; '5' -> "white"; '6' -> "black"; '7' -> "pink"; else -> null }
 
-/** Name of the product picture that matches the wear state (local vendor images, as in the official app). */
-val EarbudState.heroImage: String
-    get() = when {
+/**
+ * Name of the product picture for the current state, following the official app's rules
+ * (missing bud greyed out, bud in open or closed case, closed case when not connected).
+ */
+fun EarbudState.heroImage(connected: Boolean): String {
+    val closed = caseOpen == false
+    val l = leftStatus?.inCase == true
+    val r = rightStatus?.inCase == true
+    return when {
+        !connected -> "caseclose"
         left == null && right != null -> "lostl"
         right == null && left != null -> "lostr"
-        leftStatus?.inCase == true && rightStatus?.inCase == true -> "caseopen"
-        leftStatus?.inCase == true -> "lincase"
-        rightStatus?.inCase == true -> "rincase"
+        l && r -> if (closed) "caseclose" else "caseopen"
+        l -> if (closed) "lincaseclose" else "lincase"
+        r -> if (closed) "rincaseclose" else "rincase"
         else -> "master"
     }
+}
 
 /** Hours since the mesh was last cleaned; the official app reminds at 240 h. */
 val EarbudState.meshHours: Int? get() = meshUnits?.let { it * 10 / 60 }

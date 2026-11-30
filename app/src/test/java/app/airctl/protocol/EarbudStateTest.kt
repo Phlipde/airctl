@@ -77,11 +77,18 @@ class EarbudStateTest {
 
     @Test fun heroImageFollowsWearState() {
         val inCase = BudStatus(0x1000); val inEar = BudStatus(0x2000); val b = Battery(80, false)
-        assertEquals("caseopen", EarbudState(left = b, right = b, leftStatus = inCase, rightStatus = inCase).heroImage)
-        assertEquals("lincase", EarbudState(left = b, right = b, leftStatus = inCase, rightStatus = inEar).heroImage)
-        assertEquals("rincase", EarbudState(left = b, right = b, leftStatus = inEar, rightStatus = inCase).heroImage)
-        assertEquals("master", EarbudState(left = b, right = b, leftStatus = inEar, rightStatus = inEar).heroImage)
-        assertEquals("lostl", EarbudState(right = b).heroImage)
+        val both = EarbudState(left = b, right = b, leftStatus = inCase, rightStatus = inCase)
+        assertEquals("caseopen", both.heroImage(true))
+        assertEquals("caseclose", both.copy(caseOpen = false).heroImage(true))
+        assertEquals("caseclose", both.heroImage(false))
+        val left = EarbudState(left = b, right = b, leftStatus = inCase, rightStatus = inEar)
+        assertEquals("lincase", left.heroImage(true))
+        assertEquals("lincaseclose", left.copy(caseOpen = false).heroImage(true))
+        assertEquals("rincase", EarbudState(left = b, right = b, leftStatus = inEar, rightStatus = inCase).heroImage(true))
+        assertEquals("master", EarbudState(left = b, right = b, leftStatus = inEar, rightStatus = inEar).heroImage(true))
+        assertEquals("lostl", EarbudState(right = b).heroImage(true))
+        // Case state from the S25 log: 50 %, lid open
+        assertEquals(true, state("FF 03 00 02 03 4B 61 0A 32 01").caseOpen)
     }
 
     @Test fun customEq() {

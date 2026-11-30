@@ -4,6 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import app.airctl.protocol.heroImage
+import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,6 +63,14 @@ class AncLevelActivity : ComponentActivity() {
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        val hero = remember(state.connected, e) { vendorImage(ctx, e.heroImage(state.connected)) }
+                        if (hero != 0) {
+                            Image(
+                                painterResource(hero),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 12.dp),
                             )
                         }
                         Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {

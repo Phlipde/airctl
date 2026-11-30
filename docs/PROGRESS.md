@@ -55,7 +55,7 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 
 - Karte „Tragen & Pflege“: Trageerkennung (`0x0188`/`0x0108`) und Erinnerung Mikrofongitter (`0x035F`, ab 240 h, Zurücksetzen `0x035E` mit Rückfrage)
 - Earbud-Farbe aus Seriennummer (`0x0302`, Stelle 10: 4 grün, 5 weiß, 6 schwarz, 7 pink) → Bilder in passender Farbe (App + Widget)
-- Akku-Karte: ein großes Zustandsbild wie in der offiziellen App (beide im Case / links bzw. rechts im Case / beide draußen / eine Seite fehlt); Bilder nur lokal in `app/src/vendor` (gitignored)
+- Zustandsbild nach den Regeln der offiziellen App (Akku-Karte, Kachel-Fenster, Benachrichtigung): beide draußen, links/rechts im offenen bzw. geschlossenen Case, beide im Case (offen/zu), Seite fehlt, getrennt = Case zu. Einzelbilder L/R/Case im Widget. Alle 12 Bildtypen × 4 Farben nur lokal in `app/src/vendor` (gitignored)
 - **Alles davon noch nicht am Gerät getestet** (S25 nicht per adb verbunden); ANC „Auto“ (`07`) wartet auf Test mit Zustimmung
 
 ## Als Nächstes (Reihenfolge laut Nutzer)
