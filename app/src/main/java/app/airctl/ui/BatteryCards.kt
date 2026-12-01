@@ -1,0 +1,108 @@
+package app.airctl.ui
+
+import app.airctl.Earbuds
+import app.airctl.UiState
+import android.content.Intent
+import android.provider.Settings
+import app.airctl.EarbudsService
+import app.airctl.R
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.clickable
+import app.airctl.protocol.PairedDevice
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.airctl.protocol.Battery
+import app.airctl.protocol.Codes
+import app.airctl.protocol.EarbudState
+import app.airctl.protocol.Gesture
+import app.airctl.protocol.heroImage
+import app.airctl.vendorImage
+import app.airctl.protocol.color
+import app.airctl.protocol.meshHours
+import app.airctl.protocol.MESH_REMIND_HOURS
+import kotlin.math.roundToInt
+
+@Composable
+internal fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard("Akku") {
+    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
+    val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
+    if (hero != 0) {
+        Image(
+            painterResource(hero),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().height(160.dp).padding(bottom = 8.dp),
+        )
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BatteryValue("Links", e.left, Modifier.weight(1f), e.leftStatus?.label)
+        BatteryValue("Rechts", e.right, Modifier.weight(1f), e.rightStatus?.label)
+        BatteryValue("Case", e.case, Modifier.weight(1f), null)
+    }
+    TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
+}
+
+/** Resource id of an optional manufacturer image in the earbuds' colour (0 if this build has none). */
+@Composable
+internal fun vendorImage(name: String, color: String?): Int {
+    val ctx = LocalContext.current
+    return remember(name, color) { if (color != null) vendorImage(ctx, name, color) else vendorImage(ctx, name) }
+}
+
+@Composable
+internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = MaterialTheme.typography.labelMedium)
+        Text(b?.let { "${it.percent} %" } ?: "–", style = MaterialTheme.typography.headlineSmall)
+        val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true }).joinToString(" · ")
+        if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+    }
+}

@@ -23,9 +23,9 @@ class EarbudStateTest {
     }
 
     @Test fun offIsAncAtZero() {
-        assertEquals("Aus", Anc(Codes.ANC_ON, 0).label)
+        assertEquals("0 %", Anc(Codes.ANC_ON, 0).label)
         assertEquals("Geräuschreduzierung", Anc(Codes.ANC_ON, 1).label)
-        // Transparency always reports strength 0; that is not "Aus"
+        // Transparency always reports strength 0; that is not "0 %"
         assertEquals("Transparenz", Anc(Codes.ANC_TRANSPARENT, 0).label)
     }
 

@@ -22,15 +22,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.airctl.ui.ConsoleScreen
-import app.airctl.ui.ControlScreen
+import app.airctl.ui.AudioTab
+import app.airctl.ui.BatteryTab
+import app.airctl.ui.MoreTab
+import app.airctl.ui.OverviewTab
 import app.airctl.ui.StatusHeader
+import app.airctl.ui.Tab
 
 class MainActivity : ComponentActivity() {
     private val vm by lazy { earbuds }
@@ -62,23 +69,33 @@ class MainActivity : ComponentActivity() {
                 onPauseOrDispose { }
             }
             MaterialTheme(colorScheme = scheme) {
-                var tab by rememberSaveable { mutableIntStateOf(0) }
+                var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
+                var debug by rememberSaveable { mutableStateOf(false) }
+                // Back leaves the debug console first, then goes to the overview, then out of the app
+                BackHandler(enabled = debug || tab != Tab.Overview) { if (debug) debug = false else tab = Tab.Overview }
                 Scaffold(
                     Modifier.fillMaxSize(),
                     topBar = {
                         Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
-                            PrimaryTabRow(selectedTabIndex = tab) {
-                                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Steuerung") })
-                                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Debug") })
-                            }
                             StatusHeader(state, vm) { permission.launch(Manifest.permission.BLUETOOTH_CONNECT) }
+                        }
+                    },
+                    bottomBar = {
+                        NavigationBar {
+                            for (t in Tab.entries) {
+                                NavigationBarItem(
+                                    selected = tab == t,
+                                    onClick = { tab = t; debug = false },
+                                    icon = { Icon(painterResource(t.icon), contentDescription = null) },
+                                    label = { Text(t.label) },
+                                )
+                            }
                         }
                     },
                 ) { inner ->
                     when {
                         !state.hasPermission -> Unit
-                        tab == 0 -> ControlScreen(state, vm, inner, onBackgroundChange, onNotificationChange)
-                        else -> ConsoleScreen(
+                        debug -> ConsoleScreen(
                             state = state,
                             vm = vm,
                             contentPadding = inner,
@@ -87,6 +104,10 @@ class MainActivity : ComponentActivity() {
                                 startActivity(Intent.createChooser(send, "Log teilen"))
                             },
                         )
+                        tab == Tab.Overview -> OverviewTab(state, vm, inner, onOpenDevices = { tab = Tab.More })
+                        tab == Tab.Audio -> AudioTab(state, vm, inner)
+                        tab == Tab.Battery -> BatteryTab(state, vm, inner)
+                        else -> MoreTab(state, vm, inner, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })
                     }
                 }
             }
