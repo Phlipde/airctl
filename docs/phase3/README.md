@@ -10,4 +10,4 @@ Checkliste aus `docs/prd/11-roadmap-tests-fragen.md`. Exit-Kriterium: Jede daten
 - [x] Erweiterte Benachrichtigungen: Akku in der Benachrichtigung + „Modus wechseln“ gab es; neu: Warnung „Earbud-Akku fast leer“ bei ≤ 15 % einmal je Entladung (`LowBattery`, `LowBatteryTest`), eigener Kanal, in den Android-Einstellungen abschaltbar
 - [ ] Eigene Audio-Profile – **nicht umgesetzt**: PRD stuft sie als LATER/[P] ein; die Earbuds speichern nur Modus, Preset und Gesten, ein Profil wäre nur eine App-Sammlung dieser Werte
 
-Gerätetest am S25 offen.
+S25 2026-12-01: 30-Tage-Ansicht mit Montags-Datum geprüft; laufende Entladung rechts erst 15 min alt → Spanne noch nicht sichtbar (Mindestdatenbasis greift, letzte Entladung 29,1 %/h angezeigt). Spanne und Warnung ≤ 15 % am Gerät ungetestet (nur Unit-Tests).
