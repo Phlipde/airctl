@@ -10,6 +10,8 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
 import app.airctl.protocol.AppConfig
+import app.airctl.protocol.AutoRule
+import app.airctl.protocol.RuleAction
 import app.airctl.protocol.Command
 import app.airctl.protocol.CaseReading
 import app.airctl.protocol.Codes
@@ -69,6 +71,9 @@ data class UiState(
     val caseReading: CaseReading? = null,
     /** Local alias/type per device MAC (never sent to the earbuds). */
     val deviceMeta: Map<String, DeviceMeta> = emptyMap(),
+    /** Automatic profiles and the last one that ran (shown on the card, so nothing happens unseen). */
+    val rules: List<AutoRule> = emptyList(),
+    val lastRule: String? = null,
 ) {
     /** The earbuds answered on the control connection (PRD: CONNECTED). */
     val connected get() = link == LinkState.Connected
@@ -86,6 +91,7 @@ class Earbuds(private val app: Application) {
             batterySaver = Prefs.of(app).getBoolean(Prefs.BATTERY_SAVER, true),
             caseReading = CaseReading.decode(Prefs.of(app).getString(Prefs.CASE, null)),
             deviceMeta = DeviceMeta.decode(Prefs.of(app).getString(Prefs.DEVICE_META, null)),
+            rules = AutoRule.decodeAll(Prefs.of(app).getString(Prefs.RULES, null)),
         ),
     )
     val state: StateFlow<UiState> = _state
@@ -222,6 +228,7 @@ class Earbuds(private val app: Application) {
         note("Verbunden mit ${device.name}")
         _state.update { it.copy(earbuds = EarbudState(), error = null, applying = emptySet()) }
         recording?.writeText("")
+        connectRulesPending = true
         // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
         for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "", 0x0188 to "", 0x035F to "", 0x0302 to "")) {
             sendFrame(v2, parseHex(payload), "Start")
@@ -236,6 +243,7 @@ class Earbuds(private val app: Application) {
             // The earbuds ack values they ignore; only the read-back shows whether the value stuck
             if (expect(e).forCompare() != e.forCompare()) _state.update { it.copy(error = "Die Earbuds haben den Wert nicht übernommen.") }
         }
+        runRules(e)
         val case = e.case
         // Only a value seen with a bud in the case (or a lid event) is current; the rest is the earbuds' old copy
         if (case != null && CaseReading.isCaseFrame(p.v2) && (e.caseLive || p.v2 != 0x0303)) {
@@ -313,6 +321,33 @@ class Earbuds(private val app: Application) {
                 s.copy(switching = null, error = "„$name“ hat die Verbindung nicht angenommen. Ist es in der Nähe und Bluetooth an? " +
                     "Notfalls am Gerät selbst verbinden.")
             }
+        }
+    }
+
+    fun setRules(rules: List<AutoRule>) {
+        prefs.edit().putString(Prefs.RULES, AutoRule.encodeAll(rules)).apply()
+        firedRules = emptySet()
+        _state.update { it.copy(rules = rules) }
+    }
+
+    private var connectRulesPending = false
+    private var firedRules = emptySet<Int>()
+
+    /** Connect rules wait until mode and preset are known, so they only send what differs. */
+    private fun runRules(e: EarbudState) {
+        val rules = _state.value.rules
+        if (rules.isEmpty()) return
+        val justConnected = connectRulesPending && e.anc != null && e.eqPreset != null
+        if (justConnected) connectRulesPending = false
+        val (due, fired) = AutoRule.due(rules, justConnected, e.left, e.right, firedRules)
+        firedRules = fired
+        for (r in due) {
+            when (val a = r.action) {
+                is RuleAction.SetAnc -> if (e.anc?.let { it.mode == a.mode && (a.mode != Codes.ANC_ON || it.level == a.level) } != true) setAnc(a.mode, a.level)
+                is RuleAction.SetEq -> if (e.eqPreset != a.preset && (e.eqPresets.isEmpty() || a.preset in e.eqPresets)) setEq(a.preset)
+            }
+            note("Regel: ${r.label}")
+            _state.update { it.copy(lastRule = "${r.label} · ${java.time.LocalTime.now().withNano(0).withSecond(0)}") }
         }
     }
 

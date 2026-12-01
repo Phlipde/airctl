@@ -40,6 +40,10 @@ class AirApp : Application() {
                     if (now.isNotEmpty()) notifyLowBattery(now, s)
                 }
             }
+            // Ageing: a discharge is finished when charging starts; also catch up once at start (merge skips known ones)
+            MainScope().launch(Dispatchers.IO) {
+                e.state.distinctUntilChangedBy { it.earbuds.left?.charging to it.earbuds.right?.charging }.collect { logDischarges() }
+            }
             // Battery history for the statistics card: every change while connected
             MainScope().launch(Dispatchers.IO) {
                 e.state.filter { it.connected }.distinctUntilChangedBy { Triple(it.earbuds.left, it.earbuds.right, it.earbuds.case.takeIf { _ -> it.earbuds.caseLive }) }
@@ -49,6 +53,13 @@ class AirApp : Application() {
     }
     val earbuds by lazyEarbuds
     val batteryHistory by lazy { BatteryHistory(File(filesDir, "battery.csv")) }
+    val dischargeLog by lazy { DischargeLog(File(filesDir, "discharges.csv")) }
+
+    private fun logDischarges() {
+        val samples = batteryHistory.load(System.currentTimeMillis() - BatteryHistory.KEEP_MS)
+        dischargeLog.merge("L", BatteryHistory.discharges(samples) { it.left })
+        dischargeLog.merge("R", BatteryHistory.discharges(samples) { it.right })
+    }
     /** Silently skipped when notifications are not allowed (Android 13+ permission). */
     private fun notifyLowBattery(sides: List<String>, s: UiState) {
         val nm = getSystemService(NotificationManager::class.java)
@@ -87,6 +98,8 @@ object Prefs {
     const val CASE = "case_reading"
     /** Local device aliases/types, see DeviceMeta. */
     const val DEVICE_META = "device_meta"
+    /** Automatic profiles, see AutoRule. */
+    const val RULES = "auto_rules"
 }
 
 /** Optional manufacturer image (src/vendor, local build only) in the earbuds' colour, black as fallback; 0 if none. */

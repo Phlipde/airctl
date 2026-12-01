@@ -91,6 +91,7 @@ fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
         item { BatteryCard(e, state.caseReading, state.connected, vm::refreshBattery, showImage = false) }
         item { BatteryStatsCard(state, vm::setBatterySaver) }
         e.batteryProtect?.let { item { ProtectCard(it, state.connected, vm::setBatteryProtect) } }
+        item { AgingCard(e.left?.charging == true || e.right?.charging == true) }
     }
 }
 
@@ -108,6 +109,7 @@ fun MoreTab(
     TabColumn(contentPadding) {
         if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta) }
         if (e.wearDetect != null || e.meshUnits != null) item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
+        item { RulesCard(state, vm::setRules) }
         item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }
         item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
         item {

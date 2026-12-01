@@ -88,6 +88,13 @@ class BatteryHistory(private val file: File) {
             return discharge(samples.subList(0, j), pick)
         }
 
+        /** Every finished discharge in [samples] (each one ends where charging starts), oldest first. */
+        fun discharges(samples: List<BatterySample>, pick: (BatterySample) -> Battery?): List<Discharge> =
+            samples.indices
+                .filter { i -> pick(samples[i])?.charging == true && (i == 0 || pick(samples[i - 1])?.charging != true) }
+                .mapNotNull { j -> previousDischarge(samples.subList(0, j + 1), pick) }
+                .distinctBy { it.since }
+
         fun drainPerHour(samples: List<BatterySample>, pick: (BatterySample) -> Battery?) = discharge(samples, pick)?.perHour
 
         /** Time of the newest reading where the bud was charging, null if none in [samples]. */
