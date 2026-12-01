@@ -1,7 +1,7 @@
 # AIR+ Control – Projektnotizen für Agenten
 
 Android-App (Kotlin, Compose, Material 3) zur Steuerung von Libratone AIR+ 3 ohne Hersteller-App. Paket `app.airctl`.
-Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`, Phasen-Checklisten `docs/phase0/`, `docs/phase1/`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
+Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`, Phasen-Checklisten `docs/phase0/` … `docs/phase4/`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
 
 ### Architecture
 
@@ -73,3 +73,5 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-11-30: [Patterns] Akku-Verlauf: `BatteryHistory.discharge` (Ausgleichsgerade, Stand einmal je Level, 100 %-Phase übersprungen) + `previousDischarge` (letzte fertige Entladung vor dem Laden); S25: links ~35 %/h als primärer Earbud
 - 2026-12-01: [Commands] Emulator eingerichtet; Phase 1 fertig (Multipoint-Sheet, Statuszeile, Zurücklesen statt optimistisch)
 - 2026-12-01: [Architecture] PRD in `docs/prd/` aufgeteilt; Phase 0 (Lesetest S25, Fragen) + Phase 1 (Tabs, `Link`, Case-Zeitstempel, Multipoint-Sheet, Statuszeile, Zurücklesen) umgesetzt; S25-Test der Phase-1-Punkte offen
+- 2026-12-01: [Architecture] Phase 2–4: lokale Gerätedaten `protocol/DeviceMeta`, Export `protocol/AppConfig` (`airctl-config 1`), `protocol/Diagnostics` (blendet Frames mit Seriennummer/Geräteliste aus), `LowBattery`, `AutoRule` (Regeln mit sichtbarem Auslöser), `DischargeLog` (`files/discharges.csv`, unbegrenzt) für Akku-Alterung
+- 2026-12-01: [Decisions] Kein Suchton-/Multipoint-Prioritäts-Befehl in der Hersteller-App → entfallen; Tasker/Home Assistant vom Nutzer nicht gewählt; eigene Audio-Profile LATER

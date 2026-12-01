@@ -143,6 +143,13 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
 
 private const val CHARGE_ALPHA = 0.14f
 
+/** Screen reader text for the chart: each bud's first and last value in the range (PRD: no info by graphics only). */
+private fun chartDescription(samples: List<BatterySample>) = "Akku-Verlauf, ${samples.size} Messwerte. " +
+    PICKS.indices.mapNotNull { i ->
+        val v = samples.mapNotNull(PICKS[i])
+        if (v.isEmpty()) null else "${NAMES[i]} von ${v.first().percent} auf ${v.last().percent} %"
+    }.joinToString(", ")
+
 @Composable
 private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>, picked: Long?, onPick: (Long) -> Unit) {
     val grid = MaterialTheme.colorScheme.outlineVariant
@@ -162,7 +169,7 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>,
                 fun time(x: Float) = start + ((x - 32.dp.toPx()) / (size.width - 32.dp.toPx())).coerceIn(0f, 1f).times(span).toLong()
                 detectHorizontalDragGestures { change, _ -> onPick(time(change.position.x)) }
             }
-            .semantics { contentDescription = "Akku-Verlauf, ${samples.size} Messwerte" },
+            .semantics { contentDescription = chartDescription(samples) },
     ) {
         val left = 32.dp.toPx()
         val bottom = size.height - 16.dp.toPx() // time labels below

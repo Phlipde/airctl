@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.airctl.Earbuds
 import app.airctl.UiState
 import android.content.Intent
@@ -143,14 +144,18 @@ internal fun DevicesCard(
     for (d in e.devices) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { open = d.mac }.padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Details") { open = d.mac }.padding(vertical = 8.dp),
         ) {
-            Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = null, modifier = Modifier.size(24.dp))
+            Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = meta[d.mac]?.type?.label, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.shownName(meta))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape))
+                    // Colour alone says nothing to a screen reader: name it
+                    Box(
+                        Modifier.size(8.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape)
+                            .semantics { contentDescription = "Case-Farbe ${ledColors[d.color]?.first ?: "unbekannt"}" },
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
@@ -169,7 +174,7 @@ internal fun DevicesCard(
             if (d.state and 0x03 != 0x03 && switching != d.mac && d.state != 0x02) {
                 TextButton(onClick = { onConnect(d.mac) }, enabled = enabled && switching == null) { Text("Verbinden") }
             } else {
-                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
             }
         }
     }
