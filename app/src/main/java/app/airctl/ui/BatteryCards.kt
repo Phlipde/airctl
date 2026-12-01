@@ -1,5 +1,9 @@
 package app.airctl.ui
 
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.animation.core.animateFloatAsState
+import app.airctl.protocol.LowBattery
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
@@ -119,6 +123,7 @@ internal fun vendorImage(name: String, color: String?): Int {
     return remember(name, color) { if (color != null) vendorImage(ctx, name, color) else vendorImage(ctx, name) }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?, stale: Boolean = false) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -128,6 +133,24 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
             style = MaterialTheme.typography.headlineSmall,
             color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
+        // Level bar: wavy only while charging (the wave means "lädt", it is not decoration), flat otherwise.
+        // Same height with or without a value, so nothing below moves when data arrives
+        Box(Modifier.padding(vertical = 4.dp).width(56.dp).height(WavyProgressIndicatorDefaults.LinearContainerHeight)) {
+            if (b != null) {
+                val level by animateFloatAsState(b.percent / 100f, label = "level")
+                val charging = b.charging && !stale
+                LinearWavyProgressIndicator(
+                    progress = { level },
+                    modifier = Modifier.fillMaxSize(),
+                    color = when {
+                        stale -> MaterialTheme.colorScheme.outline
+                        b.percent <= LowBattery.LOW && !b.charging -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.primary
+                    },
+                    amplitude = { if (charging) 1f else 0f },
+                )
+            }
+        }
         val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true && !stale }).joinToString(" · ")
         if (info.isNotEmpty()) Text(
             info,

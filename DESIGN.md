@@ -49,7 +49,7 @@ typography:
     letterSpacing: "0.5sp"
 rounded:
   sm: "8dp"
-  md: "12dp"
+  md: "20dp"
   xl: "28dp"
   full: "999dp"
 spacing:
@@ -148,7 +148,7 @@ Der Abstandsrhythmus ist 4 / 8 / 12 / 16 / 24 dp. Innenabstand der Karten 16 dp,
 ## Shapes
 
 Heute nutzt die App die Standard-Formen von Material 3. Ausdrucksstärkere Material-Formen sind ausdrücklich erlaubt, wenn sie Wärme bringen:
-- **Karten:** sanft gerundet (12 dp).
+- **Karten:** weich gerundet (20 dp, `Shapes.medium` im Expressive-Theme).
 - **Chips:** 8 dp.
 - **Segmentknöpfe und Knöpfe:** vollständig rund (Pill).
 - **Bottom Sheets und Dialoge:** 28 dp oben.
@@ -163,7 +163,7 @@ Das Produktbild steht auf einer ruhenden `MaterialShapes.Cookie9Sided`-Form (120
 - **Zustand:** Der gewählte Knopf ist gefüllt in `primary`. Der Zeitraum im Akkuverlauf bleibt eine Segmentleiste. Während des Zurücklesens zeigt die Statuszeile „Wird angewendet …“, nicht das Segment.
 
 ### Karten
-- **Ecken:** 12 dp. **Fläche:** Standard-Karten-Container. **Innenabstand:** 16 dp. **Titel:** Title Medium, 8 dp Abstand nach unten.
+- **Ecken:** 20 dp. **Fläche:** Standard-Karten-Container. **Innenabstand:** 16 dp. **Titel:** Title Medium, 8 dp Abstand nach unten.
 
 ### Listenzeilen (Geräte, Touch-Gesten)
 - **Aufbau:** Symbol (24 dp) oder nichts · Name (Body Large) mit Statuszeile darunter (Label Medium, gedämpft) · rechts entweder eine Aktion („Verbinden“) oder „›“.
@@ -178,6 +178,9 @@ Das Produktbild steht auf einer ruhenden `MaterialShapes.Cookie9Sided`-Form (120
 
 ### Navigation
 - **Material-Navigationsleiste** unten mit Symbol und Text. Der aktive Tab hat einen Pill-Indikator. Zurück führt aus der Debug-Konsole zu Mehr, sonst zur Übersicht und dann aus der App.
+
+### Akku-Balken
+- **Form:** `LinearWavyProgressIndicator` (56 dp breit) unter jedem Akkuwert. **Wellig nur beim Laden** – die Welle bedeutet „lädt“, sonst glatt. `primary`, ≤ 15 % ohne Laden `error`, veraltete Werte `outline`. Gleiche Höhe mit und ohne Wert.
 
 ### Statuszeile (Signatur)
 - **Platz:** Unter dem Gerätenamen in der Kopfzeile: Getrennt · Verbinde … (Versuch n) · Prüfe Earbuds … · Verbunden · Wird angewendet … · Verbindung fehlgeschlagen.
