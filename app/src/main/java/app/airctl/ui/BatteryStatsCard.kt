@@ -129,16 +129,12 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
             Text(line, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-        Text(
-            "Akkuschonend abfragen. An: nur die Werte, die die Earbuds bei jeder Änderung selbst melden. " +
-                "Aus: zusätzlich jede Minute nachfragen (dichterer Verlauf, etwas mehr Verbrauch).",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(8.dp))
-        Switch(checked = state.batterySaver, onCheckedChange = onSaverChange)
-    }
+    SettingRow(
+        "Akkuschonend abfragen",
+        "An: nur die Werte, die die Earbuds bei jeder Änderung selbst melden. Aus: zusätzlich jede Minute nachfragen " +
+            "(dichterer Verlauf, etwas mehr Verbrauch).",
+        state.batterySaver, onSaverChange,
+    )
 }
 
 private const val CHARGE_ALPHA = 0.14f
@@ -238,15 +234,16 @@ private fun summary(samples: List<BatterySample>, left: Battery?, right: Battery
         when {
             d != null -> {
                 // Range from the fit error, so a short or noisy discharge shows how rough the estimate is
+                // The answer first (time left), the measurement behind it last and quieter in wording
                 val rest = now?.let { b ->
                     val (lo, hi) = d.remaining(b.percent)
-                    " · reicht noch ca. ${hours(b.percent / d.perHour)} (${hours(lo)} – ${hi?.let(::hours) ?: "offen"})"
+                    "reicht noch ca. ${hours(b.percent / d.perHour)} (${hours(lo)} – ${hi?.let(::hours) ?: "offen"}), "
                 }.orEmpty()
-                "$name: ${rate(d.perHour)} seit ${when_(d.since)} (${d.fromPercent} %)$rest · voll ca. ${hours(100 / d.perHour)}"
+                "$name: ${rest}eine volle Ladung hält ca. ${hours(100 / d.perHour)} (gemessen seit ${when_(d.since)})"
             }
             prev != null -> (if (now?.charging == true) "$name lädt. " else "$name: ") +
-                "Letzte Entladung ${when_(prev.since)}–${when_(prev.until, short = true)}, ${prev.fromPercent} → ${prev.toPercent} %: " +
-                "${rate(prev.perHour)} · voll ca. ${hours(100 / prev.perHour)}"
+                "Eine volle Ladung hält ca. ${hours(100 / prev.perHour)} " +
+                "(zuletzt ${when_(prev.since)}–${when_(prev.until, short = true)}, ${prev.fromPercent} → ${prev.toPercent} %)"
             now?.charging == true -> "$name: lädt"
             charged != null -> "$name: zuletzt geladen ${when_(charged)}"
             else -> null
@@ -255,7 +252,6 @@ private fun summary(samples: List<BatterySample>, left: Battery?, right: Battery
     return lines.ifEmpty { listOf("Verbrauch: noch keine Entladephase von mindestens 30 Minuten aufgezeichnet.") }
 }
 
-private fun rate(perHour: Double) = "${"%.1f".format(Locale.GERMAN, perHour)} %/h"
 
 private fun hours(h: Double) = if (h < 1) "${(h * 60).roundToInt()} min" else "${"%.1f".format(Locale.GERMAN, h)} h"
 

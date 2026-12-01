@@ -79,14 +79,11 @@ import kotlin.math.roundToInt
 @Composable
 internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Unit, onMeshCleaned: () -> Unit) = SectionCard("Tragen & Pflege") {
     e.wearDetect?.let { wear ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Trageerkennung: Musik pausiert, wenn du einen Earbud herausnimmst, und läuft beim Einsetzen weiter.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = wear, onCheckedChange = onWear, enabled = enabled)
-        }
+        SettingRow(
+            "Trageerkennung",
+            "Musik pausiert, wenn du einen Earbud herausnimmst, und läuft beim Einsetzen weiter.",
+            wear, onWear, enabled,
+        )
     }
     e.meshHours?.let { hours ->
         var confirm by remember { mutableStateOf(false) }
@@ -132,14 +129,11 @@ internal fun DevicesCard(
 ) = SectionCard("Geräte") {
     var open by remember { mutableStateOf<String?>(null) }
     e.multipoint?.let { multi ->
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-            Text(
-                "Mehrere Geräte gleichzeitig (Multipoint). Aus: nur ein Gerät bleibt verbunden.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = multi, onCheckedChange = onMultipoint, enabled = enabled)
-        }
+        SettingRow(
+            "Mehrere Geräte gleichzeitig",
+            "Multipoint: zwei Geräte bleiben gleichzeitig verbunden. Aus: nur ein Gerät.",
+            multi, onMultipoint, enabled,
+        )
     }
     for (d in e.devices) {
         Row(

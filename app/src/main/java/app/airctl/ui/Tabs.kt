@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import app.airctl.Earbuds
 import app.airctl.EarbudsService
 import app.airctl.R
+import app.airctl.Prefs
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import app.airctl.UiState
 import app.airctl.protocol.shownName
 
@@ -40,10 +43,10 @@ enum class Tab(val label: String, val icon: Int) {
 }
 
 @Composable
-internal fun SectionCard(title: String, content: @Composable () -> Unit) {
+internal fun SectionCard(title: String?, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
             content()
         }
     }
@@ -115,9 +118,19 @@ fun MoreTab(
         item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
         item {
             SectionCard("Geräteinfo & Diagnose") {
-                Text("Firmware: ${e.firmware ?: "unbekannt"}", style = MaterialTheme.typography.bodySmall)
+                // Debug console for developers only: 7 taps on the firmware line, like Android's developer options
+                val prefs = Prefs.of(LocalContext.current)
+                var dev by remember { mutableStateOf(prefs.getBoolean(Prefs.DEV_MODE, false)) }
+                var taps by remember { mutableIntStateOf(0) }
+                Text(
+                    "Firmware: ${e.firmware ?: "unbekannt"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = !dev, onClickLabel = null) {
+                        if (++taps >= 7) { dev = true; prefs.edit().putBoolean(Prefs.DEV_MODE, true).apply() }
+                    }.padding(vertical = 8.dp),
+                )
                 DiagnosticsButton(state, vm)
-                TextButton(onClick = onOpenDebug) { Text("Debug-Konsole öffnen") }
+                if (dev) TextButton(onClick = onOpenDebug) { Text("Debug-Konsole öffnen") }
             }
         }
     }
@@ -143,37 +156,27 @@ private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
 
 @Composable
 private fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) = SectionCard("Optimiertes Laden") {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "Earbuds laden im Alltag nur bis 80 % und erst nach sehr leerem Akku wieder voll. Schont den Akku bei häufiger, kurzer Nutzung.",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f),
-        )
-        Switch(checked = protect, onCheckedChange = onSet, enabled = enabled)
-    }
+    SettingRow(
+        "Im Alltag nur bis 80 % laden",
+        "Voll geladen wird erst wieder nach sehr leerem Akku. Schont den Akku bei häufiger, kurzer Nutzung.",
+        protect, onSet, enabled,
+    )
 }
 
 @Composable
 private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit, onNotificationChange: (Boolean) -> Unit) =
     SectionCard("Hintergrund & Benachrichtigung") {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Verbunden bleiben, auch wenn die App zu ist (für Kachel, Widget und automatisches Verbinden, " +
-                    "wenn die Earbuds aus dem Case kommen). Solange aktiv, kann die Libratone-App nicht verbinden.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = state.background, onCheckedChange = onBackgroundChange)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-            Text(
-                "Akku in der Benachrichtigung anzeigen. Aus: Android verlangt trotzdem eine Benachrichtigung, " +
-                    "sie bleibt aber stumm und ohne Symbol in der Statusleiste.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = state.showNotification, onCheckedChange = onNotificationChange, enabled = state.background)
-        }
+        SettingRow(
+            "Im Hintergrund verbunden bleiben",
+            "Für Kachel, Widget und automatisches Verbinden, wenn die Earbuds aus dem Case kommen. " +
+                "Solange aktiv, kann die Libratone-App nicht verbinden.",
+            state.background, onBackgroundChange,
+        )
+        SettingRow(
+            "Akku in der Benachrichtigung",
+            "Aus: Android verlangt trotzdem eine Benachrichtigung, sie bleibt aber stumm und ohne Symbol in der Statusleiste.",
+            state.showNotification, onNotificationChange, enabled = state.background,
+        )
         if (state.background && !state.showNotification) {
             val ctx = LocalContext.current
             // Turning the silent channel off hides the notification; the service keeps running

@@ -100,6 +100,8 @@ object Prefs {
     const val DEVICE_META = "device_meta"
     /** Automatic profiles, see AutoRule. */
     const val RULES = "auto_rules"
+    /** Debug console unlocked (7 taps on the firmware line). */
+    const val DEV_MODE = "dev_mode"
 }
 
 /** Optional manufacturer image (src/vendor, local build only) in the earbuds' colour, black as fallback; 0 if none. */

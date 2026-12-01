@@ -53,9 +53,12 @@ internal fun ConfigCard(
         pending = text?.let(AppConfig::decode)
         if (pending == null) message = "Keine gültige Sicherung dieser App (oder von einer neueren Version)."
     }
-    Text(
-        "Sichert App-Schalter, eigene Gerätenamen/-typen und die Earbud-Einstellungen (Geräuschsteuerung, Klang, Touch, Trageerkennung, optimiertes Laden) in eine Textdatei.",
-        style = MaterialTheme.typography.bodySmall,
+    var info by remember { mutableStateOf(false) }
+    InfoLabel("Als Textdatei sichern", info) { info = !info }
+    HintText(
+        "Enthält App-Schalter, eigene Gerätenamen und -typen sowie die Earbud-Einstellungen " +
+            "(Geräuschsteuerung, Klang, Touch, Trageerkennung, optimiertes Laden).",
+        info,
     )
     Row {
         TextButton(onClick = { save.launch("airctl-einstellungen.txt") }) { Text("Exportieren …") }

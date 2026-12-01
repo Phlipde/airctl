@@ -5,6 +5,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.airctl.Aging
 import app.airctl.DischargeEntry
@@ -27,12 +30,13 @@ internal fun AgingCard(charging: Boolean) = SectionCard("Akku-Alterung") {
         }
     }
     for (line in lines) Text(line, style = MaterialTheme.typography.bodySmall)
-    Text(
+    var info by remember { mutableStateOf(false) }
+    InfoLabel("Wie wird das berechnet?", info) { info = !info }
+    HintText(
         "Vergleicht, wie lange eine volle Ladung reicht. Aussagekräftig erst ab ${Aging.MIN_DAYS} Tagen mit je " +
             "${Aging.MIN_PER_MONTH} Entladungen von mindestens 1 h im ersten und letzten Monat. ANC, Lautstärke und " +
             "Temperatur beeinflussen den Verbrauch stärker als die Alterung – kleine Änderungen sind kein Befund.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        info,
     )
 }
 

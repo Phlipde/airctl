@@ -1,5 +1,8 @@
 package app.airctl.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxSize
 import app.airctl.Earbuds
 import app.airctl.UiState
 import android.content.Intent
@@ -76,15 +79,22 @@ import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
 @Composable
-internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard("Akku") {
-    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
+internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard(if (showImage) null else "Akku") {
+    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed); on the
+    // overview the picture is the heading, so the card has no title
     val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
     if (hero != 0) {
-        Image(
-            painterResource(hero),
-            contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(160.dp).padding(bottom = 8.dp),
-        )
+        // Fixed box, centred and Fit: case open/closed and bud-in/out pictures differ in shape, but never move the
+        // values below or shift sideways; a crossfade instead of a hard swap when the wear state changes
+        Crossfade(hero, label = "hero", modifier = Modifier.fillMaxWidth().height(128.dp).padding(bottom = 8.dp)) { id ->
+            Image(
+                painterResource(id),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Without a connection the buds' values say nothing: "getrennt" instead of a bare dash
