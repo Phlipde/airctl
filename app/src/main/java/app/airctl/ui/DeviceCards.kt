@@ -30,6 +30,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.clickable
 import app.airctl.protocol.PairedDevice
+import app.airctl.protocol.DeviceMeta
+import app.airctl.protocol.DeviceType
+import app.airctl.protocol.shownName
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
@@ -117,23 +120,16 @@ internal val ledColors = linkedMapOf(
 @Composable
 internal fun DevicesCard(
     e: EarbudState,
+    meta: Map<String, DeviceMeta>,
     enabled: Boolean,
     switching: String?,
     onConnect: (String) -> Unit,
     onMultipoint: (Boolean) -> Unit,
     onColor: (String, Int) -> Unit,
     onRemove: (String) -> Unit,
+    onMeta: (String, DeviceMeta) -> Unit,
 ) = SectionCard("Geräte") {
-    var removing by remember { mutableStateOf<PairedDevice?>(null) }
-    removing?.let { d ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text("„${d.name}“ entfernen?") },
-            text = { Text("Die Earbuds vergessen dieses Gerät. Um es wieder zu nutzen, musst du es neu koppeln.") },
-            confirmButton = { TextButton(onClick = { onRemove(d.mac); removing = null }) { Text("Entfernen") } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Abbrechen") } },
-        )
-    }
+    var open by remember { mutableStateOf<String?>(null) }
     e.multipoint?.let { multi ->
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
             Text(
@@ -144,55 +140,48 @@ internal fun DevicesCard(
             Switch(checked = multi, onCheckedChange = onMultipoint, enabled = enabled)
         }
     }
-    if (e.devices.isNotEmpty()) {
-        Text(
-            "Gerät antippen: Farbe am Case ändern oder entfernen.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
     for (d in e.devices) {
-        var menu by remember { mutableStateOf(false) }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f).clickable(enabled = enabled) { menu = true }.padding(vertical = 8.dp),
-            ) {
-                Box(Modifier.size(12.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape))
-                Spacer(Modifier.width(12.dp))
-                Text(d.name)
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    Text("Farbe am Case", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-                    for ((idx, pair) in ledColors) {
-                        DropdownMenuItem(
-                            text = { Text(pair.first + if (idx == d.color) "  ✓︎" else "") },
-                            leadingIcon = { Box(Modifier.size(14.dp).background(pair.second, CircleShape)) },
-                            onClick = { menu = false; if (idx != d.color) onColor(d.mac, idx) },
-                        )
-                    }
-                    HorizontalDivider()
-                    // The active source is the phone in use; removing it would cut this very connection
-                    val active = d.state and 0x04 != 0
-                    DropdownMenuItem(
-                        text = { Text(if (active) "Entfernen (aktives Gerät nicht möglich)" else "Entfernen …") },
-                        enabled = !active,
-                        onClick = { menu = false; removing = d },
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { open = d.mac }.padding(vertical = 8.dp),
+        ) {
+            Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = null, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(d.shownName(meta))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
+                        when {
+                            switching == d.mac || d.state == 0x02 -> "verbindet …"
+                            d.state and 0x03 != 0x03 -> "gekoppelt · nicht verbunden"
+                            d.state and 0x04 != 0 -> "verbunden · aktiv"
+                            else -> "verbunden"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
-            if (switching == d.mac || d.state == 0x02) {
-                Text("verbindet …", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            } else if (d.state and 0x03 != 0x03) {
-                // Same action as "Verbinden" in the official app's device switcher (0x0345)
+            // Same action as "Verbinden" in the official app's device switcher (0x0345)
+            if (d.state and 0x03 != 0x03 && switching != d.mac && d.state != 0x02) {
                 TextButton(onClick = { onConnect(d.mac) }, enabled = enabled && switching == null) { Text("Verbinden") }
             } else {
-                Text(
-                    if (d.state and 0x04 != 0) "aktiv" else "verbunden",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+    e.devices.firstOrNull { it.mac == open }?.let { d ->
+        DeviceSheet(d, meta[d.mac] ?: DeviceMeta(), enabled, { onColor(d.mac, it) }, { onRemove(d.mac); open = null }, { onMeta(d.mac, it) }) { open = null }
+    }
+}
+
+internal fun deviceIcon(type: DeviceType?) = when (type) {
+    DeviceType.Phone -> R.drawable.ic_dev_phone
+    DeviceType.Tablet -> R.drawable.ic_dev_tablet
+    DeviceType.Laptop -> R.drawable.ic_dev_laptop
+    DeviceType.Desktop -> R.drawable.ic_dev_desktop
+    else -> R.drawable.ic_dev_other
 }

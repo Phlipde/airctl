@@ -37,7 +37,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - adb-UI-Tests: Layout verschiebt sich (Snackbar, nachgeladene Listen) → vor jedem Tap `uiautomator dump` und Bounds lesen; `KEYCODE_BACK` verlässt die App; Bildschirm sperrt → `adb shell svc power stayon usb` (danach `false`)
 - Gemischte CRLF/LF-Dateien: mehrzeilige sed/perl/python-Ersetzungen mit `\n` im Kotlin-String gehen schief → Edit-Tool nutzen
 - Ressourcen in einem Source-Set dürfen sich nicht doppeln → `src/vendor/res` hängt an `debug`/`release`, damit es `main` überschreiben kann (App-Icon)
-- Emulator: immer `adb -s <serial>` (Handy evtl. parallel); `sdkmanager.bat` in Git Bash trennt Paketnamen am `;` → `--package_file=<datei>`; „System UI reagiert nicht“ nach Boot → Warten, App neu starten; Aufnahme spielt Multipoint-Zurücklesen (`0x0362`) nicht ab
+- Emulator: immer `adb -s <serial>` (Handy evtl. parallel); `sdkmanager.bat` in Git Bash trennt Paketnamen am `;` → `--package_file=<datei>`; „System UI reagiert nicht“ nach Boot → Warten, App neu starten; Aufnahme spielt Multipoint-Zurücklesen (`0x0362`) nicht ab; Emulator belegt fast alle 7,9 GB RAM → vor Gradle-Build stoppen (`emu kill`), sonst hängt der Build (Daemon/`packageDebug`)
 - Case-Akku: Earbuds melden alten Case-Wert weiter, solange beide Buds draußen sind → nur „aktuell“ mit Bud im Case oder bei Deckel-Frame `0x030A`/`0x03D4` (`EarbudState.caseLive`, `CaseReading`)
 - Coroutine-Tests ohne coroutines-test: Zustands-Collector in `runBlocking` endet nie → `coroutineContext.cancelChildren()` am Ende; StateFlow verschluckt Zwischenzustände (Checking) → nicht auf jeden Zwischenschritt asserten
 - Kurze UI-Zustände (< 0,5 s, z. B. „Wird angewendet“) erwischt `uiautomator dump` nicht → Endzustand prüfen

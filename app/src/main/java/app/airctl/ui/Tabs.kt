@@ -29,6 +29,7 @@ import app.airctl.Earbuds
 import app.airctl.EarbudsService
 import app.airctl.R
 import app.airctl.UiState
+import app.airctl.protocol.shownName
 
 /** The four bottom tabs (PRD 3.1). */
 enum class Tab(val label: String, val icon: Int) {
@@ -79,7 +80,7 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     TabColumn(contentPadding) {
         item { AncCard(e, on, vm::setAnc, vm::setOff) }
         item { EqCard(e, on, vm::setEq, vm::setEqCustom) }
-        if (e.gestures.isNotEmpty()) item { GestureCard(e, on, vm::setGesture) }
+        if (e.gestures.isNotEmpty()) item { TouchCard(e, on, 0x01A1 in state.applying, vm::setGesture) }
     }
 }
 
@@ -105,12 +106,14 @@ fun MoreTab(
     val e = state.earbuds
     val on = state.connected
     TabColumn(contentPadding) {
-        if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice) }
+        if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta) }
         if (e.wearDetect != null || e.meshUnits != null) item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
         item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }
+        item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
         item {
             SectionCard("Geräteinfo & Diagnose") {
                 Text("Firmware: ${e.firmware ?: "unbekannt"}", style = MaterialTheme.typography.bodySmall)
+                DiagnosticsButton(state, vm)
                 TextButton(onClick = onOpenDebug) { Text("Debug-Konsole öffnen") }
             }
         }
@@ -129,7 +132,7 @@ private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
                 Text("Multipoint", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text("${connected.size}/${devices.size} verbunden", style = MaterialTheme.typography.labelMedium)
             }
-            for (d in connected) Text(d.name + if (d.state and 0x04 != 0) " · aktiv" else "", style = MaterialTheme.typography.bodySmall)
+            for (d in connected) Text(d.shownName(state.deviceMeta) + if (d.state and 0x04 != 0) " · aktiv" else "", style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = onOpen) { Text("Geräte anzeigen") }
         }
     }

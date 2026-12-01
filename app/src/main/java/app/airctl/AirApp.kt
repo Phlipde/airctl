@@ -52,6 +52,8 @@ object Prefs {
     const val COLOR = "earbud_color"
     /** Last live case battery reading, see CaseReading. */
     const val CASE = "case_reading"
+    /** Local device aliases/types, see DeviceMeta. */
+    const val DEVICE_META = "device_meta"
 }
 
 /** Optional manufacturer image (src/vendor, local build only) in the earbuds' colour, black as fallback; 0 if none. */

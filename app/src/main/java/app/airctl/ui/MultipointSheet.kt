@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.airctl.UiState
-import app.airctl.protocol.PairedDevice
+import app.airctl.protocol.shownName
 
 /** Multipoint quick view (PRD SCR-OV-03): opens half height, drag up to expand; full management stays under Mehr. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,10 +39,10 @@ internal fun MultipointSheet(state: UiState, onConnect: (String) -> Unit, onMana
         }
         LazyColumn(Modifier.padding(top = 8.dp)) {
             if (connected.isNotEmpty()) item { SheetHeader("Aktive Verbindungen") }
-            items(connected, key = { it.mac }) { d -> SheetRow(d, if (d.state and 0x04 != 0) "verbunden · aktiv" else "verbunden") }
+            items(connected, key = { it.mac }) { d -> SheetRow(d.shownName(state.deviceMeta), if (d.state and 0x04 != 0) "verbunden · aktiv" else "verbunden") }
             if (other.isNotEmpty()) item { SheetHeader("Gekoppelte Geräte") }
             items(other, key = { it.mac }) { d ->
-                SheetRow(d, "gekoppelt · nicht verbunden") {
+                SheetRow(d.shownName(state.deviceMeta), "gekoppelt · nicht verbunden") {
                     if (state.switching == d.mac || d.state == 0x02) {
                         Text("verbindet …", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     } else {
@@ -69,10 +69,10 @@ private fun SheetHeader(text: String) = Text(
 )
 
 @Composable
-private fun SheetRow(d: PairedDevice, status: String, action: @Composable () -> Unit = {}) =
+private fun SheetRow(name: String, status: String, action: @Composable () -> Unit = {}) =
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(d.name, style = MaterialTheme.typography.bodyLarge)
+            Text(name, style = MaterialTheme.typography.bodyLarge)
             Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         action()

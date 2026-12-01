@@ -184,25 +184,3 @@ internal fun LevelSlider(label: String, value: Int, enabled: Boolean, onSet: (In
         modifier = Modifier.semantics { contentDescription = label },
     )
 }
-
-@Composable
-internal fun GestureCard(e: EarbudState, enabled: Boolean, onSet: (Gesture) -> Unit) = SectionCard("Tippen") {
-    for (g in e.gestures) {
-        var open by remember { mutableStateOf(false) }
-        val current = Codes.gestureActions[g.action] ?: "Andere (0x%02X)".format(g.action)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "${if (g.side == 1) "Links" else "Rechts"} · ${if (g.tap == 2) "2×" else "3×"} tippen",
-                modifier = Modifier.weight(1f),
-            )
-            Box {
-                TextButton(onClick = { open = true }, enabled = enabled) { Text(current) }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    for ((code, label) in Codes.actionsFor(e.gestureCaps[g.side to g.tap])) {
-                        DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onSet(g.copy(action = code)) })
-                    }
-                }
-            }
-        }
-    }
-}

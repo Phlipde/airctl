@@ -9,11 +9,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
+import app.airctl.protocol.AppConfig
 import app.airctl.protocol.Command
 import app.airctl.protocol.CaseReading
 import app.airctl.protocol.Codes
 import app.airctl.protocol.Commands
 import app.airctl.protocol.Decoder
+import app.airctl.protocol.DeviceMeta
 import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gaia
 import app.airctl.protocol.Gesture
@@ -65,6 +67,8 @@ data class UiState(
     val switching: String? = null,
     /** Last case battery value taken with a bud in the case (kept across connections). */
     val caseReading: CaseReading? = null,
+    /** Local alias/type per device MAC (never sent to the earbuds). */
+    val deviceMeta: Map<String, DeviceMeta> = emptyMap(),
 ) {
     /** The earbuds answered on the control connection (PRD: CONNECTED). */
     val connected get() = link == LinkState.Connected
@@ -81,6 +85,7 @@ class Earbuds(private val app: Application) {
             showNotification = Prefs.of(app).getBoolean(Prefs.SHOW_NOTIFICATION, false),
             batterySaver = Prefs.of(app).getBoolean(Prefs.BATTERY_SAVER, true),
             caseReading = CaseReading.decode(Prefs.of(app).getString(Prefs.CASE, null)),
+            deviceMeta = DeviceMeta.decode(Prefs.of(app).getString(Prefs.DEVICE_META, null)),
         ),
     )
     val state: StateFlow<UiState> = _state
@@ -309,6 +314,36 @@ class Earbuds(private val app: Application) {
                     "Notfalls am Gerät selbst verbinden.")
             }
         }
+    }
+
+    fun setDeviceMeta(mac: String, meta: DeviceMeta) = saveMeta(_state.value.deviceMeta + (mac to meta))
+
+    private fun saveMeta(all: Map<String, DeviceMeta>) {
+        prefs.edit().putString(Prefs.DEVICE_META, DeviceMeta.encode(all)).apply()
+        _state.update { it.copy(deviceMeta = all) }
+    }
+
+    fun exportConfig() = _state.value.let { s ->
+        AppConfig(
+            s.background, s.showNotification, s.batterySaver, s.deviceMeta,
+            s.earbuds.anc, s.earbuds.eqPreset, s.earbuds.gestures, s.earbuds.wearDetect, s.earbuds.batteryProtect,
+        )
+    }
+
+    /**
+     * Applies saver switch, device names and, when connected, the earbud settings (only values these earbuds offer;
+     * the unreliable custom EQ is skipped). Background/notification need the activity (service, permission).
+     */
+    fun importConfig(c: AppConfig) {
+        c.batterySaver?.let(::setBatterySaver)
+        if (c.devices.isNotEmpty()) saveMeta(_state.value.deviceMeta + c.devices)
+        if (!_state.value.connected) return
+        val e = _state.value.earbuds
+        c.anc?.takeIf { it != e.anc && it.mode in Codes.ancModes }?.let { setAnc(it.mode, it.level) }
+        c.eqPreset?.takeIf { it != e.eqPreset && it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }?.let(::setEq)
+        c.gestures.filter { it !in e.gestures && it.action in Codes.actionsFor(e.gestureCaps[it.side to it.tap]) }.forEach(::setGesture)
+        c.wearDetect?.takeIf { e.wearDetect != null && it != e.wearDetect }?.let(::setWearDetect)
+        c.batteryProtect?.takeIf { e.batteryProtect != null && it != e.batteryProtect }?.let(::setBatteryProtect)
     }
 
     /** Colours are unique per device: taking one that is in use swaps the two. */
