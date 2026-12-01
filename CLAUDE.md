@@ -61,6 +61,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
 - Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
 - Anzeige nach Zurücklesen statt optimistisch (PRD 6.2): Abweichung → „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
+- Zielgruppe auch andere AIR+ 3-Besitzer, UI Deutsch + Englisch (2026-12-01; Texte noch fest Deutsch → in `strings.xml` auslagern); Produktkontext für Design-Arbeit in `PRODUCT.md`
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
 
