@@ -182,6 +182,12 @@ Das Produktbild steht auf einer ruhenden `MaterialShapes.Cookie9Sided`-Form (120
 ### Akku-Balken
 - **Form:** `LinearWavyProgressIndicator` (56 dp breit) unter jedem Akkuwert. **Wellig nur beim Laden** – die Welle bedeutet „lädt“, sonst glatt. `primary`, ≤ 15 % ohne Laden `error`, veraltete Werte `outline`. Gleiche Höhe mit und ohne Wert.
 
+### Akku-Verlauf (Diagramm)
+- **Technik:** Vico 3.4.0 (`ui/BatteryChart.kt`), Daten aus `ChartData` (getestet). Zwei-Finger-Zoom, Scrollen, Drücken zeigt eine Marke mit Uhrzeit und Werten.
+- **Linien:** Stufenlinien (Werte gelten bis zum nächsten), Lücke bei > 45 min ohne Wert. Links `primary`, Rechts `tertiary` (2 dp, rund), Case `outline` 70 % gestrichelt 1,5 dp und unter den Earbuds.
+- **Laden:** gerundeter Streifen (6 dp) an der Zeitachse, mind. 4 dp breit; keine vollen Höhenbänder.
+- **Achse:** Beschriftung auf Uhrzeit-Grenzen (1 h / 6 h / Tag / Montag).
+
 ### Statuszeile (Signatur)
 - **Platz:** Unter dem Gerätenamen in der Kopfzeile: Getrennt · Verbinde … (Versuch n) · Prüfe Earbuds … · Verbunden · Wird angewendet … · Verbindung fehlgeschlagen.
 - **Farben:** `primary` bei verbunden, `error` bei Fehler, sonst gedämpft. Die Zeile bleibt stehen, auch wenn die Fehlerkarte geschlossen wird.
