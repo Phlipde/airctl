@@ -67,7 +67,7 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
     val on = state.connected
     var sheet by rememberSaveable { mutableStateOf(false) }
     TabColumn(contentPadding) {
-        item { BatteryCard(e, state.caseReading, on, vm::refreshBattery) }
+        item { BatteryCard(e, state.caseReading, on) }
         // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
         if (on) item { AncCard(e, on, vm::setAnc, vm::setOff) }
         if (on && e.eqPreset != null) item { PresetRow(e, on, vm::setEq) }
@@ -93,7 +93,7 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
 fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     TabColumn(contentPadding) {
-        item { BatteryCard(e, state.caseReading, state.connected, vm::refreshBattery, showImage = false) }
+        item { BatteryCard(e, state.caseReading, state.connected, showImage = false) }
         item { BatteryStatsCard(state, vm::setBatterySaver) }
         e.batteryProtect?.let { item { ProtectCard(it, state.connected, vm::setBatteryProtect) } }
         item { AgingCard(e.left?.charging == true || e.right?.charging == true) }

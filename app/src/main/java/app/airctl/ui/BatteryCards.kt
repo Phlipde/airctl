@@ -5,8 +5,6 @@ import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.animation.core.animateFloatAsState
 import app.airctl.protocol.LowBattery
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.animation.Crossfade
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,17 +83,20 @@ import app.airctl.protocol.meshHours
 import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard(if (showImage) null else "Akku") {
-    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed); on the
-    // overview the picture is the heading, so the card has no title
+internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, showImage: Boolean = true) {
+    // Overview: no card, the picture sits on the page background and flows on from the header. Akku tab: a normal card
+    if (showImage) Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) { BatteryContent(e, caseReading, enabled, true) }
+    else SectionCard("Akku") { BatteryContent(e, caseReading, enabled, false) }
+}
+
+@Composable
+private fun BatteryContent(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, showImage: Boolean) {
+    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
     val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
     if (hero != 0) {
-        // A soft Material shape in the container colour carries the picture (DESIGN.md: warmth through Material
-        // means). Shape and box stay still and centred; only the picture crossfades when the wear state changes
+        // Box stays still and centred; only the picture crossfades when the wear state changes
         Box(Modifier.fillMaxWidth().height(128.dp).padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(120.dp).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), MaterialShapes.Cookie9Sided.toShape()))
             Crossfade(hero, label = "hero", modifier = Modifier.fillMaxSize()) { id ->
                 Image(
                     painterResource(id),
@@ -113,7 +114,6 @@ internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boo
         BatteryValue("Rechts", e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.label else "getrennt", stale = !enabled)
         CaseValue(e, caseReading, enabled, Modifier.weight(1f))
     }
-    if (enabled) TextButton(onClick = onRefresh) { Text("Aktualisieren") }
 }
 
 /** Resource id of an optional manufacturer image in the earbuds' colour (0 if this build has none). */
