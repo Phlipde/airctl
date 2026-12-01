@@ -4,7 +4,10 @@ import app.airctl.Earbuds
 import app.airctl.UiState
 import app.airctl.transport.LinkState
 import app.airctl.transport.label
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,12 +65,13 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
                 )
             }
             Spacer(Modifier.width(8.dp))
-            if (state.connected) {
-                OutlinedButton(onClick = { vm.disconnect() }) { Text("Trennen") }
-            } else {
-                Button(onClick = vm::connect, enabled = state.selected != null && !state.busy) {
-                    Text(if (state.busy) "Verbinde …" else "Verbinden")
+            when {
+                state.connected -> OutlinedButton(onClick = { vm.disconnect() }) { Text("Trennen") }
+                // The status line already says "Verbinde …"; a spinner instead of a second, disabled label
+                state.busy -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp)
                 }
+                else -> Button(onClick = vm::connect, enabled = state.selected != null) { Text("Verbinden") }
             }
         }
     }

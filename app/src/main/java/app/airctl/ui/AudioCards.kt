@@ -144,7 +144,8 @@ private const val ZERO = -1
 
 @Composable
 internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard("Klang") {
-    val presets = Codes.eqPresets.filterKeys { e.eqPresets.isEmpty() || it in e.eqPresets }
+    // Until the earbuds list their presets, leave out the custom EQ (most don't offer it), so it does not flash and vanish
+    val presets = Codes.eqPresets.filterKeys { if (e.eqPresets.isEmpty()) it != Codes.EQ_CUSTOM else it in e.eqPresets }
     for ((id, label) in presets) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

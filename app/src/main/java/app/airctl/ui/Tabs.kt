@@ -65,8 +65,9 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
     var sheet by rememberSaveable { mutableStateOf(false) }
     TabColumn(contentPadding) {
         item { BatteryCard(e, state.caseReading, on, vm::refreshBattery) }
-        item { AncCard(e, on, vm::setAnc, vm::setOff) }
-        if (e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
+        // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
+        if (on) item { AncCard(e, on, vm::setAnc, vm::setOff) }
+        if (on && e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
     }
     if (sheet && e.devices.isNotEmpty()) {
         MultipointSheet(state, vm::switchDevice, onManage = { sheet = false; onOpenDevices() }, onDismiss = { sheet = false })

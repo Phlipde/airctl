@@ -87,11 +87,12 @@ internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boo
         )
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BatteryValue("Links", e.left, Modifier.weight(1f), e.leftStatus?.label)
-        BatteryValue("Rechts", e.right, Modifier.weight(1f), e.rightStatus?.label)
+        // Without a connection the buds' values say nothing: "getrennt" instead of a bare dash
+        BatteryValue("Links", e.left.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.leftStatus?.label else "getrennt", stale = !enabled)
+        BatteryValue("Rechts", e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.label else "getrennt", stale = !enabled)
         CaseValue(e, caseReading, enabled, Modifier.weight(1f))
     }
-    TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
+    if (enabled) TextButton(onClick = onRefresh) { Text("Aktualisieren") }
 }
 
 /** Resource id of an optional manufacturer image in the earbuds' colour (0 if this build has none). */
@@ -130,7 +131,8 @@ private fun CaseValue(e: EarbudState, reading: CaseReading?, connected: Boolean,
     }
     when {
         connected && e.caseLive && e.case != null -> BatteryValue("Case", e.case, modifier, "aktuell")
-        reading != null -> BatteryValue("Case", reading.battery, modifier, "zuletzt ${ageText(reading.at, now)}", stale = true)
+        // Muted colour already says "old"; the age alone keeps the column on one line
+        reading != null -> BatteryValue("Case", reading.battery, modifier, ageText(reading.at, now), stale = true)
         else -> BatteryValue("Case", null, modifier, "nicht verfügbar", stale = true)
     }
 }
