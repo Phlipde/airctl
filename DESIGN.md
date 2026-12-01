@@ -86,6 +86,7 @@ Die App darf warm sein, und Material liefert die Mittel dafür. Gefüllte Contai
 
 **Key Characteristics:**
 - Material 3 Expressive (`MaterialExpressiveTheme`, `MotionScheme.expressive()`) mit Dynamic Color als Farbquelle
+- Optional „Farben der Earbuds“ (MaterialKolor, `TonalSpot`, eigene warme Ausgangsfarben je Earbud-Farbe), Standard aus
 - Wärme über Material-Mittel: Container, Formen, Tonflächen, dezente Bewegung
 - Produktbild der Earbuds in echter Farbe als Mitte der Übersicht
 - Vier Tabs, je Tab eine Spalte aus wenigen Karten
@@ -187,6 +188,9 @@ Das Produktbild steht auf einer ruhenden `MaterialShapes.Cookie9Sided`-Form (120
 - **Linien:** Stufenlinien (Werte gelten bis zum nächsten), Lücke bei > 45 min ohne Wert. Links `primary`, Rechts `tertiary` (2 dp, rund), Case `outline` 70 % gestrichelt 1,5 dp und unter den Earbuds.
 - **Laden:** gerundeter Streifen (6 dp) an der Zeitachse, mind. 4 dp breit; keine vollen Höhenbänder.
 - **Achse:** Beschriftung auf Uhrzeit-Grenzen (1 h / 6 h / Tag / Montag).
+
+### Klang-Zeile (Übersicht)
+- Karte „Klang · <Preset> ›“ unter der Geräuschsteuerung, öffnet ein Sheet mit den Presets der Earbuds (eigener EQ nur unter Audio).
 
 ### Statuszeile (Signatur)
 - **Platz:** Unter dem Gerätenamen in der Kopfzeile: Getrennt · Verbinde … (Versuch n) · Prüfe Earbuds … · Verbunden · Wird angewendet … · Verbindung fehlgeschlagen.

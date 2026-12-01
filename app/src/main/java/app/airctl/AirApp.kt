@@ -102,6 +102,8 @@ object Prefs {
     const val RULES = "auto_rules"
     /** Debug console unlocked (7 taps on the firmware line). */
     const val DEV_MODE = "dev_mode"
+    /** Theme colours from the earbuds' own colour instead of the wallpaper. */
+    const val EARBUD_COLORS = "earbud_colors"
 }
 
 /** Optional manufacturer image (src/vendor, local build only) in the earbuds' colour, black as fallback; 0 if none. */

@@ -70,6 +70,7 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
         item { BatteryCard(e, state.caseReading, on, vm::refreshBattery) }
         // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
         if (on) item { AncCard(e, on, vm::setAnc, vm::setOff) }
+        if (on && e.eqPreset != null) item { PresetRow(e, on, vm::setEq) }
         if (on && e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
     }
     if (sheet && e.devices.isNotEmpty()) {
@@ -114,6 +115,16 @@ fun MoreTab(
         if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta) }
         if (e.wearDetect != null || e.meshUnits != null) item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
         item { RulesCard(state, vm::setRules) }
+        item {
+            SectionCard("Darstellung") {
+                SettingRow(
+                    "Farben der Earbuds",
+                    "Die App übernimmt die Farbe deiner Earbuds statt der Farben deines Hintergrundbilds. " +
+                        "Ist die Farbe noch unbekannt, bleiben die Systemfarben.",
+                    state.earbudColors, vm::setEarbudColors,
+                )
+            }
+        }
         item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }
         item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
         item {

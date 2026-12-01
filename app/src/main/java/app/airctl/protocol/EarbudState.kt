@@ -95,6 +95,14 @@ data class EarbudState(
 }
 
 /** Colour from the serial number, as the official app does (digit at index 10; shortcut: only the 4 AIR+ 3 colours). */
+/** Bud firmware for the status line: one number when both buds match, else both ("277", "L 277 / R 276"). */
+val EarbudState.firmwareShort: String?
+    get() {
+        val m = Regex("""L (\d+) · R (\d+)""").find(firmware ?: return null) ?: return null
+        val (l, r) = m.destructured
+        return if (l == r) l else "L $l / R $r"
+    }
+
 val EarbudState.color: String?
     get() = when (serial?.getOrNull(10)) { '4' -> "green"; '5' -> "white"; '6' -> "black"; '7' -> "pink"; else -> null }
 

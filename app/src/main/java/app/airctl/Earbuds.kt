@@ -74,6 +74,8 @@ data class UiState(
     /** Automatic profiles and the last one that ran (shown on the card, so nothing happens unseen). */
     val rules: List<AutoRule> = emptyList(),
     val lastRule: String? = null,
+    /** Theme from the earbuds' colour (MaterialKolor) instead of the wallpaper. */
+    val earbudColors: Boolean = false,
 ) {
     /** The earbuds answered on the control connection (PRD: CONNECTED). */
     val connected get() = link == LinkState.Connected
@@ -92,6 +94,7 @@ class Earbuds(private val app: Application) {
             caseReading = CaseReading.decode(Prefs.of(app).getString(Prefs.CASE, null)),
             deviceMeta = DeviceMeta.decode(Prefs.of(app).getString(Prefs.DEVICE_META, null)),
             rules = AutoRule.decodeAll(Prefs.of(app).getString(Prefs.RULES, null)),
+            earbudColors = Prefs.of(app).getBoolean(Prefs.EARBUD_COLORS, false),
         ),
     )
     val state: StateFlow<UiState> = _state
@@ -192,6 +195,11 @@ class Earbuds(private val app: Application) {
     fun setShowNotification(on: Boolean) {
         prefs.edit().putBoolean(Prefs.SHOW_NOTIFICATION, on).apply()
         _state.update { it.copy(showNotification = on) }
+    }
+
+    fun setEarbudColors(on: Boolean) {
+        prefs.edit().putBoolean(Prefs.EARBUD_COLORS, on).apply()
+        _state.update { it.copy(earbudColors = on) }
     }
 
     fun setBatterySaver(on: Boolean) {

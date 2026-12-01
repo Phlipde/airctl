@@ -4,6 +4,7 @@ import app.airctl.Earbuds
 import app.airctl.UiState
 import app.airctl.transport.LinkState
 import app.airctl.transport.label
+import app.airctl.protocol.firmwareShort
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -57,7 +58,17 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(state.selected?.name ?: "Kein Gerät gewählt", style = MaterialTheme.typography.titleMedium)
                 if (state.selected != null) Text(
-                    if (state.connected && state.applying.isNotEmpty()) "Wird angewendet …" else state.link.label,
+                    when {
+                        state.connected && state.applying.isNotEmpty() -> "Wird angewendet …"
+                        // Quiet meta line (connected devices, firmware) only while connected; raw firmware number,
+                        // the vendor's notation (2.77 / 2.7.7) is not confirmed
+                        state.connected -> listOfNotNull(
+                            state.link.label,
+                            state.earbuds.devices.count { it.state and 0x03 == 0x03 }.takeIf { it > 1 }?.let { "$it Geräte" },
+                            state.earbuds.firmwareShort?.let { "FW $it" },
+                        ).joinToString(" · ")
+                        else -> state.link.label
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = when (state.link) {
                         is LinkState.Failed -> MaterialTheme.colorScheme.error

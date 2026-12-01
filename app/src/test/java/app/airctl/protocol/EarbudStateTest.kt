@@ -43,6 +43,8 @@ class EarbudStateTest {
         assertEquals(0x09, s.eqPreset)
         assertEquals(listOf(0x00, 0x09, 0x0A), s.eqPresets)
         assertEquals("L 277 · R 277 · Case 60", s.firmware)
+        assertEquals("277", s.firmwareShort)
+        assertEquals("L 277 / R 276", s.copy(firmware = "L 277 · R 276 · Case 60").firmwareShort)
         assertEquals(true, s.batteryProtect)
     }
 
