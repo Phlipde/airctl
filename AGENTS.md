@@ -19,6 +19,8 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `"$SDK/build-tools/*/aapt2.exe" dump xmltree <apk> --file res/...` -- prüfen, welche Ressource im APK gelandet ist
 - `adb exec-out run-as app.airctl cat files/recording.txt > app/src/vendor/assets/recording.txt` -- Earbud-Frames der letzten Verbindung (Debug-Build am Handy) holen; im Emulator (Debug, `ranchu`) spielt `ReplayTransport` sie als Fake-Earbuds ab (gitignored, enthält Namen/MACs/Seriennummer)
 - `"/c/Program Files/kdenlive/bin/ffmpeg.exe"` -- Bilder/WebP ansehen, Kontaktbögen, Icon-Vorschau (kein PIL installiert)
+- `SDK=~/Documents/Projects/android-sdk; "$SDK/emulator/emulator.exe" -avd airctl_test -no-snapshot-save -no-boot-anim &` -- Emulator starten (AVD `airctl_test`, API 37 google_apis x86_64, WHPX, Boot ~55 s)
+- `until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done` -- warten bis gebootet; danach `adb -s emulator-5554 install -r <apk>` + `shell am start -n app.airctl/.MainActivity`; beenden: `adb -s emulator-5554 emu kill`
 
 ### Gotchas
 
@@ -35,6 +37,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Gemischte CRLF/LF-Dateien: mehrzeilige sed/perl/python-Ersetzungen mit `
 ` im Kotlin-String gehen schief → Edit-Tool nutzen
 - Ressourcen in einem Source-Set dürfen sich nicht doppeln → `src/vendor/res` hängt an `debug`/`release`, damit es `main` überschreiben kann (App-Icon)
+- Emulator: immer `adb -s <serial>` (Handy evtl. parallel); `sdkmanager.bat` in Git Bash trennt Paketnamen am `;` → `--package_file=<datei>`; „System UI reagiert nicht“ nach Boot → Warten, App neu starten; Aufnahme spielt Multipoint-Zurücklesen (`0x0362`) nicht ab
 
 ### Patterns
 
@@ -52,7 +55,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `0x0343` (Gerät entfernen) und `0x0351` (Farbe) auf Nutzerwunsch freigegeben (2026-11-30), Entfernen nur mit Rückfrage, nicht für aktives Gerät
 - `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ (`0x0104 0D bass treble`) ist bei AIR+ 3 unzuverlässig (Hersteller-App schickt BT-Geräten nur 1 Byte) → nur sichtbar, wenn Earbuds `0D` melden
 - ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
-- Emulator/System-Image nicht installiert (Nutzer lehnte Download ab); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
+- Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
 
@@ -63,3 +66,4 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-11-30: [Gotchas] S25-Test: Bilder, Icon, Gitter lesen, Trageerkennung lesen+setzen, Case-Deckel `0x03D4`, ANC `07` bestätigt; eigener EQ unzuverlässig; Gitter-Reset ungetestet (löscht echten Zähler)
 - 2026-11-30: [Architecture] Aufzeichnung + `ReplayTransport` für Emulator-Tests ohne Handy; Emulator selbst noch nicht installiert (Nutzer: kein Download)
 - 2026-11-30: [Patterns] Akku-Verlauf: `BatteryHistory.discharge` (Ausgleichsgerade, Stand einmal je Level, 100 %-Phase übersprungen) + `previousDischarge` (letzte fertige Entladung vor dem Laden); S25: links ~35 %/h als primärer Earbud
+- 2026-12-01: [Commands] Emulator eingerichtet; Phase 1 fertig (Multipoint-Sheet, Statuszeile, Zurücklesen statt optimistisch)
