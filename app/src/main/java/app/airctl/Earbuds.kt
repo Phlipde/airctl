@@ -14,19 +14,19 @@ import app.airctl.protocol.Codes
 import app.airctl.protocol.Commands
 import app.airctl.protocol.Decoder
 import app.airctl.protocol.EarbudState
-import app.airctl.protocol.FrameParser
 import app.airctl.protocol.Gaia
 import app.airctl.protocol.Gesture
+import app.airctl.protocol.Packet
 import app.airctl.protocol.Setters
 import app.airctl.protocol.hex
 import app.airctl.protocol.parseHex
-import app.airctl.transport.ControlTransport
+import app.airctl.transport.Link
+import app.airctl.transport.LinkState
 import app.airctl.transport.RfcommTransport
 import app.airctl.transport.ReplayTransport
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,8 +45,7 @@ data class UiState(
     val hasPermission: Boolean = false,
     val devices: List<Device> = emptyList(),
     val selected: Device? = null,
-    val connected: Boolean = false,
-    val busy: Boolean = false,
+    val link: LinkState = LinkState.Disconnected,
     val error: String? = null,
     val writesEnabled: Boolean = false,
     val log: List<LogEntry> = emptyList(),
@@ -59,7 +58,12 @@ data class UiState(
     val batterySaver: Boolean = true,
     /** MAC of the device a switch (0x0345) was sent for, until 0x0346 answers. */
     val switching: String? = null,
-)
+) {
+    /** The earbuds answered on the control connection (PRD: CONNECTED). */
+    val connected get() = link == LinkState.Connected
+    /** Connecting or waiting for the earbuds' first answer; connect actions are disabled. */
+    val busy get() = link is LinkState.Connecting || link == LinkState.Checking
+}
 
 /** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
 @SuppressLint("MissingPermission") // every Bluetooth call is behind the permission check in refresh()
@@ -81,12 +85,35 @@ class Earbuds(private val app: Application) {
     /** Debug build on a phone: every received frame of the current connection, pulled with `adb run-as`. */
     private val recording = File(app.filesDir, "recording.txt").takeIf { BuildConfig.DEBUG && !demo }
     private val prefs = Prefs.of(app)
-    private var transport: ControlTransport? = null
-    private var readJob: Job? = null
-    private var reconnectJob: Job? = null
     private var autoConnectTried = false
-    private var userDisconnected = false
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
+
+    private val link = Link(
+        scope,
+        open = {
+            if (demo) ReplayTransport(app.assets.open("recording.txt").bufferedReader().readLines())
+            else RfcommTransport(adapter!!.getRemoteDevice(_state.value.selected!!.address))
+        },
+        onOpen = ::onOpen,
+        onPacket = ::onPacket,
+        onTick = { if (!_state.value.batterySaver) refreshBattery() },
+        log = ::note,
+    )
+
+    init {
+        scope.launch {
+            link.state.collect { ls ->
+                _state.update { it.copy(link = ls, error = (ls as? LinkState.Failed)?.let { f -> failText(f.error) } ?: it.error) }
+            }
+        }
+    }
+
+    private fun failText(e: Exception) = when (e) {
+        is SecurityException -> "Bluetooth-Berechtigung fehlt."
+        else -> "Verbindung fehlgeschlagen. Ist die Libratone-App noch aktiv? " +
+            "Bitte unter Einstellungen → Apps → Libratone „Beenden erzwingen“ und erneut versuchen. " +
+            "Sind die Earbuds verbunden (aus dem Case genommen)?\n(${e.message})"
+    }
 
     fun hasPermission() = demo ||
         ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
@@ -118,7 +145,7 @@ class Earbuds(private val app: Application) {
         }
         // Connect once on start; later reconnects come from link drops or the earbuds reappearing
         val s = _state.value
-        if (!autoConnectTried && s.selected != null && !s.connected && !s.busy) {
+        if (!autoConnectTried && s.selected != null && s.link == LinkState.Disconnected) {
             autoConnectTried = true
             connect()
         }
@@ -128,16 +155,14 @@ class Earbuds(private val app: Application) {
     fun onLinkUp(address: String) {
         refresh()
         if (address != _state.value.selected?.address) return
-        userDisconnected = false
         // The audio profiles come up first; give the earbuds a moment before opening RFCOMM
-        scheduleReconnect(listOf(2_000L, 5_000L, 10_000L))
+        if (canConnect()) link.reconnect(listOf(2_000L, 5_000L, 10_000L), force = true)
     }
 
     /** Used by the service: connect now, retrying while the earbuds' link settles. */
     fun ensureConnected() {
         refresh()
-        userDisconnected = false
-        if (!_state.value.connected) scheduleReconnect(listOf(300L, 3_000L, 8_000L, 15_000L))
+        if (!_state.value.connected && canConnect()) link.reconnect(listOf(300L, 3_000L, 8_000L, 15_000L), force = true)
     }
 
     fun setBackground(on: Boolean) {
@@ -156,8 +181,9 @@ class Earbuds(private val app: Application) {
     }
 
     fun onLinkDown(address: String) {
-        if (address == _state.value.selected?.address && _state.value.connected) disconnect("Earbuds getrennt.", byUser = false)
-        reconnectJob?.cancel()
+        if (address != _state.value.selected?.address) return
+        if (link.isOpen) note("Earbuds getrennt.")
+        link.disconnect(byUser = false)
     }
 
     fun select(device: Device) = _state.update { it.copy(selected = device, error = null) }
@@ -169,96 +195,36 @@ class Earbuds(private val app: Application) {
     fun clearLog() = _state.update { it.copy(log = emptyList()) }
 
     fun connect() {
-        reconnectJob?.cancel()
-        connectOnce()
+        if (!canConnect()) return
+        _state.update { it.copy(error = null) }
+        link.connect()
     }
 
-    private fun connectOnce(onFail: (() -> Unit)? = null) {
-        val s = _state.value
-        val device = s.selected ?: return
-        val bt = adapter
-        if (bt == null && !demo) return
-        if (s.connected || s.busy || !hasPermission()) return
-        userDisconnected = false
-        _state.update { it.copy(busy = true, error = null) }
-        scope.launch {
-            val t = if (demo) ReplayTransport(app.assets.open("recording.txt").bufferedReader().readLines())
-                else RfcommTransport(bt!!.getRemoteDevice(device.address))
-            try {
-                t.connect()
-            } catch (e: IOException) {
-                _state.update { it.copy(busy = false) }
-                if (onFail != null) {
-                    note("Verbindungsversuch fehlgeschlagen (${e.message})")
-                    onFail()
-                } else {
-                    _state.update {
-                        it.copy(error = "Verbindung fehlgeschlagen. Ist die Libratone-App noch aktiv? " +
-                            "Bitte unter Einstellungen → Apps → Libratone „Beenden erzwingen“ und erneut versuchen. " +
-                            "Sind die Earbuds verbunden (aus dem Case genommen)?\n(${e.message})")
-                    }
-                }
-                return@launch
-            } catch (e: SecurityException) {
-                _state.update { it.copy(busy = false, error = "Bluetooth-Berechtigung fehlt.") }
-                return@launch
-            }
-            transport = t
-            prefs.edit().putString(Prefs.ADDRESS, device.address).apply()
-            note("Verbunden mit ${device.name}")
-            _state.update { it.copy(busy = false, connected = true, earbuds = EarbudState()) }
-            recording?.writeText("")
-            readJob = launch {
-                val parser = FrameParser()
-                launch {
-                    while (transport === t) {
-                        delay(60_000)
-                        if (transport === t && !_state.value.batterySaver) refreshBattery()
-                    }
-                }
-                try {
-                    t.incoming.collect { chunk ->
-                        for (p in parser.feed(chunk)) {
-                            _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
-                            recording?.appendText(p.raw.hex() + "\n")
-                            add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
-                            // Device states changed: read the list again (names + states)
-                            if (p.v2 == 0x0346) sendFrame(0x0344, parseHex("001F"), "Wechsel")
-                            // A switch is done once the target reports "connected" (03 or 07)
-                            _state.update { s ->
-                                val target = s.switching
-                                if (target != null && s.earbuds.devices.any { it.mac == target && it.state and 0x03 == 0x03 }) s.copy(switching = null) else s
-                            }
-                        }
-                    }
-                } catch (e: IOException) {
-                    // socket closed: handled below
-                }
-                if (transport === t) {
-                    disconnect("Verbindung getrennt.", byUser = false)
-                    scheduleReconnect(listOf(2_000L, 5_000L, 10_000L))
-                }
-            }
-            // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
-            for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "", 0x0188 to "", 0x035F to "", 0x0302 to "")) {
-                sendFrame(v2, parseHex(payload), "Start")
-            }
+    private fun canConnect() = _state.value.selected != null && (demo || adapter != null) && hasPermission()
+
+    /** Socket open: fresh state, then the reads the earbuds do not send by themselves. */
+    private fun onOpen() {
+        val device = _state.value.selected ?: return
+        prefs.edit().putString(Prefs.ADDRESS, device.address).apply()
+        note("Verbunden mit ${device.name}")
+        _state.update { it.copy(earbuds = EarbudState(), error = null) }
+        recording?.writeText("")
+        // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
+        for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "", 0x0188 to "", 0x035F to "", 0x0302 to "")) {
+            sendFrame(v2, parseHex(payload), "Start")
         }
     }
 
-    private fun scheduleReconnect(delays: List<Long>) {
-        if (userDisconnected) return
-        reconnectJob?.cancel()
-        reconnectJob = scope.launch {
-            for (d in delays) {
-                delay(d)
-                if (userDisconnected || _state.value.connected) return@launch
-                var failed = false
-                connectOnce(onFail = { failed = true })
-                // wait for the attempt to finish
-                while (_state.value.busy) delay(100)
-                if (_state.value.connected || !failed) return@launch
-            }
+    private fun onPacket(p: Packet) {
+        _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
+        recording?.appendText(p.raw.hex() + "\n")
+        add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
+        // Device states changed: read the list again (names + states)
+        if (p.v2 == 0x0346) sendFrame(0x0344, parseHex("001F"), "Wechsel")
+        // A switch is done once the target reports "connected" (03 or 07)
+        _state.update { s ->
+            val target = s.switching
+            if (target != null && s.earbuds.devices.any { it.mac == target && it.state and 0x03 == 0x03 }) s.copy(switching = null) else s
         }
     }
 
@@ -308,7 +274,7 @@ class Earbuds(private val app: Application) {
 
     /** No optimistic update: the earbuds report the new state via 0x0344/0x0346. */
     fun switchDevice(mac: String) {
-        if (transport == null) return
+        if (!link.isOpen) return
         val (v2, payload) = Setters.switchDevice(mac)
         _state.update { it.copy(switching = mac) }
         sendFrame(v2, payload, "UI")
@@ -342,7 +308,7 @@ class Earbuds(private val app: Application) {
         write(Setters.removeDevice(mac)) { s -> s.copy(devices = s.devices.filter { it.mac != mac }) }
         scope.launch {
             delay(1_500)
-            if (transport != null) sendFrame(0x0344, parseHex("001F"), "Entfernt")
+            if (link.isOpen) sendFrame(0x0344, parseHex("001F"), "Entfernt")
         }
     }
 
@@ -356,22 +322,14 @@ class Earbuds(private val app: Application) {
 
     /** Confirmed writes get no state echo from the earbuds, so the UI updates optimistically. */
     private fun write(cmd: Pair<Int, ByteArray>, update: (EarbudState) -> EarbudState) {
-        if (transport == null) return
+        if (!link.isOpen) return
         _state.update { it.copy(earbuds = update(it.earbuds)) }
         sendFrame(cmd.first, cmd.second, "UI")
     }
 
     fun disconnect(reason: String = "Getrennt.", byUser: Boolean = true) {
-        if (byUser) {
-            userDisconnected = true
-            reconnectJob?.cancel()
-        }
-        readJob?.cancel()
-        readJob = null
-        transport?.close()
-        transport = null
+        link.disconnect(byUser)
         note(reason)
-        _state.update { it.copy(connected = false, busy = false) }
     }
 
     fun send(cmd: Command) {
@@ -401,12 +359,11 @@ class Earbuds(private val app: Application) {
             _state.update { it.copy(error = "Befehl 0x%04X ist gesperrt (Reset/Update/Kopplung).".format(v2)) }
             return
         }
-        val t = transport ?: return
+        if (!link.isOpen) return
         val frame = Gaia.encode(v2, payload)
         scope.launch {
             try {
-                t.send(frame)
-                add(LogEntry(now(), true, frame.hex(), "%s → 0x%04X %s".format(label, v2, payload.hex())))
+                if (link.send(frame)) add(LogEntry(now(), true, frame.hex(), "%s → 0x%04X %s".format(label, v2, payload.hex())))
             } catch (e: IOException) {
                 disconnect("Senden fehlgeschlagen: ${e.message}", byUser = false)
             }

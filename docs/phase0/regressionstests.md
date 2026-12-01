@@ -5,12 +5,12 @@ U = Unit-Test vorhanden, G = Gerätetest am S25 (adb, Hersteller-App gestoppt, d
 
 | Funktion | U | G (Schritte → erwartet) |
 |---|---|---|
-| Verbinden/Trennen | neu: Zustandsübergänge mit `ReplayTransport` | Verbinden → Akku + ANC sichtbar; Trennen → kein Auto-Reconnect |
-| Wiederverbinden | neu: Fake-Transport bricht ab → Retry | Buds in Case und raus → verbunden ohne Tipp |
+| Verbinden/Trennen | `LinkTest` (manuell, Fehler sichtbar, stille Earbuds, Trennen durch Nutzer) | Verbinden → Akku + ANC sichtbar; Trennen → kein Auto-Reconnect |
+| Wiederverbinden | `LinkTest` (Retries ohne Flackern, Abbruch → neu verbinden) | Buds in Case und raus → verbunden ohne Tipp |
 | Akku L/R/Case | EST `battery`, GT | Werte = Hersteller-App/Widget; Laden → ⚡ |
 | Trageerkennung/Deckel | EST `wearState…` | Bud raus/rein → Status wechselt; Deckel auf/zu → `0x03D4` |
 | Verlauf/Verbrauch | BHT (5) | 24 h/7 Tage zeigen Daten; nach Entladung Zeile „Letzte Entladung“ |
-| Akkuschonend | neu: Poll-Schleife an/aus | aus → `0x0303` im Log alle 60 s |
+| Akkuschonend | `LinkTest.ticksOnlyWhileConnected` (Takt; an/aus-Abfrage in `Earbuds`) | aus → `0x0303` im Log alle 60 s |
 | ANC-Modi inkl. Auto | EST `ancFrom…`, GT | jeden Modus setzen → `0x01A0` liest ihn zurück |
 | 0 % / Regler | EST `offIsAncAtZero`; neu: Stufen 1/50 | Regler loslassen → ein Befehl, Wert zurückgelesen |
 | Presets | EST, GT `roundTripsEveryPreset` | 00/09/0A setzen → `0x0184` zurück |
