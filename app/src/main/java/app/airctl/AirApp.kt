@@ -27,8 +27,8 @@ class AirApp : Application() {
             }
             // Battery history for the statistics card: every change while connected
             MainScope().launch(Dispatchers.IO) {
-                e.state.filter { it.connected }.distinctUntilChangedBy { Triple(it.earbuds.left, it.earbuds.right, it.earbuds.case) }
-                    .collect { batteryHistory.append(BatterySample(System.currentTimeMillis(), it.earbuds.left, it.earbuds.right, it.earbuds.case)) }
+                e.state.filter { it.connected }.distinctUntilChangedBy { Triple(it.earbuds.left, it.earbuds.right, it.earbuds.case.takeIf { _ -> it.earbuds.caseLive }) }
+                    .collect { batteryHistory.append(BatterySample(System.currentTimeMillis(), it.earbuds.left, it.earbuds.right, it.earbuds.case.takeIf { _ -> it.earbuds.caseLive })) }
             }
         }
     }
@@ -50,6 +50,8 @@ object Prefs {
     const val SHOW_NOTIFICATION = "show_notification"
     const val BATTERY_SAVER = "battery_saver"
     const val COLOR = "earbud_color"
+    /** Last live case battery reading, see CaseReading. */
+    const val CASE = "case_reading"
 }
 
 /** Optional manufacturer image (src/vendor, local build only) in the earbuds' colour, black as fallback; 0 if none. */

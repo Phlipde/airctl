@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
 import app.airctl.protocol.Command
+import app.airctl.protocol.CaseReading
 import app.airctl.protocol.Codes
 import app.airctl.protocol.Commands
 import app.airctl.protocol.Decoder
@@ -58,6 +59,8 @@ data class UiState(
     val batterySaver: Boolean = true,
     /** MAC of the device a switch (0x0345) was sent for, until 0x0346 answers. */
     val switching: String? = null,
+    /** Last case battery value taken with a bud in the case (kept across connections). */
+    val caseReading: CaseReading? = null,
 ) {
     /** The earbuds answered on the control connection (PRD: CONNECTED). */
     val connected get() = link == LinkState.Connected
@@ -73,6 +76,7 @@ class Earbuds(private val app: Application) {
             background = Prefs.of(app).getBoolean(Prefs.BACKGROUND, false),
             showNotification = Prefs.of(app).getBoolean(Prefs.SHOW_NOTIFICATION, false),
             batterySaver = Prefs.of(app).getBoolean(Prefs.BATTERY_SAVER, true),
+            caseReading = CaseReading.decode(Prefs.of(app).getString(Prefs.CASE, null)),
         ),
     )
     val state: StateFlow<UiState> = _state
@@ -217,6 +221,14 @@ class Earbuds(private val app: Application) {
 
     private fun onPacket(p: Packet) {
         _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
+        val e = _state.value.earbuds
+        val case = e.case
+        // Only a value seen with a bud in the case (or a lid event) is current; the rest is the earbuds' old copy
+        if (case != null && CaseReading.isCaseFrame(p.v2) && (e.caseLive || p.v2 != 0x0303)) {
+            val reading = CaseReading(case, System.currentTimeMillis())
+            prefs.edit().putString(Prefs.CASE, reading.encode()).apply()
+            _state.update { it.copy(caseReading = reading) }
+        }
         recording?.appendText(p.raw.hex() + "\n")
         add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
         // Device states changed: read the list again (names + states)

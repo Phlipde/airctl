@@ -29,6 +29,9 @@ data class EarbudState(
     /** Multipoint: several source devices connected at once (0x0362). */
     val multipoint: Boolean? = null,
 ) {
+    /** A bud sits in the case, so the case value the earbuds report is current. */
+    val caseLive get() = leftStatus?.inCase == true || rightStatus?.inCase == true
+
     fun apply(p: Packet): EarbudState {
         if (p.vendor != Gaia.VENDOR_LIBRATONE) return this
         if (p.type != Gaia.Type.RESPONSE && p.type != Gaia.Type.NOTIFICATION) return this
@@ -46,7 +49,8 @@ data class EarbudState(
             }) else this
             0x01A6 -> if (b.size == 1) copy(batteryProtect = b[0] == 1) else this
             0x0302 -> if (b.isNotEmpty()) copy(serial = String(ByteArray(b.size) { b[it].toByte() }, Charsets.US_ASCII).trim()) else this
-            0x030A, 0x03D4 -> if (b.size >= 2) copy(caseOpen = b[1] == 1) else this
+            // `case-battery lid`: the case value is live here (lid event)
+            0x030A, 0x03D4 -> if (b.size >= 2) copy(case = Battery.of(b[0]), caseOpen = b[1] == 1) else this
             0x0188 -> if (b.size == 1) copy(wearDetect = b[0] == 1) else this
             0x035F -> if (b.size >= 2) copy(meshUnits = (b[0] shl 8) or b[1]) else this
             0x0362 -> if (b.size == 1) copy(multipoint = b[0] == 1) else this

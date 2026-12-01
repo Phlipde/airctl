@@ -12,6 +12,6 @@ Checkliste aus `docs/prd/11-roadmap-tests-fragen.md`.
 - [x] ANC-Bereich mit fester Höhe (Moduswechsel verschiebt nichts)
 - [x] Verbindungs-Zustandsmaschine (`transport/Link.kt`, `LinkTest`) – am S25 geprüft
 - [ ] Persistente Fehlerdarstellung (Fehlerkarte bleibt, aber Zustände noch nicht im UI)
-- [ ] Freshness / Case-Zeitstempel (Case-Wert aktualisiert sich nur mit Buds im Case)
+- [x] Case-Zeitstempel: „aktuell“ nur mit Bud im Case oder Deckel-Meldung, sonst „zuletzt vor …“ (gespeichert), nie 0 %; Verlauf speichert Case nur live (`CaseReading`, `CaseReadingTest`)
 - [ ] Empty State für fehlenden Akkuverlauf
 - [ ] „Wird angewendet“ + Zurücklesen statt optimistischer Anzeige

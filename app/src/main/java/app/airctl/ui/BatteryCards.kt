@@ -61,6 +61,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.airctl.protocol.Battery
+import app.airctl.protocol.CaseReading
+import app.airctl.protocol.ageText
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
@@ -72,7 +76,7 @@ import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
 @Composable
-internal fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard("Akku") {
+internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard("Akku") {
     // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
     val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
     if (hero != 0) {
@@ -85,7 +89,7 @@ internal fun BatteryCard(e: EarbudState, enabled: Boolean, onRefresh: () -> Unit
     Row(verticalAlignment = Alignment.CenterVertically) {
         BatteryValue("Links", e.left, Modifier.weight(1f), e.leftStatus?.label)
         BatteryValue("Rechts", e.right, Modifier.weight(1f), e.rightStatus?.label)
-        BatteryValue("Case", e.case, Modifier.weight(1f), null)
+        CaseValue(e, caseReading, enabled, Modifier.weight(1f))
     }
     TextButton(onClick = onRefresh, enabled = enabled) { Text("Aktualisieren") }
 }
@@ -98,11 +102,35 @@ internal fun vendorImage(name: String, color: String?): Int {
 }
 
 @Composable
-internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?) {
+internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?, stale: Boolean = false) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium)
-        Text(b?.let { "${it.percent} %" } ?: "–", style = MaterialTheme.typography.headlineSmall)
-        val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true }).joinToString(" · ")
-        if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        Text(
+            b?.let { "${it.percent} %" } ?: "–",
+            style = MaterialTheme.typography.headlineSmall,
+            color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+        )
+        val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true && !stale }).joinToString(" · ")
+        if (info.isNotEmpty()) Text(
+            info,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/** Case: current only with a bud inside; otherwise the last such value with its age, never a made-up 0 % (PRD 6.4). */
+@Composable
+private fun CaseValue(e: EarbudState, reading: CaseReading?, connected: Boolean, modifier: Modifier) {
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(60_000)
+            value = System.currentTimeMillis()
+        }
+    }
+    when {
+        connected && e.caseLive && e.case != null -> BatteryValue("Case", e.case, modifier, "aktuell")
+        reading != null -> BatteryValue("Case", reading.battery, modifier, "zuletzt ${ageText(reading.at, now)}", stale = true)
+        else -> BatteryValue("Case", null, modifier, "nicht verfügbar", stale = true)
     }
 }

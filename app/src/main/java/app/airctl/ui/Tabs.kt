@@ -58,7 +58,7 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
     val e = state.earbuds
     val on = state.connected
     TabColumn(contentPadding) {
-        item { BatteryCard(e, on, vm::refreshBattery) }
+        item { BatteryCard(e, state.caseReading, on, vm::refreshBattery) }
         item { AncCard(e, on, vm::setAnc, vm::setOff) }
         if (e.devices.isNotEmpty()) item { MultipointCard(state, onOpenDevices) }
     }
@@ -79,7 +79,7 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
 fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     TabColumn(contentPadding) {
-        item { BatteryCard(e, state.connected, vm::refreshBattery, showImage = false) }
+        item { BatteryCard(e, state.caseReading, state.connected, vm::refreshBattery, showImage = false) }
         item { BatteryStatsCard(state, vm::setBatterySaver) }
         e.batteryProtect?.let { item { ProtectCard(it, state.connected, vm::setBatteryProtect) } }
     }
