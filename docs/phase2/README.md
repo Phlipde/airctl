@@ -11,6 +11,6 @@ Checkliste aus `docs/prd/11-roadmap-tests-fragen.md`. Exit-Kriterium: Einstellun
 - [ ] Favoriten/Schnellzugriffe – **nicht umgesetzt**: Kachel, Widget und Kachel-Bottom-Sheet decken den Schnellzugriff ab, kein echter Mehrwert
 - [x] Konfiguration exportieren/importieren (`protocol/AppConfig.kt`, Format `airctl-config 1`, `AppConfigTest`): Vorschau vor dem Übernehmen; Earbud-Werte nur, wenn verbunden und von diesen Earbuds angeboten; eigener EQ ausgenommen
 - [x] Diagnosebericht mit Vorschau (`protocol/Diagnostics.kt`, `DiagnosticsTest`): App/Android/Telefon, Earbud-Zustand, letzte 60 Log-Zeilen, MACs gekürzt; Teilen nur auf Knopfdruck
-- [ ] Barrierefreiheit und große Schrift vollständig testen
+- [~] Große Schrift: Emulator mit 150 % geprüft (Mehr-Tab, Geräteliste, Detail-Sheet) – Layout bricht nicht; TalkBack und 200 % noch offen
 
-Gerätetest am S25 für alle Punkte offen.
+Emulator geprüft: Touch-Karte + Aktions-Sheet, Geräteliste, Detail-Sheet (Alias „iPad“ + Typ Tablet gespeichert, in der Liste sichtbar). „Übernehmen“ einer Geste im Emulator nicht prüfbar (Aufnahme spiegelt nur die eine gesendete Geste). Gerätetest am S25 für alle Punkte offen.
