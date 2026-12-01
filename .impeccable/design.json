@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T20:43:51+00:00",
+  "generatedAt": "2026-12-01T20:48:49+00:00",
   "title": "Design System: AIR+ Control",
   "extensions": {
     "colorMeta": {
@@ -130,7 +130,7 @@
       "name": "Section Card",
       "kind": "card",
       "refersTo": "section-card",
-      "description": "Gefüllte Material-Karte ohne Schatten; Titel, Messwert, Erklärung. Farben: M3-Baseline als Platzhalter für Dynamic Color.",
+      "description": "Gefüllte Material-Karte; Titel, Messwert, Erklärung. Farben: M3-Baseline als Platzhalter für Dynamic Color.",
       "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Akku</div><div class=\"ds-card-value\">96 %</div><div class=\"ds-card-hint\">zuletzt vor 3 Min.</div></div>",
       "css": ".ds-card{font-family: Roboto, system-ui, sans-serif;background:#F3EDF7;border-radius:12px;padding:16px;max-width:320px} .ds-card-title{font-size:16px;font-weight:500;color:#1D1B20;margin-bottom:8px} .ds-card-value{font-size:24px;line-height:32px;color:#1D1B20} .ds-card-hint{font-size:12px;color:#49454F}"
     },
@@ -177,11 +177,13 @@
   ],
   "narrative": {
     "northStar": "Die ruhige Fernbedienung",
-    "overview": "AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, einen Blick auf den Akku werfen, den Klangmodus umstellen, wieder weg. Das Design ordnet sich diesem Moment unter. Es gibt keine eigene Markenoptik, die erst gelernt werden muss. Die App spricht Material 3 und trägt die Farben, die das Telefon selbst aus dem Hintergrundbild ableitet (Material You, `dynamicLight/DarkColorScheme`). Dadurch fühlt sie sich auf jedem Gerät wie ein Teil des Systems an, und auf jedem anders.\n\nWärme entsteht nicht durch Dekoration, sondern über drei Dinge: die persönlichen Systemfarben des Nutzers, die Produktansicht der Earbuds in deren tatsächlicher Farbe (nur im lokalen Build, siehe Don'ts) und eine Sprache, die direkt am Bedienelement erklärt, statt zu belehren. Die Oberfläche ist ruhig: wenig Bewegung, Farbe nur dort, wo sie Zustand oder Auswahl trägt, Zahlen groß und alles andere zurückhaltend.",
+    "overview": "AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, einen Blick auf den Akku werfen, den Klangmodus umstellen, wieder weg. Das Design ordnet sich diesem Moment unter. Es gibt keine eigene Markenoptik, die erst gelernt werden muss. Die App spricht Material 3 und trägt die Farben, die das Telefon selbst aus dem Hintergrundbild ableitet (Material You, `dynamicLight/DarkColorScheme`). Dadurch fühlt sie sich auf jedem Gerät wie ein Teil des Systems an, und auf jedem anders.\n\nDie App darf warm sein, und Material liefert die Mittel dafür. Gefüllte Container, ausdrucksstärkere Formen, Tonflächen, sanfte Bewegung und dezente Dekoration sind willkommen, solange sie aus Material 3 kommen und die Bedienung nicht verdrängen. Die Mitte bildet die Produktansicht der Earbuds in ihrer echten Farbe (nur im lokalen Build, siehe Don'ts). Erklärungen bleiben leise: klein und gedämpft, oder sie erscheinen erst, wenn sie gebraucht werden. Zahlen und Bedienung stehen vorn.",
     "keyCharacteristics": [
-      "Material 3 mit Dynamic Color als einziger Farbquelle für die Oberfläche",
-      "Vier Tabs, je Tab eine ruhige Spalte aus wenigen Karten",
-      "Werte groß (Headline Small), Erklärungen klein und gedämpft (Body Small, On Surface Variant)",
+      "Material 3 mit Dynamic Color als Farbquelle für die Oberfläche",
+      "Wärme über Material-Mittel: Container, Formen, Tonflächen, dezente Bewegung",
+      "Produktbild der Earbuds in echter Farbe als Mitte der Übersicht",
+      "Vier Tabs, je Tab eine Spalte aus wenigen Karten",
+      "Werte groß (Headline Small), Erklärungen leise: klein oder erst bei Bedarf",
       "Zustand sichtbar statt versteckt: „Wird angewendet …“, „zuletzt vor 3 Min.“, „nicht verfügbar“",
       "Feste Farben nur dort, wo sie etwas Reales abbilden: die fünf Case-LED-Farben"
     ],
@@ -210,16 +212,12 @@
         "name": "The Stable Ground Rule",
         "body": "Ein Tipp verändert nie die Position anderer Elemente. Wechselnde Inhalte bekommen feste Mindesthöhen.",
         "section": "layout"
-      },
-      {
-        "name": "The Flat Card Rule",
-        "body": "Keine eigenen Schatten, keine Rahmen um Karten. Wenn eine Karte hervorgehoben werden muss, geschieht das über ihren Inhalt, nicht über ihre Kante.",
-        "section": "elevation"
       }
     ],
     "dos": [
       "**Do** Farben ausschließlich über Material-Rollen setzen (`MaterialTheme.colorScheme.*`), hell und dunkel.",
-      "**Do** Erklärungen direkt unter das Bedienelement setzen (Body Small, `onSurfaceVariant`), statt eigene Hilfeseiten zu bauen.",
+      "**Do** Erklärungen leise halten: klein und gedämpft (Body Small, `onSurfaceVariant`) oder erst bei Bedarf einblenden, statt eigene Hilfeseiten zu bauen.",
+      "**Do** Wärme über Material-Mittel holen: Container, Formen, Tonflächen, dezente Bewegung.",
       "**Do** veraltete Werte gedämpft und mit Alter zeigen („zuletzt vor 3 Min.“); fehlende als „–“ mit „nicht verfügbar“.",
       "**Do** für Auswahl, die nicht in eine Zeile passt, Bottom Sheets mit Abbrechen/Übernehmen nutzen.",
       "**Do** Touch-Ziele von mindestens 48 dp und Screenreader-Texte für alles, was nur Farbe oder Grafik ist."
@@ -227,7 +225,7 @@
     "donts": [
       "**Don't** Gaming-Look: keine Neonfarben, Verläufe, Glow-Effekte oder pulsierenden Animationen.",
       "**Don't** Herstellerbilder, Herstellerlogo oder die Optik der Libratone-App in einen verteilten Build bringen. Produktbilder gibt es nur lokal (`app/src/vendor/`). Ohne sie muss jede Karte vollständig funktionieren.",
-      "**Don't** eigene Schatten, Rahmen oder feste Hex-Farben für Flächen.",
+      "**Don't** feste Hex-Farben für Flächen.",
       "**Don't** einen Wert optimistisch als bestätigt zeigen. Solange die Earbuds nicht zurückgemeldet haben, steht „Wird angewendet …“.",
       "**Don't** Snackbars für Fehler, die bleiben müssen. Dafür gibt es die Fehlerkarte im Kopf und die Statuszeile."
     ]

@@ -82,12 +82,14 @@ components:
 
 AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, einen Blick auf den Akku werfen, den Klangmodus umstellen, wieder weg. Das Design ordnet sich diesem Moment unter. Es gibt keine eigene Markenoptik, die erst gelernt werden muss. Die App spricht Material 3 und trägt die Farben, die das Telefon selbst aus dem Hintergrundbild ableitet (Material You, `dynamicLight/DarkColorScheme`). Dadurch fühlt sie sich auf jedem Gerät wie ein Teil des Systems an, und auf jedem anders.
 
-Wärme entsteht nicht durch Dekoration, sondern über drei Dinge: die persönlichen Systemfarben des Nutzers, die Produktansicht der Earbuds in deren tatsächlicher Farbe (nur im lokalen Build, siehe Don'ts) und eine Sprache, die direkt am Bedienelement erklärt, statt zu belehren. Die Oberfläche ist ruhig: wenig Bewegung, Farbe nur dort, wo sie Zustand oder Auswahl trägt, Zahlen groß und alles andere zurückhaltend.
+Die App darf warm sein, und Material liefert die Mittel dafür. Gefüllte Container, ausdrucksstärkere Formen, Tonflächen, sanfte Bewegung und dezente Dekoration sind willkommen, solange sie aus Material 3 kommen und die Bedienung nicht verdrängen. Die Mitte bildet die Produktansicht der Earbuds in ihrer echten Farbe (nur im lokalen Build, siehe Don'ts). Erklärungen bleiben leise: klein und gedämpft, oder sie erscheinen erst, wenn sie gebraucht werden. Zahlen und Bedienung stehen vorn.
 
 **Key Characteristics:**
-- Material 3 mit Dynamic Color als einziger Farbquelle für die Oberfläche
-- Vier Tabs, je Tab eine ruhige Spalte aus wenigen Karten
-- Werte groß (Headline Small), Erklärungen klein und gedämpft (Body Small, On Surface Variant)
+- Material 3 mit Dynamic Color als Farbquelle für die Oberfläche
+- Wärme über Material-Mittel: Container, Formen, Tonflächen, dezente Bewegung
+- Produktbild der Earbuds in echter Farbe als Mitte der Übersicht
+- Vier Tabs, je Tab eine Spalte aus wenigen Karten
+- Werte groß (Headline Small), Erklärungen leise: klein oder erst bei Bedarf
 - Zustand sichtbar statt versteckt: „Wird angewendet …“, „zuletzt vor 3 Min.“, „nicht verfügbar“
 - Feste Farben nur dort, wo sie etwas Reales abbilden: die fünf Case-LED-Farben
 
@@ -127,7 +129,7 @@ Die Oberfläche hat keine eigene Palette. Alle Rollen kommen zur Laufzeit aus Ma
 - **Title Large** (400, 22 sp): Titel in Bottom Sheets (Multipoint, Gerätedetails, Aktionsauswahl).
 - **Title Medium** (500, 16 sp): Kartentitel, Gerätename in der Kopfzeile.
 - **Body Large** (400, 16 sp): Gerätenamen in Listen und Sheets.
-- **Body Small** (400, 12 sp): Erklärtexte unter Schaltern und in Karten; die häufigste Stufe.
+- **Body Small** (400, 12 sp): Erklärtexte unter Schaltern und in Karten; leise und gedämpft.
 - **Label Large / Medium / Small** (500, 14/12/11 sp): Segmenttexte, Statuszeilen, Abschnittsüberschriften (Großbuchstaben, `primary`), Achsenbeschriftung.
 
 ### Named Rules
@@ -143,15 +145,9 @@ Der Abstandsrhythmus ist 4 / 8 / 12 / 16 / 24 dp. Innenabstand der Karten 16 dp,
 
 **The Stable Ground Rule.** Ein Tipp verändert nie die Position anderer Elemente. Wechselnde Inhalte bekommen feste Mindesthöhen.
 
-## Elevation & Depth
-
-Flach. Karten sind gefüllte Material-Karten ohne Schatten. Die Tiefe kommt nur aus den Tonstufen der Flächen, wie im dunklen Modus von Material 3 vorgesehen. Bottom Sheets und Dialoge nutzen ihre Standard-Erhebung samt Abdunklung, sonst schwebt nichts.
-
-**The Flat Card Rule.** Keine eigenen Schatten, keine Rahmen um Karten. Wenn eine Karte hervorgehoben werden muss, geschieht das über ihren Inhalt, nicht über ihre Kante.
-
 ## Shapes
 
-Die Formen sind die Standard-Formen von Material 3, unverändert:
+Heute nutzt die App die Standard-Formen von Material 3. Ausdrucksstärkere Material-Formen sind ausdrücklich erlaubt, wenn sie Wärme bringen:
 - **Karten:** sanft gerundet (12 dp).
 - **Chips:** 8 dp.
 - **Segmentknöpfe und Knöpfe:** vollständig rund (Pill).
@@ -191,7 +187,8 @@ Die einzigen eigenen Formen sind Kreise: der LED-Punkt und die Legendenpunkte im
 
 ### Do:
 - **Do** Farben ausschließlich über Material-Rollen setzen (`MaterialTheme.colorScheme.*`), hell und dunkel.
-- **Do** Erklärungen direkt unter das Bedienelement setzen (Body Small, `onSurfaceVariant`), statt eigene Hilfeseiten zu bauen.
+- **Do** Erklärungen leise halten: klein und gedämpft (Body Small, `onSurfaceVariant`) oder erst bei Bedarf einblenden, statt eigene Hilfeseiten zu bauen.
+- **Do** Wärme über Material-Mittel holen: Container, Formen, Tonflächen, dezente Bewegung.
 - **Do** veraltete Werte gedämpft und mit Alter zeigen („zuletzt vor 3 Min.“); fehlende als „–“ mit „nicht verfügbar“.
 - **Do** für Auswahl, die nicht in eine Zeile passt, Bottom Sheets mit Abbrechen/Übernehmen nutzen.
 - **Do** Touch-Ziele von mindestens 48 dp und Screenreader-Texte für alles, was nur Farbe oder Grafik ist.
@@ -199,6 +196,6 @@ Die einzigen eigenen Formen sind Kreise: der LED-Punkt und die Legendenpunkte im
 ### Don't:
 - **Don't** Gaming-Look: keine Neonfarben, Verläufe, Glow-Effekte oder pulsierenden Animationen.
 - **Don't** Herstellerbilder, Herstellerlogo oder die Optik der Libratone-App in einen verteilten Build bringen. Produktbilder gibt es nur lokal (`app/src/vendor/`). Ohne sie muss jede Karte vollständig funktionieren.
-- **Don't** eigene Schatten, Rahmen oder feste Hex-Farben für Flächen.
+- **Don't** feste Hex-Farben für Flächen.
 - **Don't** einen Wert optimistisch als bestätigt zeigen. Solange die Earbuds nicht zurückgemeldet haben, steht „Wird angewendet …“.
 - **Don't** Snackbars für Fehler, die bleiben müssen. Dafür gibt es die Fehlerkarte im Kopf und die Statuszeile.
