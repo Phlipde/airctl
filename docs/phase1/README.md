@@ -14,4 +14,4 @@ Checkliste aus `docs/prd/11-roadmap-tests-fragen.md`.
 - [x] Persistente Fehlerdarstellung: Statuszeile unter dem Gerätenamen (`LinkState.label`), bleibt nach „OK“ stehen; Fehlerkarte mit „Erneut versuchen“; **Gerätetest offen**
 - [x] Case-Zeitstempel: „aktuell“ nur mit Bud im Case oder Deckel-Meldung, sonst „zuletzt vor …“ (gespeichert), nie 0 %; Verlauf speichert Case nur live (`CaseReading`, `CaseReadingTest`); **Gerätetest offen** (Bud ins Case → „aktuell“, beide raus → „zuletzt gerade eben“)
 - [x] Empty State Akkuverlauf: „noch zu wenig Daten“ bzw. „in diesem Zeitraum keine Messwerte, letzter Wert …“
-- [ ] „Wird angewendet“ + Zurücklesen statt optimistischer Anzeige
+- [x] „Wird angewendet“: Einstellungen mit bekanntem GET (`Setters.readBack`) erst nach dem Zurücklesen angezeigt, 3 s ohne Antwort → „nicht bestätigt“; ohne GET (Case-Farbe) weiter optimistisch; **Gerätetest offen**

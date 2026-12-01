@@ -52,7 +52,7 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(state.selected?.name ?: "Kein Gerät gewählt", style = MaterialTheme.typography.titleMedium)
                 if (state.selected != null) Text(
-                    state.link.label,
+                    if (state.connected && state.applying.isNotEmpty()) "Wird angewendet …" else state.link.label,
                     style = MaterialTheme.typography.labelMedium,
                     color = when (state.link) {
                         is LinkState.Failed -> MaterialTheme.colorScheme.error

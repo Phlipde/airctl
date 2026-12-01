@@ -28,6 +28,8 @@ import app.airctl.transport.ReplayTransport
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +50,8 @@ data class UiState(
     val selected: Device? = null,
     val link: LinkState = LinkState.Disconnected,
     val error: String? = null,
+    /** GET numbers of settings sent but not yet read back. */
+    val applying: Set<Int> = emptySet(),
     val writesEnabled: Boolean = false,
     val log: List<LogEntry> = emptyList(),
     val earbuds: EarbudState = EarbudState(),
@@ -211,7 +215,7 @@ class Earbuds(private val app: Application) {
         val device = _state.value.selected ?: return
         prefs.edit().putString(Prefs.ADDRESS, device.address).apply()
         note("Verbunden mit ${device.name}")
-        _state.update { it.copy(earbuds = EarbudState(), error = null) }
+        _state.update { it.copy(earbuds = EarbudState(), error = null, applying = emptySet()) }
         recording?.writeText("")
         // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
         for ((v2, payload) in listOf(0x0184 to "", 0x0305 to "", 0x01A1 to "", 0x01A6 to "", 0x033B to "", 0x0344 to "001F", 0x0362 to "", 0x0188 to "", 0x035F to "", 0x0302 to "")) {
@@ -220,7 +224,8 @@ class Earbuds(private val app: Application) {
     }
 
     private fun onPacket(p: Packet) {
-        _state.update { it.copy(earbuds = it.earbuds.apply(p)) }
+        _state.update { it.copy(earbuds = it.earbuds.apply(p), applying = it.applying - p.v2) }
+        readBacks.remove(p.v2)?.cancel()
         val e = _state.value.earbuds
         val case = e.case
         // Only a value seen with a bud in the case (or a lid event) is current; the rest is the earbuds' old copy
@@ -332,11 +337,33 @@ class Earbuds(private val app: Application) {
 
     fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }
 
-    /** Confirmed writes get no state echo from the earbuds, so the UI updates optimistically. */
+    /** Pending read-backs by GET number; a newer write of the same setting replaces the older wait. */
+    private val readBacks = ConcurrentHashMap<Int, Job>()
+
+    /**
+     * Earbuds ack even values they ignore, so a setting with a known GET is shown only once read back
+     * ("Wird angewendet" meanwhile); [update] is the optimistic fallback for writes without one.
+     */
     private fun write(cmd: Pair<Int, ByteArray>, update: (EarbudState) -> EarbudState) {
         if (!link.isOpen) return
-        _state.update { it.copy(earbuds = update(it.earbuds)) }
+        val back = Setters.readBack(cmd.first)
+        if (back == null) {
+            _state.update { it.copy(earbuds = update(it.earbuds)) }
+            sendFrame(cmd.first, cmd.second, "UI")
+            return
+        }
+        _state.update { it.copy(applying = it.applying + back) }
         sendFrame(cmd.first, cmd.second, "UI")
+        readBacks.remove(back)?.cancel()
+        readBacks[back] = scope.launch {
+            delay(200)
+            sendFrame(back, ByteArray(0), "Zurücklesen")
+            delay(3_000)
+            readBacks.remove(back)
+            _state.update {
+                it.copy(applying = it.applying - back, error = if (link.isOpen) "Die Earbuds haben die Änderung nicht bestätigt." else it.error)
+            }
+        }
     }
 
     fun disconnect(reason: String = "Getrennt.", byUser: Boolean = true) {

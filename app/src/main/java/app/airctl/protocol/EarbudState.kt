@@ -173,6 +173,14 @@ object Setters {
     fun wearDetect(on: Boolean) = 0x0108 to byteArrayOf(if (on) 1 else 0)
     fun meshReset() = 0x035E to ByteArray(0)
     fun multipoint(on: Boolean) = 0x0361 to byteArrayOf(if (on) 1 else 0)
+
+    /** GET that reads a SET's result back (bit 7 pairs only in the 0x01xx block), or null if none is known. */
+    fun readBack(set: Int): Int? = when {
+        set in 0x0100..0x017F -> set or 0x80
+        set == 0x0361 -> 0x0362
+        set == 0x035E -> 0x035F
+        else -> null
+    }
     fun switchDevice(mac: String) = 0x0345 to parseHex(mac.replace(":", ""))
     /** Case LED colour per device: always the full list `{MAC color}*` (as in the capture). */
     fun deviceColors(devices: List<PairedDevice>) =

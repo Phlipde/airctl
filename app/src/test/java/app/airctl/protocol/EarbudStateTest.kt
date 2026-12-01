@@ -123,6 +123,14 @@ class EarbudStateTest {
         assertEquals(false, state("FF 03 00 01 03 4B 61 62 00").multipoint)
     }
 
+    @Test fun readBackPairs() {
+        assertEquals(0x01A0, Setters.readBack(Setters.anc(Codes.ANC_ON, 50).first))
+        assertEquals(0x0184, Setters.readBack(Setters.eq(9).first))
+        assertEquals(0x0188, Setters.readBack(Setters.wearDetect(true).first))
+        assertEquals(0x0362, Setters.readBack(Setters.multipoint(true).first))
+        assertEquals(null, Setters.readBack(0x0351))
+    }
+
     @Test fun wearStateFromStatusAndNotification() {
         // S25 console log: both in ear (left primary), then left reported in case
         val s = state("FF 03 00 06 03 4B 61 04 80 20 08 01 20 00")
