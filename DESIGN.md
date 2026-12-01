@@ -154,7 +154,7 @@ Heute nutzt die App die Standard-Formen von Material 3. Ausdrucksstärkere Mater
 - **Segmentknöpfe und Knöpfe:** vollständig rund (Pill).
 - **Bottom Sheets und Dialoge:** 28 dp oben.
 
-Das Produktbild steht auf einer ruhenden `MaterialShapes.Cookie9Sided`-Form (120 dp, `primaryContainer` 55 %), zentriert in einem festen 128-dp-Rahmen; nur das Bild blendet über. Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
+Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund und geht so in die Kopfzeile über, zentriert in einem festen 128-dp-Rahmen; nur das Bild blendet über. Kein Aktualisieren-Knopf (Akku wird automatisch abgefragt). Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
 
 ## Components
 
