@@ -1,5 +1,9 @@
 package app.airctl.ui
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -138,6 +142,8 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
 }
 
 private const val CHARGE_ALPHA = 0.14f
+/** Charging intervals closer than this become one band. */
+private const val MERGE_MS = 10L * 60 * 1000
 
 /** Screen reader text for the chart: each bud's first and last value in the range (PRD: no info by graphics only). */
 private fun chartDescription(samples: List<BatterySample>) = "Akku-Verlauf, ${samples.size} Messwerte. " +
@@ -194,14 +200,24 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>,
             }
             tick = if (step == 24 * HOUR) tick.plusDays(1) else tick.plusHours(1)
         }
-        // Charging: shaded band from a charging reading to the next reading (either bud)
+        // Charging: one band per charging phase (either bud). Per-reading slivers read as stray vertical lines, so
+        // neighbouring intervals merge and every band is at least 4 dp wide
+        val bands = ArrayList<LongArray>()
         for ((i, s) in samples.withIndex()) {
             if (s.left?.charging != true && s.right?.charging != true) continue
             val until = samples.getOrNull(i + 1)?.time ?: minOf(end, s.time + BatteryHistory.GAP_MS)
             if (until - s.time > BatteryHistory.GAP_MS) continue
-            drawRect(colors[0].copy(alpha = CHARGE_ALPHA), Offset(x(s.time), 0f), Size(x(until) - x(s.time), bottom))
+            val last = bands.lastOrNull()
+            if (last != null && s.time - last[1] <= MERGE_MS) last[1] = maxOf(last[1], until) else bands += longArrayOf(s.time, until)
         }
-        PICKS.forEachIndexed { i, pick ->
+        val minBand = 4.dp.toPx()
+        for ((from, until) in bands.map { it[0] to it[1] }) {
+            val bw = maxOf(x(until) - x(from), minBand)
+            drawRoundRect(colors[0].copy(alpha = CHARGE_ALPHA), Offset(x(from), 0f), Size(bw, bottom), CornerRadius(2.dp.toPx()))
+        }
+        // Case first and quiet (thin, dashed), so the two buds stay on top and readable
+        for (i in listOf(2, 0, 1)) {
+            val pick = PICKS[i]
             val path = Path()
             var prev: BatterySample? = null
             for (s in samples) {
@@ -219,7 +235,12 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>,
             }
             // Unchanged since the last stored value: hold it up to now (at most one gap)
             prev?.let { last -> path.lineTo(x(minOf(end, last.time + BatteryHistory.GAP_MS)), y(pick(last)!!.percent)) }
-            drawPath(path, colors[i], style = Stroke(width = 2.dp.toPx()))
+            val stroke = if (i == 2) {
+                Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+            } else {
+                Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            }
+            drawPath(path, if (i == 2) colors[i].copy(alpha = 0.7f) else colors[i], style = stroke)
         }
         picked?.let { drawLine(cursor, Offset(x(it), 0f), Offset(x(it), bottom), 1.dp.toPx()) }
     }
