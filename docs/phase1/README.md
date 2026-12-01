@@ -11,7 +11,7 @@ Checkliste aus `docs/prd/11-roadmap-tests-fragen.md`.
 - [x] „0 %“ statt „Aus“ (eigenes Segment, kein Power-Knopf) – am S25 geprüft
 - [x] ANC-Bereich mit fester Höhe (Moduswechsel verschiebt nichts)
 - [x] Verbindungs-Zustandsmaschine (`transport/Link.kt`, `LinkTest`) – am S25 geprüft
-- [ ] Persistente Fehlerdarstellung (Fehlerkarte bleibt, aber Zustände noch nicht im UI)
+- [x] Persistente Fehlerdarstellung: Statuszeile unter dem Gerätenamen (`LinkState.label`), bleibt nach „OK“ stehen; Fehlerkarte mit „Erneut versuchen“; **Gerätetest offen**
 - [x] Case-Zeitstempel: „aktuell“ nur mit Bud im Case oder Deckel-Meldung, sonst „zuletzt vor …“ (gespeichert), nie 0 %; Verlauf speichert Case nur live (`CaseReading`, `CaseReadingTest`); **Gerätetest offen** (Bud ins Case → „aktuell“, beide raus → „zuletzt gerade eben“)
-- [ ] Empty State für fehlenden Akkuverlauf
+- [x] Empty State Akkuverlauf: „noch zu wenig Daten“ bzw. „in diesem Zeitraum keine Messwerte, letzter Wert …“
 - [ ] „Wird angewendet“ + Zurücklesen statt optimistischer Anzeige

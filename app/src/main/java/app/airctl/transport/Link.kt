@@ -24,6 +24,16 @@ sealed interface LinkState {
     data class Failed(val error: Exception) : LinkState
 }
 
+/** Short status line under the device name; stays visible after the error card is dismissed. */
+val LinkState.label: String
+    get() = when (this) {
+        LinkState.Disconnected -> "Getrennt"
+        is LinkState.Connecting -> if (attempt > 1) "Verbinde … (Versuch $attempt)" else "Verbinde …"
+        LinkState.Checking -> "Prüfe Earbuds …"
+        LinkState.Connected -> "Verbunden"
+        is LinkState.Failed -> "Verbindung fehlgeschlagen"
+    }
+
 /**
  * The control connection without Android: open, check, read, retry. [open] builds a fresh transport per attempt.
  * Automatic retries keep the state at Connecting between attempts, so the UI does not flicker.

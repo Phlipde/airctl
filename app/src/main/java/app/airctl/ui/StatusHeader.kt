@@ -2,6 +2,8 @@ package app.airctl.ui
 
 import app.airctl.Earbuds
 import app.airctl.UiState
+import app.airctl.transport.LinkState
+import app.airctl.transport.label
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +33,10 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
             ) {
                 Column(Modifier.padding(12.dp)) {
                     Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
-                    TextButton(onClick = vm::dismissError) { Text("OK") }
+                    Row {
+                        if (state.link is LinkState.Failed) TextButton(onClick = vm::connect) { Text("Erneut versuchen") }
+                        TextButton(onClick = vm::dismissError) { Text("OK") }
+                    }
                 }
             }
         }
@@ -44,11 +49,18 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-            Text(
-                state.selected?.name ?: "Kein Gerät gewählt",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(state.selected?.name ?: "Kein Gerät gewählt", style = MaterialTheme.typography.titleMedium)
+                if (state.selected != null) Text(
+                    state.link.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = when (state.link) {
+                        is LinkState.Failed -> MaterialTheme.colorScheme.error
+                        LinkState.Connected -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
             Spacer(Modifier.width(8.dp))
             if (state.connected) {
                 OutlinedButton(onClick = { vm.disconnect() }) { Text("Trennen") }

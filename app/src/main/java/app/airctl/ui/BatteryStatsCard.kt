@@ -93,8 +93,12 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
         }
     }
     if (samples.size < 2) {
+        // Older data outside the chosen range: say so instead of "too little data" (PRD: gaps stay visible)
+        val last = all.lastOrNull()?.takeIf { all.size >= 2 && samples.size < 2 }
         Text(
-            "Noch zu wenig Daten. Der Verlauf füllt sich, solange die App mit den Earbuds verbunden ist " +
+            if (last != null) "In diesem Zeitraum keine Messwerte. Letzter Wert: " +
+                Instant.ofEpochMilli(last.time).atZone(zone).format(dayHm) + ". Längeren Zeitraum wählen."
+            else "Noch zu wenig Daten. Der Verlauf füllt sich, solange die App mit den Earbuds verbunden ist " +
                 "(mit „Hintergrund“ auch bei geschlossener App).",
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 12.dp),

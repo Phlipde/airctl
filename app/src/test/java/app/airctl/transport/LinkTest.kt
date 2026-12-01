@@ -125,4 +125,10 @@ class LinkTest {
         delay(60)
         assertEquals(n, s.ticks)
     }
+
+    @Test fun labels() {
+        assertEquals("Verbinde …", LinkState.Connecting().label)
+        assertEquals("Verbinde … (Versuch 2)", LinkState.Connecting(2).label)
+        assertEquals("Verbindung fehlgeschlagen", LinkState.Failed(IOException("x")).label)
+    }
 }
