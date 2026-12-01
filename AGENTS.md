@@ -38,7 +38,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 
 ### Patterns
 
-- Neue Funktion: Parser in `EarbudState.apply` + `Setters` + Unit-Test mit echtem Frame aus Log/Mitschnitt; Schreibbefehle via `Earbuds.write()` (optimistisch)
+- Neue Funktion: Parser in `EarbudState.apply` + `Setters` + Unit-Test mit echtem Frame aus Log/Mitschnitt; Schreibbefehle via `Earbuds.write()`: mit bekanntem GET (`Setters.readBack`, neue SETs außerhalb 0x01xx dort eintragen) erst nach Zurücklesen angezeigt, sonst optimistisch
 - Funktion erst in die normale UI, wenn in `PROTOCOL.md` bestätigt; Status-Spalte pflegen
 - Gerätetest per adb, danach Testzustand zurücksetzen (Farbe, EQ, Modus)
 - Testen ohne Handy: Debug-Build am Handy schreibt `files/recording.txt`; im Emulator (`ranchu`) spielt `ReplayTransport` sie ab (`src/vendor/assets`, gitignored)

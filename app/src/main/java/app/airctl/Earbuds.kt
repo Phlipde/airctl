@@ -225,8 +225,12 @@ class Earbuds(private val app: Application) {
 
     private fun onPacket(p: Packet) {
         _state.update { it.copy(earbuds = it.earbuds.apply(p), applying = it.applying - p.v2) }
-        readBacks.remove(p.v2)?.cancel()
         val e = _state.value.earbuds
+        readBacks.remove(p.v2)?.let { (job, expect) ->
+            job.cancel()
+            // The earbuds ack values they ignore; only the read-back shows whether the value stuck
+            if (expect(e).forCompare() != e.forCompare()) _state.update { it.copy(error = "Die Earbuds haben den Wert nicht übernommen.") }
+        }
         val case = e.case
         // Only a value seen with a bud in the case (or a lid event) is current; the rest is the earbuds' old copy
         if (case != null && CaseReading.isCaseFrame(p.v2) && (e.caseLive || p.v2 != 0x0303)) {
@@ -338,7 +342,10 @@ class Earbuds(private val app: Application) {
     fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }
 
     /** Pending read-backs by GET number; a newer write of the same setting replaces the older wait. */
-    private val readBacks = ConcurrentHashMap<Int, Job>()
+    private val readBacks = ConcurrentHashMap<Int, Pair<Job, (EarbudState) -> EarbudState>>()
+
+    /** Earbuds report their own strength outside ANC (Transparenz 0, Auto 100), so only the mode counts there. */
+    private fun EarbudState.forCompare() = copy(anc = anc?.let { if (it.mode == Codes.ANC_ON) it else it.copy(level = 0) })
 
     /**
      * Earbuds ack even values they ignore, so a setting with a known GET is shown only once read back
@@ -354,7 +361,7 @@ class Earbuds(private val app: Application) {
         }
         _state.update { it.copy(applying = it.applying + back) }
         sendFrame(cmd.first, cmd.second, "UI")
-        readBacks.remove(back)?.cancel()
+        readBacks.remove(back)?.first?.cancel()
         readBacks[back] = scope.launch {
             delay(200)
             sendFrame(back, ByteArray(0), "Zurücklesen")
@@ -363,7 +370,7 @@ class Earbuds(private val app: Application) {
             _state.update {
                 it.copy(applying = it.applying - back, error = if (link.isOpen) "Die Earbuds haben die Änderung nicht bestätigt." else it.error)
             }
-        }
+        } to update
     }
 
     fun disconnect(reason: String = "Getrennt.", byUser: Boolean = true) {
