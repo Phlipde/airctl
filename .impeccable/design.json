@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T20:43:51+00:00",
+  "title": "Design System: AIR+ Control",
+  "extensions": {
+    "colorMeta": {
+      "led-orange": {
+        "role": "tertiary",
+        "displayName": "Case-LED Orange",
+        "canonical": "oklch(82% 0.15 70)",
+        "tonalRamp": [
+          "oklch(20% 0.07 70)",
+          "oklch(32% 0.101 70)",
+          "oklch(44% 0.132 70)",
+          "oklch(56% 0.157 70)",
+          "oklch(66% 0.132 70)",
+          "oklch(76% 0.106 70)",
+          "oklch(86% 0.081 70)",
+          "oklch(95% 0.058 70)"
+        ]
+      },
+      "led-blue": {
+        "role": "tertiary",
+        "displayName": "Case-LED Blau",
+        "canonical": "oklch(55% 0.24 275)",
+        "tonalRamp": [
+          "oklch(20% 0.106 275)",
+          "oklch(32% 0.152 275)",
+          "oklch(44% 0.198 275)",
+          "oklch(56% 0.236 275)",
+          "oklch(66% 0.198 275)",
+          "oklch(76% 0.159 275)",
+          "oklch(86% 0.121 275)",
+          "oklch(95% 0.086 275)"
+        ]
+      },
+      "led-yellow": {
+        "role": "tertiary",
+        "displayName": "Case-LED Gelb",
+        "canonical": "oklch(95% 0.2 115)",
+        "tonalRamp": [
+          "oklch(20% 0.088 115)",
+          "oklch(32% 0.126 115)",
+          "oklch(44% 0.165 115)",
+          "oklch(56% 0.197 115)",
+          "oklch(66% 0.165 115)",
+          "oklch(76% 0.133 115)",
+          "oklch(86% 0.101 115)",
+          "oklch(95% 0.072 115)"
+        ]
+      },
+      "led-pink": {
+        "role": "tertiary",
+        "displayName": "Case-LED Pink",
+        "canonical": "oklch(80% 0.13 350)",
+        "tonalRamp": [
+          "oklch(20% 0.057 350)",
+          "oklch(32% 0.082 350)",
+          "oklch(44% 0.107 350)",
+          "oklch(56% 0.128 350)",
+          "oklch(66% 0.107 350)",
+          "oklch(76% 0.086 350)",
+          "oklch(86% 0.066 350)",
+          "oklch(95% 0.047 350)"
+        ]
+      },
+      "led-turquoise": {
+        "role": "tertiary",
+        "displayName": "Case-LED Türkis",
+        "canonical": "oklch(90% 0.14 190)",
+        "tonalRamp": [
+          "oklch(20% 0.062 190)",
+          "oklch(32% 0.088 190)",
+          "oklch(44% 0.115 190)",
+          "oklch(56% 0.138 190)",
+          "oklch(66% 0.115 190)",
+          "oklch(76% 0.093 190)",
+          "oklch(86% 0.071 190)",
+          "oklch(95% 0.05 190)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline-small": {
+        "displayName": "Messwert",
+        "purpose": "Nur Akkuwerte."
+      },
+      "title-large": {
+        "displayName": "Sheet-Titel",
+        "purpose": "Titel in Bottom Sheets."
+      },
+      "title-medium": {
+        "displayName": "Kartentitel",
+        "purpose": "Kartentitel und Gerätename im Kopf."
+      },
+      "body-large": {
+        "displayName": "Listenname",
+        "purpose": "Gerätenamen in Listen."
+      },
+      "body-small": {
+        "displayName": "Erklärung",
+        "purpose": "Hinweistexte am Bedienelement."
+      },
+      "label-large": {
+        "displayName": "Abschnitt",
+        "purpose": "Abschnitte in Sheets."
+      },
+      "label-medium": {
+        "displayName": "Status",
+        "purpose": "Statuszeilen, Segmenttexte."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "material-default",
+        "value": "Compose/Material 3 Standard",
+        "purpose": "Keine eigenen Animationen; Sheets und Segmente nutzen die Material-Standardbewegung."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "< 600dp"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Section Card",
+      "kind": "card",
+      "refersTo": "section-card",
+      "description": "Gefüllte Material-Karte ohne Schatten; Titel, Messwert, Erklärung. Farben: M3-Baseline als Platzhalter für Dynamic Color.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Akku</div><div class=\"ds-card-value\">96 %</div><div class=\"ds-card-hint\">zuletzt vor 3 Min.</div></div>",
+      "css": ".ds-card{font-family: Roboto, system-ui, sans-serif;background:#F3EDF7;border-radius:12px;padding:16px;max-width:320px} .ds-card-title{font-size:16px;font-weight:500;color:#1D1B20;margin-bottom:8px} .ds-card-value{font-size:24px;line-height:32px;color:#1D1B20} .ds-card-hint{font-size:12px;color:#49454F}"
+    },
+    {
+      "name": "Segmented Mode Selector",
+      "kind": "custom",
+      "refersTo": "segmented-button",
+      "description": "Fünf Klangmodi, ein Tipp pro Wechsel, kein Häkchen.",
+      "html": "<div class=\"ds-seg\"><button>0 %</button><button aria-pressed=\"true\">Transparenz</button><button>ANC</button><button>Auto</button><button>Sport</button></div>",
+      "css": ".ds-seg{font-family: Roboto, system-ui, sans-serif;display:flex;border:1px solid #79747E;border-radius:999px;overflow:hidden;max-width:360px} .ds-seg button{flex:1;border:0;border-left:1px solid #79747E;background:transparent;height:40px;font-size:12px;font-weight:500;color:#1D1B20;cursor:pointer} .ds-seg button:first-child{border-left:0} .ds-seg button[aria-pressed=true]{flex:1.6;background:#E8DEF8;color:#1D192B} .ds-seg button:hover{background:rgb(29 27 32 / 0.08)} .ds-seg button:focus-visible{outline:2px solid #6750A4;outline-offset:-2px}"
+    },
+    {
+      "name": "Device Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Gerätezeile: Typ-Symbol, Alias, LED-Punkt mit Status, Chevron.",
+      "html": "<div class=\"ds-row\" tabindex=\"0\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#49454F\" d=\"M18,0L6,0C4.34,0 3,1.34 3,3v18c0,1.66 1.34,3 3,3h12c1.66,0 3,-1.34 3,-3L21,3c0,-1.66 -1.34,-3 -3,-3zM14,22h-4v-1h4v1zM19.25,19L4.75,19L4.75,3h14.5v16z\"/></svg><div class=\"ds-row-text\"><div class=\"ds-row-name\">iPad</div><div class=\"ds-row-status\"><span class=\"ds-dot\"></span>verbunden</div></div><span class=\"ds-chev\">›</span></div>",
+      "css": ".ds-row{font-family: Roboto, system-ui, sans-serif;display:flex;align-items:center;gap:12px;padding:12px 0;max-width:340px;cursor:pointer} .ds-row:hover{background:rgb(29 27 32 / 0.04)} .ds-row:focus-visible{outline:2px solid #6750A4} .ds-row-text{flex:1} .ds-row-name{font-size:16px;color:#1D1B20} .ds-row-status{font-size:12px;font-weight:500;color:#49454F;display:flex;align-items:center;gap:6px} .ds-dot{width:8px;height:8px;border-radius:50%;background:#FF96C8} .ds-chev{color:#49454F}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Auswahl von Gerätetyp oder Case-Farbe im Detail-Sheet.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\"><span class=\"ds-chip-dot\"></span>Pink</button> <button class=\"ds-chip\"><span class=\"ds-chip-dot\" style=\"background:#3DFBEF\"></span>Türkis</button>",
+      "css": ".ds-chip{font-family: Roboto, system-ui, sans-serif;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px 0 8px;border-radius:8px;border:1px solid #79747E;background:transparent;font-size:14px;font-weight:500;color:#49454F;cursor:pointer} .ds-chip[aria-pressed=true]{background:#E8DEF8;border-color:transparent;color:#1D192B} .ds-chip:focus-visible{outline:2px solid #6750A4} .ds-chip-dot{width:14px;height:14px;border-radius:50%;background:#FF96C8}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "navigation-bar",
+      "description": "Material-Navigationsleiste mit vier Zielen und Pill-Indikator.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\"><span class=\"ds-pill\">●</span>Übersicht</a><a><span class=\"ds-pill\">●</span>Audio</a><a><span class=\"ds-pill\">●</span>Akku</a><a><span class=\"ds-pill\">●</span>Mehr</a></nav>",
+      "css": ".ds-nav{font-family: Roboto, system-ui, sans-serif;display:flex;background:#F3EDF7;height:80px;align-items:center;max-width:400px} .ds-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#49454F;cursor:pointer} .ds-pill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:10px} .ds-nav a[aria-current=page]{color:#1D1B20} .ds-nav a[aria-current=page] .ds-pill{background:#E8DEF8} .ds-nav a:hover .ds-pill{background:rgb(29 27 32 / 0.08)}"
+    },
+    {
+      "name": "Status Line",
+      "kind": "custom",
+      "refersTo": "status-line",
+      "description": "Signatur: Verbindungs- und Anwendungszustand unter dem Gerätenamen.",
+      "html": "<div class=\"ds-status\"><div class=\"ds-status-name\">Libratone AIR+ 3</div><div class=\"ds-status-line\">Wird angewendet …</div></div>",
+      "css": ".ds-status{font-family: Roboto, system-ui, sans-serif;} .ds-status-name{font-size:16px;font-weight:500;color:#1D1B20} .ds-status-line{font-size:12px;font-weight:500;color:#6750A4}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Die ruhige Fernbedienung",
+    "overview": "AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, einen Blick auf den Akku werfen, den Klangmodus umstellen, wieder weg. Das Design ordnet sich diesem Moment unter. Es gibt keine eigene Markenoptik, die erst gelernt werden muss. Die App spricht Material 3 und trägt die Farben, die das Telefon selbst aus dem Hintergrundbild ableitet (Material You, `dynamicLight/DarkColorScheme`). Dadurch fühlt sie sich auf jedem Gerät wie ein Teil des Systems an, und auf jedem anders.\n\nWärme entsteht nicht durch Dekoration, sondern über drei Dinge: die persönlichen Systemfarben des Nutzers, die Produktansicht der Earbuds in deren tatsächlicher Farbe (nur im lokalen Build, siehe Don'ts) und eine Sprache, die direkt am Bedienelement erklärt, statt zu belehren. Die Oberfläche ist ruhig: wenig Bewegung, Farbe nur dort, wo sie Zustand oder Auswahl trägt, Zahlen groß und alles andere zurückhaltend.",
+    "keyCharacteristics": [
+      "Material 3 mit Dynamic Color als einziger Farbquelle für die Oberfläche",
+      "Vier Tabs, je Tab eine ruhige Spalte aus wenigen Karten",
+      "Werte groß (Headline Small), Erklärungen klein und gedämpft (Body Small, On Surface Variant)",
+      "Zustand sichtbar statt versteckt: „Wird angewendet …“, „zuletzt vor 3 Min.“, „nicht verfügbar“",
+      "Feste Farben nur dort, wo sie etwas Reales abbilden: die fünf Case-LED-Farben"
+    ],
+    "rules": [
+      {
+        "name": "The Borrowed Palette Rule",
+        "body": "Die App erfindet keine Oberflächenfarben. Jede Fläche, jeder Text und jeder Akzent ist eine Material-Rolle. Ein fester Hex-Wert in der UI ist ein Fehler, außer er bildet etwas Physisches ab (LED-Farbe).",
+        "section": "colors"
+      },
+      {
+        "name": "The Colour Is Never Alone Rule",
+        "body": "Farbe trägt nie allein eine Information. Die LED-Farbe hat ihren Namen dabei, der Akkuzustand seine Zahl und „lädt“ als Wort.",
+        "section": "colors"
+      },
+      {
+        "name": "The Number Leads Rule",
+        "body": "Auf jeder Karte ist der Messwert das Größte, nicht der Titel.",
+        "section": "typography"
+      },
+      {
+        "name": "The sp Only Rule",
+        "body": "Alle Größen in sp aus der Material-Typo-Skala; keine hart gesetzten Größen. Die App muss mindestens 150 % Systemschrift tragen (geprüft), Ziel sind 200 %.",
+        "section": "typography"
+      },
+      {
+        "name": "The Stable Ground Rule",
+        "body": "Ein Tipp verändert nie die Position anderer Elemente. Wechselnde Inhalte bekommen feste Mindesthöhen.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Card Rule",
+        "body": "Keine eigenen Schatten, keine Rahmen um Karten. Wenn eine Karte hervorgehoben werden muss, geschieht das über ihren Inhalt, nicht über ihre Kante.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** Farben ausschließlich über Material-Rollen setzen (`MaterialTheme.colorScheme.*`), hell und dunkel.",
+      "**Do** Erklärungen direkt unter das Bedienelement setzen (Body Small, `onSurfaceVariant`), statt eigene Hilfeseiten zu bauen.",
+      "**Do** veraltete Werte gedämpft und mit Alter zeigen („zuletzt vor 3 Min.“); fehlende als „–“ mit „nicht verfügbar“.",
+      "**Do** für Auswahl, die nicht in eine Zeile passt, Bottom Sheets mit Abbrechen/Übernehmen nutzen.",
+      "**Do** Touch-Ziele von mindestens 48 dp und Screenreader-Texte für alles, was nur Farbe oder Grafik ist."
+    ],
+    "donts": [
+      "**Don't** Gaming-Look: keine Neonfarben, Verläufe, Glow-Effekte oder pulsierenden Animationen.",
+      "**Don't** Herstellerbilder, Herstellerlogo oder die Optik der Libratone-App in einen verteilten Build bringen. Produktbilder gibt es nur lokal (`app/src/vendor/`). Ohne sie muss jede Karte vollständig funktionieren.",
+      "**Don't** eigene Schatten, Rahmen oder feste Hex-Farben für Flächen.",
+      "**Don't** einen Wert optimistisch als bestätigt zeigen. Solange die Earbuds nicht zurückgemeldet haben, steht „Wird angewendet …“.",
+      "**Don't** Snackbars für Fehler, die bleiben müssen. Dafür gibt es die Fehlerkarte im Kopf und die Statuszeile."
+    ]
+  }
+}
