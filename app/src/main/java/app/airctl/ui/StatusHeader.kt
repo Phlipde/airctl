@@ -4,7 +4,6 @@ import app.airctl.Earbuds
 import app.airctl.UiState
 import app.airctl.transport.LinkState
 import app.airctl.transport.label
-import app.airctl.protocol.firmwareShort
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -27,25 +26,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Error, permission and connection controls shared by both tabs. */
+/**
+ * Errors float one layer above the page (elevated card at the top) instead of pushing header and content down.
+ */
+@Composable
+fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
+    val msg = state.error ?: return
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
+            Row {
+                if (state.link is LinkState.Failed) TextButton(onClick = vm::connect) { Text("Erneut versuchen") }
+                TextButton(onClick = vm::dismissError) { Text("OK") }
+            }
+        }
+    }
+}
+
+/** Permission and connection controls shared by all tabs. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp)) {
-        state.error?.let { msg ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            ) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Row {
-                        if (state.link is LinkState.Failed) TextButton(onClick = vm::connect) { Text("Erneut versuchen") }
-                        TextButton(onClick = vm::dismissError) { Text("OK") }
-                    }
-                }
-            }
-        }
         if (!state.hasPermission) {
             Text(
                 "Die App braucht die Berechtigung „Geräte in der Nähe“, um die gekoppelten Earbuds anzusprechen.",
@@ -60,12 +66,10 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
                 if (state.selected != null) Text(
                     when {
                         state.connected && state.applying.isNotEmpty() -> "Wird angewendet …"
-                        // Quiet meta line (connected devices, firmware) only while connected; raw firmware number,
-                        // the vendor's notation (2.77 / 2.7.7) is not confirmed
+                        // Quiet meta line (connected devices) only while connected; firmware lives under Mehr
                         state.connected -> listOfNotNull(
                             state.link.label,
                             state.earbuds.devices.count { it.state and 0x03 == 0x03 }.takeIf { it > 1 }?.let { "$it Geräte" },
-                            state.earbuds.firmwareShort?.let { "FW $it" },
                         ).joinToString(" · ")
                         else -> state.link.label
                     },

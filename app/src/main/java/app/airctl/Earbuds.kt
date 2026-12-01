@@ -248,8 +248,12 @@ class Earbuds(private val app: Application) {
         val e = _state.value.earbuds
         readBacks.remove(p.v2)?.let { (job, expect) ->
             job.cancel()
-            // The earbuds ack values they ignore; only the read-back shows whether the value stuck
-            if (expect(e).forCompare() != e.forCompare()) _state.update { it.copy(error = "Die Earbuds haben den Wert nicht übernommen.") }
+            // The earbuds ack values they ignore; only the read-back shows whether the value stuck. A mode change can
+            // still report the old value 200 ms later (S25 2026-12-01: ANC read back one step behind), so ask once more
+            if (expect(e).forCompare() != e.forCompare()) {
+                if (retried.add(p.v2)) awaitReadBack(p.v2, expect, 1_000)
+                else _state.update { it.copy(error = "Die Earbuds haben den Wert nicht übernommen.") }
+            } else retried.remove(p.v2)
         }
         runRules(e)
         val case = e.case
@@ -272,8 +276,11 @@ class Earbuds(private val app: Application) {
 
     fun refreshBattery() = sendFrame(0x0303, Commands.unixTime(), "Akku")
 
-    fun setAnc(mode: Int, level: Int) =
-        write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, level)) }
+    /** On a mode change the earbuds keep their own stored strength (S25 2026-12-01), so then only the mode is checked. */
+    fun setAnc(mode: Int, level: Int) {
+        val modeChange = _state.value.earbuds.anc?.mode != mode
+        write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, if (modeChange) it.anc?.level ?: level else level)) }
+    }
 
     private var lastOn: Anc? = null
 
@@ -439,16 +446,26 @@ class Earbuds(private val app: Application) {
         }
         _state.update { it.copy(applying = it.applying + back) }
         sendFrame(cmd.first, cmd.second, "UI")
+        retried.remove(back)
+        awaitReadBack(back, update, 200)
+    }
+
+    /** Read-backs that already got their one second chance. */
+    private val retried = ConcurrentHashMap.newKeySet<Int>()
+
+    private fun awaitReadBack(back: Int, expect: (EarbudState) -> EarbudState, after: Long) {
         readBacks.remove(back)?.first?.cancel()
+        _state.update { it.copy(applying = it.applying + back) }
         readBacks[back] = scope.launch {
-            delay(200)
+            delay(after)
             sendFrame(back, ByteArray(0), "Zurücklesen")
             delay(3_000)
             readBacks.remove(back)
+            retried.remove(back)
             _state.update {
                 it.copy(applying = it.applying - back, error = if (link.isOpen) "Die Earbuds haben die Änderung nicht bestätigt." else it.error)
             }
-        } to update
+        } to expect
     }
 
     fun disconnect(reason: String = "Getrennt.", byUser: Boolean = true) {

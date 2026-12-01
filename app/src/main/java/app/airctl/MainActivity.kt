@@ -37,6 +37,9 @@ import app.airctl.ui.BatteryTab
 import app.airctl.ui.MoreTab
 import app.airctl.ui.OverviewTab
 import app.airctl.ui.StatusHeader
+import app.airctl.ui.ErrorOverlay
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Box
 import app.airctl.ui.Tab
 
 class MainActivity : ComponentActivity() {
@@ -72,6 +75,7 @@ class MainActivity : ComponentActivity() {
                 var debug by rememberSaveable { mutableStateOf(false) }
                 // Back leaves the debug console first, then goes to the overview, then out of the app
                 BackHandler(enabled = debug || tab != Tab.Overview) { if (debug) debug = false else tab = Tab.Overview }
+                Box(Modifier.fillMaxSize()) {
                 Scaffold(
                     Modifier.fillMaxSize(),
                     topBar = {
@@ -108,6 +112,8 @@ class MainActivity : ComponentActivity() {
                         tab == Tab.Battery -> BatteryTab(state, vm, inner)
                         else -> MoreTab(state, vm, inner, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })
                     }
+                }
+                ErrorOverlay(state, vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())
                 }
             }
         }

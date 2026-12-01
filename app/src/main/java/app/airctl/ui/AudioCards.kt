@@ -77,33 +77,28 @@ import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
 @Composable
-internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) =
-    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { AncControls(e, enabled, onSet, onOff) } }
+internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, plain: Boolean = false) =
+    if (plain) Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { AncControls(e, enabled, onSet) }
+    // The mode buttons explain themselves; only the card among other cards (Audio tab) keeps a heading
+    else SectionCard("Geräuschsteuerung") { AncControls(e, enabled, onSet) }
 
-/** Five modes in one row ("0 %" = ANC at strength 0, the earbuds have no off mode); strength slider below in a fixed-height area. */
+/**
+ * Four modes in one row. The ANC button shows the strength and opens [AncSheet] (on choosing ANC and on a second tap),
+ * so no fixed slider area sits below. Min (strength 0) is the stand-in for the missing off mode.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) {
-    val modes = listOf(ZERO to "0 %") + Codes.ancModes.entries.map { it.key to if (it.key == Codes.ANC_ON) "ANC" else it.value }
+internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) {
+    val modes = Codes.ancModes.entries.map { it.key to if (it.key == Codes.ANC_ON) "ANC" else it.value }
     val anc = e.anc
-    val off = anc?.off == true
-    Text("Geräuschsteuerung", style = MaterialTheme.typography.titleMedium)
+    val ancOn = anc?.mode == Codes.ANC_ON
+    var sheet by remember { mutableStateOf(false) }
     // Expressive connected button group: the chosen mode rounds out and the pressed one springs (MotionScheme.expressive)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-    ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween), modifier = Modifier.fillMaxWidth()) {
         modes.forEachIndexed { i, (code, label) ->
-            val checked = if (code == ZERO) off else !off && anc?.mode == code
             ToggleButton(
-                checked = checked,
-                onCheckedChange = {
-                    when (code) {
-                        ZERO -> onOff(true)
-                        Codes.ANC_ON -> onSet(code, anc?.level?.takeIf { anc.mode == code && !off } ?: 100)
-                        else -> onSet(code, 100)
-                    }
-                },
+                checked = anc?.mode == code,
+                onCheckedChange = { if (code == Codes.ANC_ON) { if (!ancOn) onSet(code, 100); sheet = true } else onSet(code, 100) },
                 enabled = enabled,
                 shapes = when (i) {
                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
@@ -111,11 +106,12 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(if (code == Codes.ANC_TRANSPARENT) 1.6f else 1f).semantics { role = Role.RadioButton },
+                modifier = Modifier.weight(if (code == Codes.ANC_TRANSPARENT || (code == Codes.ANC_ON && ancOn)) 1.5f else 1f)
+                    .semantics { role = Role.RadioButton },
             ) {
-                // Five buttons: shrink the text instead of clipping "Transparenz"
+                // Shrink the text instead of clipping "Transparenz"
                 BasicText(
-                    label,
+                    if (code == Codes.ANC_ON && ancOn) "ANC ${ancLevelText(anc!!.level)}" else label,
                     maxLines = 1,
                     style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
                     autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
@@ -123,36 +119,8 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
             }
         }
     }
-    // Same height for every mode, so switching does not move the cards below (PRD)
-    Column(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(top = 12.dp)) {
-        if (anc?.mode == Codes.ANC_ON && !off) {
-            // Local value while dragging; the command goes out once on release. 0 is its own mode, so the slider starts at 1.
-            var level by remember(anc.level) { mutableFloatStateOf(anc.level.toFloat()) }
-            Text("Stärke ${level.toInt()} %", style = MaterialTheme.typography.labelMedium)
-            Slider(
-                value = level,
-                onValueChange = { level = it },
-                onValueChangeFinished = { onSet(Codes.ANC_ON, level.toInt()) },
-                valueRange = 1f..100f,
-                enabled = enabled,
-                modifier = Modifier.semantics { contentDescription = "ANC-Stärke" },
-            )
-        } else {
-            Text(
-                when {
-                    off -> "0 % Geräuschreduzierung. Einen echten Aus-Modus haben die AIR+ 3 nicht."
-                    !enabled -> "Verbinde die Earbuds, um den Modus zu ändern."
-                    else -> "Die Stärke lässt sich nur im Modus ANC einstellen."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    if (sheet && ancOn && enabled) AncSheet(anc!!.level, onSet = { onSet(Codes.ANC_ON, it) }, onDismiss = { sheet = false })
 }
-
-/** Pseudo mode code for the "0 %" segment (sent as ANC at strength 0). */
-private const val ZERO = -1
 
 @Composable
 internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard("Klang") {

@@ -5,8 +5,10 @@ import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.animation.core.animateFloatAsState
 import app.airctl.protocol.LowBattery
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.animation.Crossfade
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import app.airctl.Earbuds
 import app.airctl.UiState
@@ -95,26 +97,29 @@ private fun BatteryContent(e: EarbudState, caseReading: CaseReading?, enabled: B
     // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
     val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
     if (hero != 0) {
-        // Box stays still and centred; only the picture crossfades when the wear state changes
-        Box(Modifier.fillMaxWidth().height(128.dp).padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-            Crossfade(hero, label = "hero", modifier = Modifier.fillMaxSize()) { id ->
-                Image(
-                    painterResource(id),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    alignment = Alignment.Center,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+        // The vendor pictures place the case off-centre when one bud is out; shift each so the case stays in the
+        // middle, above the case column, and the loose bud sits towards its own side
+        val shift = heroShift[e.heroImage(enabled)] ?: 0f
+        // No crossfade: two half-transparent pictures make the moving bud flicker; the case stays put, so a plain swap is calm
+        Box(Modifier.fillMaxWidth().height(156.dp).padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+            Image(
+                painterResource(hero),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxHeight().aspectRatio(932f / 720f).graphicsLayer { translationX = shift * size.width },
+            )
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Without a connection the buds' values say nothing: "getrennt" instead of a bare dash
         BatteryValue("Links", e.left.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.leftStatus?.label else "getrennt", stale = !enabled)
-        BatteryValue("Rechts", e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.label else "getrennt", stale = !enabled)
         CaseValue(e, caseReading, enabled, Modifier.weight(1f))
+        BatteryValue("Rechts", e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.label else "getrennt", stale = !enabled)
     }
 }
+
+/** Horizontal shift (share of picture width) that centres the case; measured on the 932×720 vendor pictures. */
+private val heroShift = mapOf("lincase" to 0.139f, "lincaseclose" to 0.139f, "rincase" to -0.139f, "rincaseclose" to -0.139f)
 
 /** Resource id of an optional manufacturer image in the earbuds' colour (0 if this build has none). */
 @Composable

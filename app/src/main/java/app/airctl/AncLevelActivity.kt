@@ -74,7 +74,7 @@ class AncLevelActivity : ComponentActivity() {
                         }
                         Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
                             if (state.connected) {
-                                AncControls(e, true, earbuds::setAnc, earbuds::setOff)
+                                AncControls(e, true, earbuds::setAnc)
                             } else {
                                 Button(onClick = ::openApp) { Text("App öffnen") }
                             }

@@ -69,7 +69,7 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
     TabColumn(contentPadding) {
         item { BatteryCard(e, state.caseReading, on) }
         // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
-        if (on) item { AncCard(e, on, vm::setAnc, vm::setOff) }
+        if (on) item { AncCard(e, on, vm::setAnc, plain = true) }
         if (on && e.eqPreset != null) item { PresetRow(e, on, vm::setEq) }
         if (on && e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
     }
@@ -83,7 +83,7 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     val on = state.connected
     TabColumn(contentPadding) {
-        item { AncCard(e, on, vm::setAnc, vm::setOff) }
+        item { AncCard(e, on, vm::setAnc) }
         item { EqCard(e, on, vm::setEq, vm::setEqCustom) }
         if (e.gestures.isNotEmpty()) item { TouchCard(e, on, 0x01A1 in state.applying, vm::setGesture) }
     }
