@@ -126,7 +126,7 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
                 Box(Modifier.size(8.dp).background(colors[i], CircleShape))
                 Text(name, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp, end = 12.dp))
             }
-            Box(Modifier.size(width = 12.dp, height = 8.dp).background(colors[0].copy(alpha = CHARGE_ALPHA)))
+            Box(Modifier.size(width = 12.dp, height = 6.dp).background(colors[0].copy(alpha = CHARGE_ALPHA), CircleShape))
             Text("lädt", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp))
         }
         for (line in summary(all, e.left, e.right)) {
@@ -141,7 +141,7 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
     )
 }
 
-private const val CHARGE_ALPHA = 0.14f
+private const val CHARGE_ALPHA = 0.55f
 /** Charging intervals closer than this become one band. */
 private const val MERGE_MS = 10L * 60 * 1000
 
@@ -210,10 +210,12 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>,
             val last = bands.lastOrNull()
             if (last != null && s.time - last[1] <= MERGE_MS) last[1] = maxOf(last[1], until) else bands += longArrayOf(s.time, until)
         }
+        // Drawn as a strip on the time axis, not full height: short phases otherwise look like stray vertical bars
         val minBand = 4.dp.toPx()
+        val strip = 6.dp.toPx()
         for ((from, until) in bands.map { it[0] to it[1] }) {
             val bw = maxOf(x(until) - x(from), minBand)
-            drawRoundRect(colors[0].copy(alpha = CHARGE_ALPHA), Offset(x(from), 0f), Size(bw, bottom), CornerRadius(2.dp.toPx()))
+            drawRoundRect(colors[0].copy(alpha = CHARGE_ALPHA), Offset(x(from), bottom - strip), Size(bw, strip), CornerRadius(strip / 2))
         }
         // Case first and quiet (thin, dashed), so the two buds stay on top and readable
         for (i in listOf(2, 0, 1)) {
@@ -221,7 +223,8 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>,
             val path = Path()
             var prev: BatterySample? = null
             for (s in samples) {
-                val b = pick(s)
+                // Older history may hold the 0 % glitch frame (see EarbudState 0x0303): not a real bud value
+                val b = pick(s)?.takeIf { i == 2 || it.percent > 0 }
                 if (b == null) { prev = null; continue }
                 val old = prev
                 // Values are only stored on change, so hold the old level until the new one (step line)

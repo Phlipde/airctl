@@ -37,7 +37,16 @@ data class EarbudState(
         if (p.type != Gaia.Type.RESPONSE && p.type != Gaia.Type.NOTIFICATION) return this
         val b = p.payload.map { it.u() }
         return when (p.v2) {
-            0x0303 -> if (b.size == 3) copy(left = Battery.of(b[0]), right = Battery.of(b[1]), case = Battery.of(b[2])) else this
+            // A running bud cannot report 0 % (it would be off). S25 2026-12-01: "00 64 00" between 100 % frames, case
+            // 0 % in the same frame: the whole frame is a glitch for the bud and the case, keep the previous values
+            0x0303 -> if (b.size == 3) {
+                val glitch = b[0] and 0x7F == 0 || b[1] and 0x7F == 0
+                copy(
+                    left = if (b[0] and 0x7F == 0) left else Battery.of(b[0]),
+                    right = if (b[1] and 0x7F == 0) right else Battery.of(b[1]),
+                    case = if (glitch) case else Battery.of(b[2]),
+                )
+            } else this
             0x01A0, 0x03F7 -> if (b.size >= 4) copy(anc = Anc(b[0], b[3])) else this
             // AIR+ 3: `preset bass treble ?? ??`, bass/treble signed
             0x0184 -> if (b.size >= 3) copy(eqPreset = b[0], eqCustom = b[1].toByte().toInt() to b[2].toByte().toInt())

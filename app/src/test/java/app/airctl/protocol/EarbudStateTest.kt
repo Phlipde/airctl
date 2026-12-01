@@ -13,6 +13,10 @@ class EarbudStateTest {
         assertEquals(Battery(100, true), s.left)
         assertEquals(Battery(100, false), s.right)
         assertEquals(Battery(50, false), s.case)
+        // S25 2026-12-01: "00 64 00" glitch between real frames keeps the previous bud and case values
+        val g = state("FF 03 00 03 03 4B 61 03 E4 64 5A", "FF 03 00 03 03 4B 61 03 00 64 00")
+        assertEquals(Battery(100, true), g.left)
+        assertEquals(Battery(90, false), g.case)
     }
 
     @Test fun ancFromResponseAndNotification() {
