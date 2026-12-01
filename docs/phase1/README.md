@@ -4,7 +4,7 @@ Checkliste aus `docs/prd/11-roadmap-tests-fragen.md`.
 
 - [x] Vier Bottom-Tabs (`ui/Tabs.kt`, `MainActivity`) – am S25 geprüft
 - [x] Übersicht: Verbindung → Akku → Geräuschsteuerung → Multipoint-Karte
-- [ ] Multipoint-Bottom-Sheet (Karte öffnet vorerst den Tab „Mehr“)
+- [x] Multipoint-Bottom-Sheet (`ui/MultipointSheet.kt`): halbe Höhe, hochziehbar, aktive + gekoppelte Geräte, „Verbinden“, „Alle Geräte verwalten“ → Mehr; **Gerätetest offen**
 - [x] Audio: Modi, Presets, Gesten
 - [x] Akku: Status, Verlauf, optimiertes Laden
 - [x] Mehr: Geräte, Pflege, Hintergrund, Geräteinfo; Debug-Konsole als Unterseite (Zurück → Mehr)

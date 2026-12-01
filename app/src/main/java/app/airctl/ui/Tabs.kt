@@ -17,6 +17,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -57,10 +61,14 @@ private fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() -
 fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOpenDevices: () -> Unit) {
     val e = state.earbuds
     val on = state.connected
+    var sheet by rememberSaveable { mutableStateOf(false) }
     TabColumn(contentPadding) {
         item { BatteryCard(e, state.caseReading, on, vm::refreshBattery) }
         item { AncCard(e, on, vm::setAnc, vm::setOff) }
-        if (e.devices.isNotEmpty()) item { MultipointCard(state, onOpenDevices) }
+        if (e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
+    }
+    if (sheet && e.devices.isNotEmpty()) {
+        MultipointSheet(state, vm::switchDevice, onManage = { sheet = false; onOpenDevices() }, onDismiss = { sheet = false })
     }
 }
 
@@ -122,7 +130,7 @@ private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
                 Text("${connected.size}/${devices.size} verbunden", style = MaterialTheme.typography.labelMedium)
             }
             for (d in connected) Text(d.name + if (d.state and 0x04 != 0) " · aktiv" else "", style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = onOpen) { Text("Geräte verwalten") }
+            TextButton(onClick = onOpen) { Text("Geräte anzeigen") }
         }
     }
 }
