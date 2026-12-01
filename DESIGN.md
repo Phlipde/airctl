@@ -85,7 +85,7 @@ AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, eine
 Die App darf warm sein, und Material liefert die Mittel dafür. Gefüllte Container, ausdrucksstärkere Formen, Tonflächen, sanfte Bewegung und dezente Dekoration sind willkommen, solange sie aus Material 3 kommen und die Bedienung nicht verdrängen. Die Mitte bildet die Produktansicht der Earbuds in ihrer echten Farbe (nur im lokalen Build, siehe Don'ts). Erklärungen bleiben leise: klein und gedämpft, oder sie erscheinen erst, wenn sie gebraucht werden. Zahlen und Bedienung stehen vorn.
 
 **Key Characteristics:**
-- Material 3 mit Dynamic Color als Farbquelle für die Oberfläche
+- Material 3 Expressive (`MaterialExpressiveTheme`, `MotionScheme.expressive()`) mit Dynamic Color als Farbquelle
 - Wärme über Material-Mittel: Container, Formen, Tonflächen, dezente Bewegung
 - Produktbild der Earbuds in echter Farbe als Mitte der Übersicht
 - Vier Tabs, je Tab eine Spalte aus wenigen Karten
@@ -153,14 +153,14 @@ Heute nutzt die App die Standard-Formen von Material 3. Ausdrucksstärkere Mater
 - **Segmentknöpfe und Knöpfe:** vollständig rund (Pill).
 - **Bottom Sheets und Dialoge:** 28 dp oben.
 
-Die einzigen eigenen Formen sind Kreise: der LED-Punkt und die Legendenpunkte im Diagramm.
+Das Produktbild steht auf einer ruhenden `MaterialShapes.Cookie9Sided`-Form (120 dp, `primaryContainer` 55 %), zentriert in einem festen 128-dp-Rahmen; nur das Bild blendet über. Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
 
 ## Components
 
-### Segmentierte Auswahl (Geräuschsteuerung, Zeitraum)
+### Verbundene Knopfgruppe (Geräuschsteuerung)
 - **Charakter:** die zentrale Bedienung, ein Tipp pro Wechsel.
-- **Form:** Material-Segmentknopf, Pill, 5 Segmente („0 %“, Transparenz, ANC, Auto, Sport), ohne Häkchen. Der Text schrumpft bis 9 sp, statt abgeschnitten zu werden, „Transparenz“ bekommt das 1,6-fache Gewicht.
-- **Zustand:** Das ausgewählte Segment hat den Material-Container in `secondaryContainer`. Während des Zurücklesens zeigt die Statuszeile „Wird angewendet …“, nicht das Segment.
+- **Form:** Expressive-`ToggleButton`s mit verbundenen Formen (`ButtonGroupDefaults.connected*ButtonShapes`), 5 Knöpfe („0 %“, Transparenz, ANC, Auto, Sport); der gewählte wird zur gefüllten Pille, der gedrückte federt. Der Text schrumpft bis 9 sp, statt abgeschnitten zu werden, „Transparenz“ bekommt das 1,6-fache Gewicht.
+- **Zustand:** Der gewählte Knopf ist gefüllt in `primary`. Der Zeitraum im Akkuverlauf bleibt eine Segmentleiste. Während des Zurücklesens zeigt die Statuszeile „Wird angewendet …“, nicht das Segment.
 
 ### Karten
 - **Ecken:** 12 dp. **Fläche:** Standard-Karten-Container. **Innenabstand:** 16 dp. **Titel:** Title Medium, 8 dp Abstand nach unten.

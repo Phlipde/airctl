@@ -1,5 +1,8 @@
 package app.airctl.ui
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.animation.Crossfade
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,22 +81,26 @@ import app.airctl.protocol.meshHours
 import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, onRefresh: () -> Unit, showImage: Boolean = true) = SectionCard(if (showImage) null else "Akku") {
     // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed); on the
     // overview the picture is the heading, so the card has no title
     val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
     if (hero != 0) {
-        // Fixed box, centred and Fit: case open/closed and bud-in/out pictures differ in shape, but never move the
-        // values below or shift sideways; a crossfade instead of a hard swap when the wear state changes
-        Crossfade(hero, label = "hero", modifier = Modifier.fillMaxWidth().height(128.dp).padding(bottom = 8.dp)) { id ->
-            Image(
-                painterResource(id),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                alignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize(),
-            )
+        // A soft Material shape in the container colour carries the picture (DESIGN.md: warmth through Material
+        // means). Shape and box stay still and centred; only the picture crossfades when the wear state changes
+        Box(Modifier.fillMaxWidth().height(128.dp).padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(120.dp).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f), MaterialShapes.Cookie9Sided.toShape()))
+            Crossfade(hero, label = "hero", modifier = Modifier.fillMaxSize()) { id ->
+                Image(
+                    painterResource(id),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {

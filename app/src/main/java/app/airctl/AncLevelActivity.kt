@@ -41,10 +41,9 @@ class AncLevelActivity : ComponentActivity() {
         earbuds.refresh()
         setContent {
             val ctx = LocalContext.current
-            val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
             val state by earbuds.state.collectAsStateWithLifecycle()
             val e = state.earbuds
-            MaterialTheme(colorScheme = scheme) {
+            app.airctl.ui.AirTheme {
                 ModalBottomSheet(
                     onDismissRequest = ::finish,
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

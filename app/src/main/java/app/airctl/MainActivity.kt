@@ -49,7 +49,6 @@ class MainActivity : ComponentActivity() {
         if (vm.state.value.background) EarbudsService.start(this)
         setContent {
             val ctx = LocalContext.current
-            val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
             val state by vm.state.collectAsStateWithLifecycle()
             val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refresh() }
             // Visible battery notification needs the permission; the service itself runs without it
@@ -68,7 +67,7 @@ class MainActivity : ComponentActivity() {
                 vm.refresh()
                 onPauseOrDispose { }
             }
-            MaterialTheme(colorScheme = scheme) {
+            app.airctl.ui.AirTheme {
                 var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
                 var debug by rememberSaveable { mutableStateOf(false) }
                 // Back leaves the debug console first, then goes to the overview, then out of the app

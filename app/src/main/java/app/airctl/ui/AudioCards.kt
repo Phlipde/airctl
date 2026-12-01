@@ -1,5 +1,9 @@
 package app.airctl.ui
 
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ToggleButton
+import androidx.compose.ui.semantics.role
 import app.airctl.Earbuds
 import app.airctl.UiState
 import android.content.Intent
@@ -77,37 +81,45 @@ internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit
     Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { AncControls(e, enabled, onSet, onOff) } }
 
 /** Five modes in one row ("0 %" = ANC at strength 0, the earbuds have no off mode); strength slider below in a fixed-height area. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, onOff: (Boolean) -> Unit) {
     val modes = listOf(ZERO to "0 %") + Codes.ancModes.entries.map { it.key to if (it.key == Codes.ANC_ON) "ANC" else it.value }
     val anc = e.anc
     val off = anc?.off == true
     Text("Geräuschsteuerung", style = MaterialTheme.typography.titleMedium)
-    Row(Modifier.padding(top = 8.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            modes.forEachIndexed { i, (code, label) ->
-                SegmentedButton(
-                    selected = if (code == ZERO) off else !off && anc?.mode == code,
-                    onClick = {
-                        when (code) {
-                            ZERO -> onOff(true)
-                            Codes.ANC_ON -> onSet(code, anc?.level?.takeIf { anc.mode == code && !off } ?: 100)
-                            else -> onSet(code, 100)
-                        }
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                    enabled = enabled,
-                    modifier = Modifier.weight(if (code == Codes.ANC_TRANSPARENT) 1.6f else 1f),
-                    icon = {}, // no check mark: "Transparenz" must fit on one line
-                ) {
-                    // Five segments: shrink the text instead of clipping "Transparenz"
-                    BasicText(
-                        label,
-                        maxLines = 1,
-                        style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
-                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
-                    )
-                }
+    // Expressive connected button group: the chosen mode rounds out and the pressed one springs (MotionScheme.expressive)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    ) {
+        modes.forEachIndexed { i, (code, label) ->
+            val checked = if (code == ZERO) off else !off && anc?.mode == code
+            ToggleButton(
+                checked = checked,
+                onCheckedChange = {
+                    when (code) {
+                        ZERO -> onOff(true)
+                        Codes.ANC_ON -> onSet(code, anc?.level?.takeIf { anc.mode == code && !off } ?: 100)
+                        else -> onSet(code, 100)
+                    }
+                },
+                enabled = enabled,
+                shapes = when (i) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    modes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                contentPadding = PaddingValues(horizontal = 4.dp),
+                modifier = Modifier.weight(if (code == Codes.ANC_TRANSPARENT) 1.6f else 1f).semantics { role = Role.RadioButton },
+            ) {
+                // Five buttons: shrink the text instead of clipping "Transparenz"
+                BasicText(
+                    label,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
+                )
             }
         }
     }

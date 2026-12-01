@@ -7,7 +7,8 @@ import app.airctl.transport.label
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /** Error, permission and connection controls shared by both tabs. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp)) {
@@ -69,7 +71,7 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
                 state.connected -> OutlinedButton(onClick = { vm.disconnect() }) { Text("Trennen") }
                 // The status line already says "Verbinde …"; a spinner instead of a second, disabled label
                 state.busy -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                    LoadingIndicator(Modifier.size(40.dp))
                 }
                 else -> Button(onClick = vm::connect, enabled = state.selected != null) { Text("Verbinden") }
             }
