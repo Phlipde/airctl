@@ -10,6 +10,8 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `AirApp.kt` -- Collector: Widget-Update, Akku-Verlauf (`files/battery.csv`), Earbud-Farbe in Prefs; `vendorImage()` Helfer
 - `transport/Link.kt` -- Verbindungs-Zustandsmaschine ohne Android (Disconnected/Connecting/Checking/Connected/Failed, Retries, 8-s-Prüfung), getestet in `LinkTest`
 - UI: `MainActivity` (Scaffold, `StatusHeader` + 4 Tabs in `ui/Tabs.kt`), Karten nach Thema in `ui/AudioCards.kt`, `BatteryCards.kt`, `DeviceCards.kt`, `MultipointSheet.kt`, `ui/BatteryStatsCard.kt`, `AncLevelActivity` (Kachel-Langdruck, Bottom Sheet), `BatteryWidget` (RemoteViews je Größe)
+- Design: `PRODUCT.md` + `DESIGN.md` (+ `.impeccable/design.json`, Kritiken in `.impeccable/critique/`) über `/impeccable`; `ui/Theme.kt` `AirTheme` = Material 3 Expressive + Dynamic Color bzw. MaterialKolor (Earbud-Farbe)
+- Akkudiagramm: `ui/BatteryChart.kt` (Vico 3.4.0, eigener Stufen-Interpolator + Lade-`Decoration`), Daten in `ChartData.kt` (getestet); `ui/SettingRow.kt` = Einzeiler mit aufklappbarer Erklärung
 - `app/src/vendor/res` -- Herstellerbilder, **nur lokal, gitignored**; per `getIdentifier("vendor_air3_[farbe_]teil")` geladen, Fallback 0
 
 ### Commands
@@ -22,6 +24,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `"/c/Program Files/kdenlive/bin/ffmpeg.exe"` -- Bilder/WebP ansehen, Kontaktbögen, Icon-Vorschau (kein PIL installiert)
 - `SDK=~/Documents/Projects/android-sdk; "$SDK/emulator/emulator.exe" -avd airctl_test -no-snapshot-save -no-boot-anim &` -- Emulator starten (AVD `airctl_test`, API 37 google_apis x86_64, WHPX, Boot ~55 s)
 - `until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done` -- warten bis gebootet; danach `adb -s emulator-5554 install -r <apk>` + `shell am start -n app.airctl/.MainActivity`; beenden: `adb -s emulator-5554 emu kill`
+- `curl -s https://repo1.maven.org/maven2/<group/path>/<artifact>/maven-metadata.xml` -- aktuelle Bibliotheksversion; API per `-sources.jar` (Maven) bzw. `javap` auf `classes.jar` im Gradle-Cache-AAR prüfen statt raten
 
 ### Gotchas
 
@@ -42,6 +45,9 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Coroutine-Tests ohne coroutines-test: Zustands-Collector in `runBlocking` endet nie → `coroutineContext.cancelChildren()` am Ende; StateFlow verschluckt Zwischenzustände (Checking) → nicht auf jeden Zwischenschritt asserten
 - Kurze UI-Zustände (< 0,5 s, z. B. „Wird angewendet“) erwischt `uiautomator dump` nicht → Endzustand prüfen
 - Python per Bash-Heredoc: Skript in Datei schreiben statt inline; `\r` im Heredoc-Python-String wird echtes CR
+- Earbuds senden gelegentlich einen Akku-Frame `00 64 00` (ein Bud 0 %, Case 0 %) zwischen echten Werten → verworfen (Parser `0x0303` + `ChartData`); Trage-Status hinkt dem „lädt“-Flag Sekunden hinterher („draußen · lädt“)
+- Vico kennt keine Lücken in einer Serie und keine x-Bereich-Bänder → je Linienstück eine Serie (eindeutiger `key`), Laden als eigene `Decoration`; Expressive-APIs brauchen `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`
+- adb-Tap per Text trifft oft das Falsche (Kartentitel „Akku“ statt Tab) → Bottom-Nav am S25 per Koordinate: x 126/402/675/954, y 2223
 
 ### Patterns
 
@@ -62,6 +68,8 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
 - Anzeige nach Zurücklesen statt optimistisch (PRD 6.2): Abweichung → „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
 - Zielgruppe auch andere AIR+ 3-Besitzer, UI Deutsch + Englisch (2026-12-01; Texte noch fest Deutsch → in `strings.xml` auslagern); Produktkontext für Design-Arbeit in `PRODUCT.md`
+- Bibliotheken (2026-12-01): Vico für das Diagramm trotz Eigenbau-Teilen (Nutzerwunsch, Zoom/Marke); MaterialKolor als Schalter „Farben der Earbuds“ (Standard aus); FileKit (nur KMP-Nutzen) und Room (11 KB CSV) abgelehnt
+- Debug-Konsole nur nach 7× Tippen auf die Firmware-Zeile (`Prefs.DEV_MODE`); Erklärtexte eingeklappt hinter „i“
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
 
@@ -76,3 +84,4 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-12-01: [Architecture] PRD in `docs/prd/` aufgeteilt; Phase 0 (Lesetest S25, Fragen) + Phase 1 (Tabs, `Link`, Case-Zeitstempel, Multipoint-Sheet, Statuszeile, Zurücklesen) umgesetzt; S25-Test der Phase-1-Punkte offen
 - 2026-12-01: [Architecture] Phase 2–4: lokale Gerätedaten `protocol/DeviceMeta`, Export `protocol/AppConfig` (`airctl-config 1`), `protocol/Diagnostics` (blendet Frames mit Seriennummer/Geräteliste aus), `LowBattery`, `AutoRule` (Regeln mit sichtbarem Auslöser), `DischargeLog` (`files/discharges.csv`, unbegrenzt) für Akku-Alterung
 - 2026-12-01: [Decisions] Kein Suchton-/Multipoint-Prioritäts-Befehl in der Hersteller-App → entfallen; Tasker/Home Assistant vom Nutzer nicht gewählt; eigene Audio-Profile LATER
+- 2026-12-01: [Decisions] impeccable init/document/critique (28/40) → harden, distill, clarify, Material 3 Expressive, Vico-Diagramm, MaterialKolor; Design-Inspiration des Nutzers abgeglichen (Codec nicht verfügbar, Firmware-Update bleibt ausgeschlossen)
