@@ -1,14 +1,15 @@
 # AIR+ Control – Projektnotizen für Agenten
 
 Android-App (Kotlin, Compose, Material 3) zur Steuerung von Libratone AIR+ 3 ohne Hersteller-App. Paket `app.airctl`.
-Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
+Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`, Phasen-Checklisten `docs/phase0/`, `docs/phase1/`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
 
 ### Architecture
 
 - `protocol/` -- reines Kotlin, testbar: `Gaia.kt` (Frames, `BLOCKED`), `EarbudState.kt` (Parser `apply`, `Codes`, `Setters`), `Commands.kt` (Debug-Presets, `Decoder`)
 - `Earbuds.kt` -- eine RFCOMM-Verbindung für die ganze App (Activity, Service, Kachel, Widget); `UiState` als StateFlow
 - `AirApp.kt` -- Collector: Widget-Update, Akku-Verlauf (`files/battery.csv`), Earbud-Farbe in Prefs; `vendorImage()` Helfer
-- UI: `ui/ControlScreen.kt` (Karten), `ui/BatteryStatsCard.kt`, `AncLevelActivity` (Kachel-Langdruck, Bottom Sheet), `BatteryWidget` (RemoteViews je Größe)
+- `transport/Link.kt` -- Verbindungs-Zustandsmaschine ohne Android (Disconnected/Connecting/Checking/Connected/Failed, Retries, 8-s-Prüfung), getestet in `LinkTest`
+- UI: `MainActivity` (Scaffold, `StatusHeader` + 4 Tabs in `ui/Tabs.kt`), Karten nach Thema in `ui/AudioCards.kt`, `BatteryCards.kt`, `DeviceCards.kt`, `MultipointSheet.kt`, `ui/BatteryStatsCard.kt`, `AncLevelActivity` (Kachel-Langdruck, Bottom Sheet), `BatteryWidget` (RemoteViews je Größe)
 - `app/src/vendor/res` -- Herstellerbilder, **nur lokal, gitignored**; per `getIdentifier("vendor_air3_[farbe_]teil")` geladen, Fallback 0
 
 ### Commands
@@ -38,6 +39,10 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 ` im Kotlin-String gehen schief → Edit-Tool nutzen
 - Ressourcen in einem Source-Set dürfen sich nicht doppeln → `src/vendor/res` hängt an `debug`/`release`, damit es `main` überschreiben kann (App-Icon)
 - Emulator: immer `adb -s <serial>` (Handy evtl. parallel); `sdkmanager.bat` in Git Bash trennt Paketnamen am `;` → `--package_file=<datei>`; „System UI reagiert nicht“ nach Boot → Warten, App neu starten; Aufnahme spielt Multipoint-Zurücklesen (`0x0362`) nicht ab
+- Case-Akku: Earbuds melden alten Case-Wert weiter, solange beide Buds draußen sind → nur „aktuell“ mit Bud im Case oder bei Deckel-Frame `0x030A`/`0x03D4` (`EarbudState.caseLive`, `CaseReading`)
+- Coroutine-Tests ohne coroutines-test: Zustands-Collector in `runBlocking` endet nie → `coroutineContext.cancelChildren()` am Ende; StateFlow verschluckt Zwischenzustände (Checking) → nicht auf jeden Zwischenschritt asserten
+- Kurze UI-Zustände (< 0,5 s, z. B. „Wird angewendet“) erwischt `uiautomator dump` nicht → Endzustand prüfen
+- Python per Bash-Heredoc: Skript in Datei schreiben statt inline; `\r` im Heredoc-Python-String wird echtes CR
 
 ### Patterns
 
@@ -56,6 +61,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ (`0x0104 0D bass treble`) ist bei AIR+ 3 unzuverlässig (Hersteller-App schickt BT-Geräten nur 1 Byte) → nur sichtbar, wenn Earbuds `0D` melden
 - ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
 - Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
+- Anzeige nach Zurücklesen statt optimistisch (PRD 6.2): Abweichung → „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
 
@@ -67,3 +73,4 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-11-30: [Architecture] Aufzeichnung + `ReplayTransport` für Emulator-Tests ohne Handy; Emulator selbst noch nicht installiert (Nutzer: kein Download)
 - 2026-11-30: [Patterns] Akku-Verlauf: `BatteryHistory.discharge` (Ausgleichsgerade, Stand einmal je Level, 100 %-Phase übersprungen) + `previousDischarge` (letzte fertige Entladung vor dem Laden); S25: links ~35 %/h als primärer Earbud
 - 2026-12-01: [Commands] Emulator eingerichtet; Phase 1 fertig (Multipoint-Sheet, Statuszeile, Zurücklesen statt optimistisch)
+- 2026-12-01: [Architecture] PRD in `docs/prd/` aufgeteilt; Phase 0 (Lesetest S25, Fragen) + Phase 1 (Tabs, `Link`, Case-Zeitstempel, Multipoint-Sheet, Statuszeile, Zurücklesen) umgesetzt; S25-Test der Phase-1-Punkte offen
