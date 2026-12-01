@@ -35,8 +35,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - SET/GET-Paar per Bit 7 (`0x0120`↔`0x01A0`) gilt nur im `0x01xx`-Block; bei `0x03xx` gemischt (`0x0361` SET, `0x0362` GET), `0x0105` ist SET (gesperrt), EQ-Liste = `GET 0x0305`
 - Akku: Pegel steigt oft 1 s vor dem „lädt“-Flag (7 → 18 → 18⚡); Werte springen mehrere % in Sekunden → Verbrauch per Ausgleichsgerade, ±2 % Rauschen
 - adb-UI-Tests: Layout verschiebt sich (Snackbar, nachgeladene Listen) → vor jedem Tap `uiautomator dump` und Bounds lesen; `KEYCODE_BACK` verlässt die App; Bildschirm sperrt → `adb shell svc power stayon usb` (danach `false`)
-- Gemischte CRLF/LF-Dateien: mehrzeilige sed/perl/python-Ersetzungen mit `
-` im Kotlin-String gehen schief → Edit-Tool nutzen
+- Gemischte CRLF/LF-Dateien: mehrzeilige sed/perl/python-Ersetzungen mit `\n` im Kotlin-String gehen schief → Edit-Tool nutzen
 - Ressourcen in einem Source-Set dürfen sich nicht doppeln → `src/vendor/res` hängt an `debug`/`release`, damit es `main` überschreiben kann (App-Icon)
 - Emulator: immer `adb -s <serial>` (Handy evtl. parallel); `sdkmanager.bat` in Git Bash trennt Paketnamen am `;` → `--package_file=<datei>`; „System UI reagiert nicht“ nach Boot → Warten, App neu starten; Aufnahme spielt Multipoint-Zurücklesen (`0x0362`) nicht ab
 - Case-Akku: Earbuds melden alten Case-Wert weiter, solange beide Buds draußen sind → nur „aktuell“ mit Bud im Case oder bei Deckel-Frame `0x030A`/`0x03D4` (`EarbudState.caseLive`, `CaseReading`)
