@@ -113,7 +113,7 @@ internal fun DiagnosticsButton(state: UiState, vm: Earbuds) {
             title = { Text("Diagnosebericht") },
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                    Text("Wird nur geteilt, wenn du es auswählst. MAC-Adressen sind gekürzt; Gerätenamen können enthalten sein.", style = MaterialTheme.typography.bodySmall)
+                    Text("Wird nur geteilt, wenn du es auswählst. MAC-Adressen sind gekürzt, Seriennummer und Geräteliste ausgeblendet.", style = MaterialTheme.typography.bodySmall)
                     Text(text, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), modifier = Modifier.padding(top = 8.dp))
                 }
             },
