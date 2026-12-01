@@ -147,7 +147,9 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
                         b.percent <= LowBattery.LOW && !b.charging -> MaterialTheme.colorScheme.error
                         else -> MaterialTheme.colorScheme.primary
                     },
-                    amplitude = { if (charging) 1f else 0f },
+                    // Calm: a low, slowly drifting ripple, not a full swing (DESIGN.md: ruhig, kein Gaming-Look)
+                    amplitude = { if (charging) 0.4f else 0f },
+                    waveSpeed = 10.dp,
                 )
             }
         }
