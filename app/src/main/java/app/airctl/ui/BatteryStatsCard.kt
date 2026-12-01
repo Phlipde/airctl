@@ -55,13 +55,14 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val HOUR = 3_600_000L
-private val RANGES = listOf("6 h" to 6 * HOUR, "24 h" to 24 * HOUR, "7 Tage" to 7 * 24 * HOUR)
+private val RANGES = listOf("6 h" to 6 * HOUR, "24 h" to 24 * HOUR, "7 Tage" to 7 * 24 * HOUR, "30 Tage" to 30 * 24 * HOUR)
 private val NAMES = listOf("Links", "Rechts", "Case")
 private val PICKS = listOf<(BatterySample) -> Battery?>({ it.left }, { it.right }, { it.case })
 private val zone = ZoneId.systemDefault()
 private val hm = DateTimeFormatter.ofPattern("HH:mm")
 private val dayHm = DateTimeFormatter.ofPattern("EE HH:mm", Locale.GERMAN)
 private val day = DateTimeFormatter.ofPattern("EE", Locale.GERMAN)
+private val date = DateTimeFormatter.ofPattern("d.M.")
 
 /** Battery history chart (touch to read values), per-bud drain / runtime, and the battery-saving query switch. */
 @Composable
@@ -178,11 +179,15 @@ private fun Chart(samples: List<BatterySample>, span: Long, colors: List<Color>,
         var tick = Instant.ofEpochMilli(start).atZone(zone).truncatedTo(if (step == 24 * HOUR) ChronoUnit.DAYS else ChronoUnit.HOURS)
         while (tick.toInstant().toEpochMilli() <= end) {
             val t = tick.toInstant().toEpochMilli()
+            // 30 days: a tick per day, but only Mondays get a (date) label, else they overlap
+            val month = span > 7 * 24 * HOUR
             if (t >= start && (step != 6 * HOUR || tick.hour % 6 == 0)) {
                 drawLine(grid, Offset(x(t), bottom), Offset(x(t), bottom + 3.dp.toPx()), 1.dp.toPx())
-                val label = measurer.measure(tick.format(if (step == 24 * HOUR) day else hm), labelStyle)
-                val lx = (x(t) - label.size.width / 2).coerceIn(left, size.width - label.size.width)
-                drawText(label, topLeft = Offset(lx, bottom + 3.dp.toPx()))
+                if (!month || tick.dayOfWeek == java.time.DayOfWeek.MONDAY) {
+                    val label = measurer.measure(tick.format(if (month) date else if (step == 24 * HOUR) day else hm), labelStyle)
+                    val lx = (x(t) - label.size.width / 2).coerceIn(left, size.width - label.size.width)
+                    drawText(label, topLeft = Offset(lx, bottom + 3.dp.toPx()))
+                }
             }
             tick = if (step == 24 * HOUR) tick.plusDays(1) else tick.plusHours(1)
         }
@@ -225,7 +230,11 @@ private fun summary(samples: List<BatterySample>, left: Battery?, right: Battery
         val charged = BatteryHistory.lastCharged(samples, pick)
         when {
             d != null -> {
-                val rest = now?.let { " · reicht noch ca. ${hours(it.percent / d.perHour)}" }.orEmpty()
+                // Range from the fit error, so a short or noisy discharge shows how rough the estimate is
+                val rest = now?.let { b ->
+                    val (lo, hi) = d.remaining(b.percent)
+                    " · reicht noch ca. ${hours(b.percent / d.perHour)} (${hours(lo)} – ${hi?.let(::hours) ?: "offen"})"
+                }.orEmpty()
                 "$name: ${rate(d.perHour)} seit ${when_(d.since)} (${d.fromPercent} %)$rest · voll ca. ${hours(100 / d.perHour)}"
             }
             prev != null -> (if (now?.charging == true) "$name lädt. " else "$name: ") +

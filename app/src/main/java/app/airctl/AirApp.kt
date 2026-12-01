@@ -10,6 +10,12 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import app.airctl.protocol.color
+import app.airctl.protocol.LowBattery
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
 
 class AirApp : Application() {
     private val lazyEarbuds = lazy {
@@ -25,6 +31,15 @@ class AirApp : Application() {
                     s.earbuds.color?.let { Prefs.of(this@AirApp).edit().putString(Prefs.COLOR, it).apply() }
                 }
             }
+            // Low battery: one notification per bud and discharge (own channel, can be turned off in Android settings)
+            MainScope().launch {
+                var warned = emptySet<String>()
+                e.state.filter { it.connected }.distinctUntilChangedBy { it.earbuds.left to it.earbuds.right }.collect { s ->
+                    val (now, next) = LowBattery.check(s.earbuds.left, s.earbuds.right, warned)
+                    warned = next
+                    if (now.isNotEmpty()) notifyLowBattery(now, s)
+                }
+            }
             // Battery history for the statistics card: every change while connected
             MainScope().launch(Dispatchers.IO) {
                 e.state.filter { it.connected }.distinctUntilChangedBy { Triple(it.earbuds.left, it.earbuds.right, it.earbuds.case.takeIf { _ -> it.earbuds.caseLive }) }
@@ -34,6 +49,24 @@ class AirApp : Application() {
     }
     val earbuds by lazyEarbuds
     val batteryHistory by lazy { BatteryHistory(File(filesDir, "battery.csv")) }
+    /** Silently skipped when notifications are not allowed (Android 13+ permission). */
+    private fun notifyLowBattery(sides: List<String>, s: UiState) {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!nm.areNotificationsEnabled()) return
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_LOW, "Akku fast leer", NotificationManager.IMPORTANCE_DEFAULT))
+        val text = sides.joinToString(" · ") { side -> "$side ${(if (side == "Links") s.earbuds.left else s.earbuds.right)?.percent} %" }
+        val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        nm.notify(
+            ID_LOW,
+            Notification.Builder(this, CHANNEL_LOW).setSmallIcon(R.drawable.ic_headset)
+                .setContentTitle("Earbud-Akku fast leer").setContentText(text).setContentIntent(open).setAutoCancel(true).build(),
+        )
+    }
+
+    private companion object {
+        const val CHANNEL_LOW = "low_battery"
+        const val ID_LOW = 2
+    }
 
     /** False until something in this process (activity, service, tile) used the connection. */
     val earbudsCreated get() = lazyEarbuds.isInitialized()

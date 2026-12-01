@@ -26,6 +26,12 @@ class BatteryHistoryTest {
         assertEquals(4.8, d.perHour, 0.01)
         assertEquals(h / 2, d.since)
         assertEquals(97, d.fromPercent)
+        // Fit error 0.28 %/h is below the 1 %-step floor over 1.5 h (0.67 %/h): 90 % lasts 14.7–26 h
+        assertEquals(1 / 1.5, d.perHourErr, 0.001)
+        val (lo, hi) = d.remaining(90)
+        assertEquals(14.67, lo, 0.01)
+        assertEquals(25.96, hi!!, 0.01)
+        assertNull(d.copy(perHourErr = 3.0).remaining(90).second) // slow end would be no drain: open range
         assertEquals(0L, BatteryHistory.lastCharged(list) { it.left }) // last reading with the charging flag
     }
 

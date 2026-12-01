@@ -70,7 +70,11 @@ class BatteryHistory(private val file: File) {
             if (hours < 0.5 || ys.first() - ys.last() < 3) return null
             val mx = xs.average(); val my = ys.average()
             val slope = xs.indices.sumOf { (xs[it] - mx) * (ys[it] - my) } / xs.sumOf { (it - mx) * (it - mx) }
-            return if (slope < 0) Discharge(-slope, t0, pts.first().second, pts.last().first, pts.last().second) else null
+            // Standard error of the slope, at least the 1 % reading step over the observed span
+            val ss = xs.indices.sumOf { val e = ys[it] - (my + slope * (xs[it] - mx)); e * e }
+            val se = kotlin.math.sqrt(ss / (xs.size - 2) / xs.sumOf { (it - mx) * (it - mx) })
+            val err = maxOf(se, 1.0 / hours)
+            return if (slope < 0) Discharge(-slope, t0, pts.first().second, pts.last().first, pts.last().second, err) else null
         }
 
         /** The discharge before the latest charging: shown while the current one is still too short. */
@@ -92,5 +96,9 @@ class BatteryHistory(private val file: File) {
     }
 }
 
-/** A discharge: [perHour] % per hour from [since] ([fromPercent]) to [until] ([toPercent]). */
-data class Discharge(val perHour: Double, val since: Long, val fromPercent: Int, val until: Long, val toPercent: Int)
+/** A discharge: [perHour] (± [perHourErr]) % per hour from [since] ([fromPercent]) to [until] ([toPercent]). */
+data class Discharge(val perHour: Double, val since: Long, val fromPercent: Int, val until: Long, val toPercent: Int, val perHourErr: Double = 0.0) {
+    /** Hours left at [percent] for the rate ± 2 errors; the upper end is null when the slow end is no drain at all. */
+    fun remaining(percent: Int): Pair<Double, Double?> =
+        percent / (perHour + 2 * perHourErr) to (perHour - 2 * perHourErr).takeIf { it > 0 }?.let { percent / it }
+}
