@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Widget colours from the phone's Material You palette (light), matching the app's surfaces and level bars -->
 <resources>
     <color name="widget_bg">@android:color/system_neutral1_50</color>
+    <color name="widget_inner">@android:color/system_neutral1_10</color>
     <color name="widget_title">@android:color/system_neutral1_900</color>
-    <color name="widget_text">@android:color/system_neutral1_700</color>
+    <color name="widget_text">@android:color/system_neutral2_700</color>
     <color name="widget_icon">@android:color/system_accent1_600</color>
+    <color name="widget_bar">@android:color/system_accent1_600</color>
+    <color name="widget_track">@android:color/system_accent2_100</color>
+    <color name="widget_stale">@android:color/system_neutral2_400</color>
+    <color name="widget_low">#B3261E</color>
+    <color name="widget_pill_bg">@android:color/system_accent2_100</color>
+    <color name="widget_pill_text">@android:color/system_accent2_900</color>
 </resources>

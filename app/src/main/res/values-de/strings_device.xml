@@ -54,6 +54,8 @@
     <string name="multipoint_active_connections">Aktive Verbindungen</string>
     <string name="multipoint_paired_devices">Gekoppelte Geräte</string>
     <string name="multipoint_manage">Alle Geräte verwalten ›</string>
+    <string name="multipoint_switching">Verbinde mit %1$s …</string>
+    <string name="multipoint_switching_drop">Verbinde mit %1$s … dafür trennen die Earbuds ein anderes Gerät</string>
 
     <!-- Config card -->
     <string name="config_ui_title">Einstellungen sichern</string>

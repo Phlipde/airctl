@@ -33,6 +33,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.clickable
 import app.airctl.protocol.PairedDevice
+import androidx.compose.ui.text.style.TextOverflow
 import app.airctl.protocol.DeviceMeta
 import app.airctl.protocol.DeviceType
 import app.airctl.protocol.shownName
@@ -137,6 +138,7 @@ internal fun DevicesCard(
             multi, onMultipoint, enabled,
         )
     }
+    SwitchHint(e.devices, meta, switching, Modifier.padding(vertical = 4.dp))
     for (d in e.devices) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -145,7 +147,7 @@ internal fun DevicesCard(
             Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = meta[d.mac]?.type?.let(res::deviceType), modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(d.shownName(meta))
+                Text(d.shownName(meta), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Colour alone says nothing to a screen reader: name it
                     val colorName = stringResource(ledColors[d.color]?.first ?: R.string.device_ui_led_unknown)
@@ -155,22 +157,12 @@ internal fun DevicesCard(
                             .semantics { contentDescription = colorDesc },
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(
-                        // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
-                        stringResource(when {
-                            switching == d.mac || d.state == 0x02 -> R.string.device_ui_status_connecting
-                            d.state and 0x03 != 0x03 -> R.string.device_ui_status_paired
-                            d.state and 0x04 != 0 -> R.string.device_ui_status_active
-                            else -> R.string.device_ui_status_connected
-                        }),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    DeviceStatus(d, switching)
                 }
             }
-            // Same action as "Verbinden" in the official app's device switcher (0x0345)
-            if (d.state and 0x03 != 0x03 && switching != d.mac && d.state != 0x02) {
-                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled && switching == null) { Text(stringResource(R.string.device_ui_connect)) }
+            // Same action as "Verbinden" in the official app's device switcher (0x0345); hidden while a switch runs
+            if (!d.isConnected && switching == null && d.state != 0x02) {
+                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled) { Text(stringResource(R.string.device_ui_connect)) }
             } else {
                 Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
             }

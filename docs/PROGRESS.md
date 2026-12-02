@@ -87,6 +87,8 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 Struktur und Verständlichkeit aus dem UX-Review 2026-12-02: „Mehr“ als Index mit Unterseiten, Status bei Optimiertem Laden, Akku-Kurzfassung, Bestätigung nach Änderungen, einheitliche Begriffe. Checkliste `docs/phase5/README.md`, Abgleich `docs/ux-review/`.
 
 ## Brauche vom Nutzer
+- Widget neu (2026-12-02): Reihenfolge Links · Case · Rechts mit Pegelbalken wie Übersicht, Status als Pille, Details auf eigener Fläche; prüfen in 4×2 (Bilder + Status), 4×3 (Details), 4×1 (flach), 1–2 Spalten (Zeile bzw. Liste mit Balken), hell + dunkel; getrennt = Werte/Balken grau; Akku ≤ 15 % ohne Laden = roter Balken.
+- Multipoint-Rückmeldung (2026-12-02): Übersicht + Audio → anderes Gerät „Verbinden“: Zeilen bleiben an ihrem Platz, Namen einzeilig mit „…“, Hinweiszeile „Verbinde mit X … dafür trennen die Earbuds ein anderes Gerät“ (bei 2 verbundenen), „Verbinden“-Knöpfe währenddessen ausgeblendet; TalkBack sagt Statuswechsel an.
 - Akkuverlauf sichern (2026-12-02): Mehr → Einstellungen sichern → „Akkuverlauf mitsichern“ anhaken → Exportieren; Datei enthält `history.battery=`/`history.discharge=`-Zeilen; Importieren zeigt „Akkuverlauf (N Messwerte, M Entladungen)“, Diagramm danach unverändert (keine Doppelungen).
 - Eigener Klang (2026-12-02): Audio → „Eigener“ wählen, an den Bögen links (Bass) / rechts (Höhen) ziehen; prüfen: Knopf rastet in 7 Stufen, Kurvenenden auf Knopfhöhe, Seite scrollt in der Kreismitte weiter, nach Loslassen hörbar anders? Bleibt „Eigener“ oder springt auf „Natürlich“ (= Earbuds ignorieren es)? Danach zurück auf das alte Preset.
 - BLE-Akku (2026-12-02, Format nur aus Code): App öffnen (Berechtigung „Geräte in der Nähe“ ggf. bestätigen), dann

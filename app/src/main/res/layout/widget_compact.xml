@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small widget sizes (1–2 columns): status line plus battery values -->
+<!-- Small sizes: one row high = status and one line of values; narrow and tall = a row with level bar per part -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
+    android:clipToOutline="true"
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:padding="12dp">
@@ -39,9 +40,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:lineSpacingExtra="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="–"
         android:textColor="@color/widget_title"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:id="@+id/widget_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
 </LinearLayout>
