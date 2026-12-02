@@ -18,13 +18,15 @@ data class CaseReading(val battery: Battery, val at: Long) {
     }
 }
 
-/** "gerade eben", "vor 5 Min.", "vor 2 Std.", "vor 3 Tagen". */
-fun ageText(at: Long, now: Long): String {
+enum class AgeUnit { Now, Minutes, Hours, Days }
+
+/** Age as unit and count (just now / 5 min / 2 h / 3 days); the UI turns it into text. */
+fun age(at: Long, now: Long): Pair<AgeUnit, Long> {
     val min = (now - at).coerceAtLeast(0) / 60_000
     return when {
-        min < 1 -> "gerade eben"
-        min < 60 -> "vor $min Min."
-        min < 48 * 60 -> "vor ${min / 60} Std."
-        else -> "vor ${min / (24 * 60)} Tagen"
+        min < 1 -> AgeUnit.Now to 0L
+        min < 60 -> AgeUnit.Minutes to min
+        min < 48 * 60 -> AgeUnit.Hours to min / 60
+        else -> AgeUnit.Days to min / (24 * 60)
     }
 }

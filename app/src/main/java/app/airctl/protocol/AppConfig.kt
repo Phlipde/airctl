@@ -28,17 +28,6 @@ data class AppConfig(
         batteryProtect?.let { add("earbuds.batteryProtect=$it") }
     }.joinToString("\n", postfix = "\n")
 
-    /** Lines for the import preview. */
-    fun summary(): List<String> = buildList {
-        if (background != null || notification != null || batterySaver != null) add("App-Schalter (Hintergrund, Benachrichtigung, akkuschonend)")
-        if (devices.isNotEmpty()) add("Namen/Typen für ${devices.size} Gerät(e)")
-        anc?.let { add("Geräuschsteuerung: ${it.label}" + if (it.mode == Codes.ANC_ON && !it.off) " ${it.level} %" else "") }
-        eqPreset?.let { add("Klang: ${Codes.eqPresets[it] ?: "0x%02X".format(it)}") }
-        if (gestures.isNotEmpty()) add("Touch-Steuerung (${gestures.size} Gesten)")
-        wearDetect?.let { add("Trageerkennung: ${if (it) "an" else "aus"}") }
-        batteryProtect?.let { add("Optimiertes Laden: ${if (it) "an" else "aus"}") }
-    }
-
     companion object {
         const val HEADER = "airctl-config"
         const val VERSION = 1

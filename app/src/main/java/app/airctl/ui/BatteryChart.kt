@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalResources
+import app.airctl.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -57,8 +59,8 @@ import java.util.Locale
 private const val HOUR_MS = 3_600_000L
 private val zoneId = ZoneId.systemDefault()
 private val fmtHm = DateTimeFormatter.ofPattern("HH:mm")
-private val fmtDay = DateTimeFormatter.ofPattern("EE", Locale.GERMAN)
-private val fmtDayHm = DateTimeFormatter.ofPattern("EE HH:mm", Locale.GERMAN)
+private val fmtDay = DateTimeFormatter.ofPattern("EE")
+private val fmtDayHm = DateTimeFormatter.ofPattern("EE HH:mm")
 private val fmtDate = DateTimeFormatter.ofPattern("d.M.")
 
 /** Values are stored only on change, so the level holds until the next value: a step line, never a slope. */
@@ -119,13 +121,15 @@ internal fun BatteryChart(samples: List<BatterySample>, span: Long, colors: List
         padding = Insets(8.dp, 4.dp),
         background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.surfaceContainerHighest), RoundedCornerShape(8.dp)),
     )
-    val markerText = remember(origin, span) {
+    val res = LocalResources.current
+    val caseName = res.getString(R.string.case_label)
+    val markerText = remember(origin, span, res) {
         DefaultCartesianMarker.ValueFormatter { _, targets ->
             val x = targets.firstOrNull()?.x ?: 0.0
             val time = Instant.ofEpochMilli(origin + (x * HOUR_MS).toLong()).atZone(zoneId).format(if (span > 24 * HOUR_MS) fmtDayHm else fmtHm)
             val values = targets.filterIsInstance<LineCartesianLayerMarkerTarget>().flatMap { it.points }
                 .sortedBy { "LRC".indexOf(it.entry.seriesKey.toString().first()) }
-                .joinToString(" · ") { "${it.entry.seriesKey.toString().first().let { c -> if (c == 'C') "Case" else c.toString() }} ${it.entry.y.toInt()} %" }
+                .joinToString(" · ") { "${it.entry.seriesKey.toString().first().let { c -> if (c == 'C') caseName else c.toString() }} ${res.percent(it.entry.y.toInt())}" }
             "$time  $values"
         }
     }
@@ -136,7 +140,7 @@ internal fun BatteryChart(samples: List<BatterySample>, span: Long, colors: List
         layer,
         startAxis = VerticalAxis.rememberStart(
             line = null, label = axisText, tick = null, guideline = grid,
-            valueFormatter = remember { CartesianValueFormatter { _, y, _ -> "${y.toInt()} %" } },
+            valueFormatter = remember(res) { CartesianValueFormatter { _, y, _ -> res.percent(y.toInt()) } },
             itemPlacer = remember { VerticalAxis.ItemPlacer.step({ 50.0 }) },
         ),
         bottomAxis = HorizontalAxis.rememberBottom(

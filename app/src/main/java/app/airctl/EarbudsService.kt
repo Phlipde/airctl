@@ -11,6 +11,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import app.airctl.ui.ancLabel
+import app.airctl.ui.percent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,9 +30,9 @@ class EarbudsService : Service() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Akku der Earbuds", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.notif_channel_battery), NotificationManager.IMPORTANCE_LOW))
         // Android requires a notification for the service; MIN keeps it silent and out of the status bar
-        nm.createNotificationChannel(NotificationChannel(CHANNEL_SILENT, "Hintergrundverbindung", NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_SILENT, getString(R.string.notif_channel_background), NotificationManager.IMPORTANCE_MIN))
         startForeground(ID, build(earbuds.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         scope.launch {
             earbuds.state.map { build(it) to it.notificationKey() }
@@ -56,13 +58,13 @@ class EarbudsService : Service() {
 
     private fun build(s: UiState): Notification {
         val e = s.earbuds
-        fun b(label: String, v: app.airctl.protocol.Battery?) = v?.let { "$label ${it.percent} %" + if (it.charging) " ⚡" else "" }
+        fun b(label: String, v: app.airctl.protocol.Battery?) = v?.let { "$label ${resources.percent(it.percent)}" + if (it.charging) " ⚡" else "" }
         val text = when {
-            s.connected -> listOfNotNull(b("L", e.left), b("R", e.right), b("C", e.case)).joinToString(" · ").ifEmpty { "Verbunden" }
-            s.busy -> "Verbinde …"
-            else -> "Getrennt"
+            s.connected -> listOfNotNull(b("L", e.left), b("R", e.right), b("C", e.case)).joinToString(" · ").ifEmpty { getString(R.string.link_connected) }
+            s.busy -> getString(R.string.link_connecting)
+            else -> getString(R.string.link_disconnected)
         }
-        val title = "AIR+ 3" + (e.anc?.takeIf { s.connected }?.let { " · " + it.label } ?: "")
+        val title = "AIR+ 3" + (e.anc?.takeIf { s.connected }?.let { " · " + resources.ancLabel(it) } ?: "")
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE,
         )
@@ -81,7 +83,7 @@ class EarbudsService : Service() {
                 val img = vendorImage(this@EarbudsService, s.earbuds.heroImage(s.connected))
                 if (img != 0) setLargeIcon(Icon.createWithResource(this@EarbudsService, img))
             }
-            .apply { if (s.connected) addAction(Notification.Action.Builder(null, "Modus wechseln", cycle).build()) }
+            .apply { if (s.connected) addAction(Notification.Action.Builder(null, getString(R.string.notif_action_cycle), cycle).build()) }
             .build()
     }
 

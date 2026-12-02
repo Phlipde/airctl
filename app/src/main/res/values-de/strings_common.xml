@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AIR+ Control</string>
+    <string name="percent">%1$d %%</string>
+    <string name="on">an</string>
+    <string name="off">aus</string>
+    <string name="side_left">Links</string>
+    <string name="side_right">Rechts</string>
+    <string name="case_label">Case</string>
+
+    <string name="anc_transparent">Transparenz</string>
+    <string name="anc_on">Geräuschreduzierung</string>
+    <string name="anc_auto">Auto</string>
+    <string name="anc_sport">Sport</string>
+    <string name="anc_mode_unknown">Modus %1$d</string>
+    <string name="anc_off">ANC Min</string>
+    <string name="anc_min">Min</string>
+    <string name="anc_max">Max</string>
+
+    <string name="eq_natural">Natürlich</string>
+    <string name="eq_bass">Kräftiger Bass</string>
+    <string name="eq_vocal">Klarer Gesang</string>
+    <string name="eq_custom">Eigener EQ</string>
+    <string name="eq_unknown">Preset 0x%1$02X</string>
+
+    <string name="action_play_pause">Play/Pause</string>
+    <string name="action_previous">Vorheriger Titel</string>
+    <string name="action_next">Nächster Titel</string>
+    <string name="action_volume_up">Lautstärke +</string>
+    <string name="action_volume_down">Lautstärke −</string>
+    <string name="action_assistant">Sprachassistent</string>
+    <string name="action_switch_device">Gerät wechseln</string>
+    <string name="action_transparent_anc">Modus Transparenz ↔︎ ANC</string>
+    <string name="action_anc_sport">Modus ANC ↔︎ Sport</string>
+    <string name="action_sport_transparent">Modus Sport ↔︎ Transparenz</string>
+    <string name="action_all_modes">Modus Transparenz ↔︎ ANC ↔︎ Sport</string>
+    <string name="action_none">Aus</string>
+    <string name="action_unknown">Aktion 0x%1$02X</string>
+
+    <string name="bud_in_ear">im Ohr</string>
+    <string name="bud_in_case">im Case</string>
+    <string name="bud_out">draußen</string>
+
+    <string name="link_disconnected">Getrennt</string>
+    <string name="link_connecting">Verbinde …</string>
+    <string name="link_connecting_attempt">Verbinde … (Versuch %1$d)</string>
+    <string name="link_checking">Prüfe Earbuds …</string>
+    <string name="link_connected">Verbunden</string>
+    <string name="link_failed">Verbindung fehlgeschlagen</string>
+
+    <string name="age_now">gerade eben</string>
+    <string name="age_minutes">vor %1$d Min.</string>
+    <string name="age_hours">vor %1$d Std.</string>
+    <plurals name="age_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+
+    <string name="rule_on_connect">Beim Verbinden</string>
+    <string name="rule_battery_at_most">Akku ≤ %1$d %%</string>
+    <string name="rule_set_eq">Klang %1$s</string>
+    <string name="rule_label">%1$s → %2$s</string>
+
+    <string name="device_phone">Telefon</string>
+    <string name="device_tablet">Tablet</string>
+    <string name="device_laptop">Laptop</string>
+    <string name="device_desktop">Desktop</string>
+    <string name="device_other">Sonstiges</string>
+
+    <string name="config_app_switches">App-Schalter (Hintergrund, Benachrichtigung, akkuschonend)</string>
+    <plurals name="config_devices">
+        <item quantity="one">Name/Typ für %1$d Gerät</item>
+        <item quantity="other">Namen/Typen für %1$d Geräte</item>
+    </plurals>
+    <string name="config_anc">Geräuschsteuerung: %1$s</string>
+    <string name="config_eq">Klang: %1$s</string>
+    <plurals name="config_gestures">
+        <item quantity="one">Touch-Steuerung (%1$d Geste)</item>
+        <item quantity="other">Touch-Steuerung (%1$d Gesten)</item>
+    </plurals>
+    <string name="config_wear_detect">Trageerkennung: %1$s</string>
+    <string name="config_battery_protect">Optimiertes Laden: %1$s</string>
+</resources>

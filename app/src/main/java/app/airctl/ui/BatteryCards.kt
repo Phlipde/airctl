@@ -72,7 +72,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.airctl.protocol.Battery
 import app.airctl.protocol.CaseReading
-import app.airctl.protocol.ageText
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import app.airctl.protocol.Codes
@@ -89,7 +90,7 @@ import kotlin.math.roundToInt
 internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, showImage: Boolean = true) {
     // Overview: no card, the picture sits on the page background and flows on from the header. Akku tab: a normal card
     if (showImage) Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) { BatteryContent(e, caseReading, enabled, true) }
-    else SectionCard("Akku") { BatteryContent(e, caseReading, enabled, false) }
+    else SectionCard(stringResource(R.string.battery_title)) { BatteryContent(e, caseReading, enabled, false) }
 }
 
 @Composable
@@ -110,11 +111,12 @@ private fun BatteryContent(e: EarbudState, caseReading: CaseReading?, enabled: B
             )
         }
     }
+    val res = LocalResources.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Without a connection the buds' values say nothing: "getrennt" instead of a bare dash
-        BatteryValue("Links", e.left.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.leftStatus?.label else "getrennt", stale = !enabled)
+        BatteryValue(res.side("L"), e.left.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.leftStatus?.let { res.budStatus(it) } else stringResource(R.string.battery_disconnected), stale = !enabled)
         CaseValue(e, caseReading, enabled, Modifier.weight(1f))
-        BatteryValue("Rechts", e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.label else "getrennt", stale = !enabled)
+        BatteryValue(res.side("R"), e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.let { res.budStatus(it) } else stringResource(R.string.battery_disconnected), stale = !enabled)
     }
 }
 
@@ -131,10 +133,11 @@ internal fun vendorImage(name: String, color: String?): Int {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?, stale: Boolean = false) {
+    val res = LocalResources.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(
-            b?.let { "${it.percent} %" } ?: "–",
+            b?.let { res.percent(it.percent) } ?: "–",
             style = MaterialTheme.typography.headlineSmall,
             color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
@@ -158,7 +161,7 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
                 )
             }
         }
-        val info = listOfNotNull(where, "lädt".takeIf { b?.charging == true && !stale }).joinToString(" · ")
+        val info = listOfNotNull(where, stringResource(R.string.battery_charging).takeIf { b?.charging == true && !stale }).joinToString(" · ")
         if (info.isNotEmpty()) Text(
             info,
             style = MaterialTheme.typography.labelSmall,
@@ -176,10 +179,12 @@ private fun CaseValue(e: EarbudState, reading: CaseReading?, connected: Boolean,
             value = System.currentTimeMillis()
         }
     }
+    val res = LocalResources.current
+    val caseName = stringResource(R.string.case_label)
     when {
-        connected && e.caseLive && e.case != null -> BatteryValue("Case", e.case, modifier, "aktuell")
+        connected && e.caseLive && e.case != null -> BatteryValue(caseName, e.case, modifier, stringResource(R.string.battery_current))
         // Muted colour already says "old"; the age alone keeps the column on one line
-        reading != null -> BatteryValue("Case", reading.battery, modifier, ageText(reading.at, now), stale = true)
-        else -> BatteryValue("Case", null, modifier, "nicht verfügbar", stale = true)
+        reading != null -> BatteryValue(caseName, reading.battery, modifier, res.ageText(reading.at, now), stale = true)
+        else -> BatteryValue(caseName, null, modifier, stringResource(R.string.battery_unavailable), stale = true)
     }
 }

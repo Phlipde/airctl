@@ -1,7 +1,7 @@
 package app.airctl.protocol
 
 /** Device type, shown as an icon; local only, nothing is sent to the earbuds (PRD SCR-MORE-05). */
-enum class DeviceType(val label: String) { Phone("Telefon"), Tablet("Tablet"), Laptop("Laptop"), Desktop("Desktop"), Other("Sonstiges") }
+enum class DeviceType { Phone, Tablet, Laptop, Desktop, Other }
 
 /** Local alias and type of a paired device; the Bluetooth name stays as it is (PRD SCR-MORE-04). */
 data class DeviceMeta(val alias: String? = null, val type: DeviceType? = null) {

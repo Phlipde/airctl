@@ -12,7 +12,7 @@ class DiagnosticsTest {
         assertEquals("FF 03 00 01 03 4B 31 26 01", Diagnostics.maskMacs("FF 03 00 01 03 4B 31 26 01"))
         // Device list / serial frames carry names and MACs in hex: payload and decoded text are hidden
         assertEquals(
-            "12:00 < FF 03 00 3A 03 4B 61 44 … (ausgeblendet)",
+            "12:00 < FF 03 00 3A 03 4B 61 44 … (hidden)",
             Diagnostics.maskMacs("12:00 < FF 03 00 3A 03 4B 61 44 00 17 53 32 35 | Phone AA:BB:CC:DD:EE:FF"),
         )
         assertEquals("> FF 03 00 02 03 4B 60 44 00 1F  | Start → 0x0344 00 1F", Diagnostics.maskMacs("> FF 03 00 02 03 4B 60 44 00 1F  | Start → 0x0344 00 1F"))

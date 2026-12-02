@@ -32,9 +32,9 @@ class CaseReadingTest {
         assertNull(CaseReading.decode("x"))
         assertNull(CaseReading.decode(null))
         val h = 3_600_000L
-        assertEquals("gerade eben", ageText(0, 30_000))
-        assertEquals("vor 5 Min.", ageText(0, 5 * 60_000L))
-        assertEquals("vor 2 Std.", ageText(0, 2 * h))
-        assertEquals("vor 3 Tagen", ageText(0, 72 * h))
+        assertEquals(AgeUnit.Now to 0L, age(0, 30_000))
+        assertEquals(AgeUnit.Minutes to 5L, age(0, 5 * 60_000L))
+        assertEquals(AgeUnit.Hours to 2L, age(0, 2 * h))
+        assertEquals(AgeUnit.Days to 3L, age(0, 72 * h))
     }
 }

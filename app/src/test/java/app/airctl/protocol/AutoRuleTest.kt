@@ -13,8 +13,6 @@ class AutoRuleTest {
         assertEquals(listOf(connect, low, eq), AutoRule.decodeAll(AutoRule.encodeAll(listOf(connect, low, eq))))
         assertNull(AutoRule.decode("connect|volume:3"))
         assertNull(AutoRule.decode("garbage"))
-        assertEquals("Beim Verbinden → Transparenz", connect.label)
-        assertEquals("Akku ≤ 20 % → 0 %", low.label)
     }
 
     @Test fun connectRulesRunOnceBatteryRulesOncePerDischarge() {

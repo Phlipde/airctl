@@ -29,17 +29,17 @@ class RfcommTransport(private val device: BluetoothDevice) : ControlTransport {
                 last = e
             }
         }
-        throw IOException("RFCOMM-Verbindung fehlgeschlagen (${last?.message})", last)
+        throw IOException("RFCOMM connection failed (${last?.message})", last)
     }
 
     override suspend fun send(bytes: ByteArray) = withContext(Dispatchers.IO) {
-        val s = socket ?: throw IOException("Nicht verbunden")
+        val s = socket ?: throw IOException("not connected")
         s.outputStream.write(bytes)
         s.outputStream.flush()
     }
 
     override val incoming: Flow<ByteArray> = flow {
-        val input = socket?.inputStream ?: throw IOException("Nicht verbunden")
+        val input = socket?.inputStream ?: throw IOException("not connected")
         val buf = ByteArray(1024)
         while (true) {
             val n = input.read(buf)

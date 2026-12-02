@@ -14,6 +14,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +82,7 @@ import kotlin.math.roundToInt
 internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, plain: Boolean = false) =
     if (plain) Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { AncControls(e, enabled, onSet) }
     // The mode buttons explain themselves; only the card among other cards (Audio tab) keeps a heading
-    else SectionCard("Geräuschsteuerung") { AncControls(e, enabled, onSet) }
+    else SectionCard(stringResource(R.string.audio_anc_title)) { AncControls(e, enabled, onSet) }
 
 /**
  * Four modes in one row. The ANC button shows the strength and opens [AncSheet] (on choosing ANC and on a second tap),
@@ -89,7 +91,8 @@ internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) {
-    val modes = Codes.ancModes.entries.map { it.key to if (it.key == Codes.ANC_ON) "ANC" else it.value }
+    val res = LocalResources.current
+    val modes = Codes.ancModes.map { it to if (it == Codes.ANC_ON) stringResource(R.string.audio_anc_short) else res.ancMode(it) }
     val anc = e.anc
     val ancOn = anc?.mode == Codes.ANC_ON
     var sheet by remember { mutableStateOf(false) }
@@ -111,7 +114,7 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
             ) {
                 // Shrink the text instead of clipping "Transparenz"
                 BasicText(
-                    if (code == Codes.ANC_ON && ancOn) "ANC ${ancLevelText(anc!!.level)}" else label,
+                    if (code == Codes.ANC_ON && ancOn) stringResource(R.string.audio_anc_level, res.ancLevel(anc!!.level)) else label,
                     maxLines = 1,
                     style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
                     autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
@@ -123,10 +126,11 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
 }
 
 @Composable
-internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard("Klang") {
+internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard(stringResource(R.string.audio_eq_title)) {
+    val res = LocalResources.current
     // Until the earbuds list their presets, leave out the custom EQ (most don't offer it), so it does not flash and vanish
-    val presets = Codes.eqPresets.filterKeys { if (e.eqPresets.isEmpty()) it != Codes.EQ_CUSTOM else it in e.eqPresets }
-    for ((id, label) in presets) {
+    val presets = Codes.eqPresets.filter { if (e.eqPresets.isEmpty()) it != Codes.EQ_CUSTOM else it in e.eqPresets }
+    for (id in presets) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
@@ -135,13 +139,13 @@ internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCu
         ) {
             RadioButton(selected = e.eqPreset == id, onClick = null, enabled = enabled)
             Spacer(Modifier.width(8.dp))
-            Text(label)
+            Text(res.eqName(id))
         }
     }
     if (e.eqPreset == Codes.EQ_CUSTOM) {
         val (bass, treble) = e.eqCustom ?: (0 to 0)
-        LevelSlider("Bass", bass, enabled) { onCustom(it, treble) }
-        LevelSlider("Höhen", treble, enabled) { onCustom(bass, it) }
+        LevelSlider(stringResource(R.string.audio_eq_bass), bass, enabled) { onCustom(it, treble) }
+        LevelSlider(stringResource(R.string.audio_eq_treble), treble, enabled) { onCustom(bass, it) }
     }
 }
 

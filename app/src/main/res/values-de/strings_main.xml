@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Klangmodus</string>
+
+    <string name="tab_overview">Übersicht</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_battery">Akku</string>
+    <string name="tab_more">Mehr</string>
+
+    <string name="main_permission_text">Die App braucht die Berechtigung „Geräte in der Nähe“, um die gekoppelten Earbuds anzusprechen.</string>
+    <string name="main_grant_permission">Berechtigung erteilen</string>
+    <string name="main_no_device">Kein Gerät gewählt</string>
+    <string name="main_applying">Wird angewendet …</string>
+    <plurals name="main_devices_count">
+        <item quantity="one">%1$d Gerät</item>
+        <item quantity="other">%1$d Geräte</item>
+    </plurals>
+    <string name="main_retry">Erneut versuchen</string>
+    <string name="main_ok">OK</string>
+    <string name="main_disconnect">Trennen</string>
+    <string name="main_connect">Verbinden</string>
+    <string name="main_share_log">Log teilen</string>
+    <string name="main_not_connected">Nicht verbunden</string>
+    <string name="main_open_app">App öffnen</string>
+    <string name="main_more_in_app">Mehr in der App</string>
+    <string name="main_done">Fertig</string>
+
+    <string name="main_display_title">Darstellung</string>
+    <string name="main_earbud_colors">Farben der Earbuds</string>
+    <string name="main_earbud_colors_hint">Die App übernimmt die Farbe deiner Earbuds statt der Farben deines Hintergrundbilds. Ist die Farbe noch unbekannt, bleiben die Systemfarben.</string>
+    <string name="main_info_title">Geräteinfo &amp; Diagnose</string>
+    <string name="main_firmware">Firmware: %1$s</string>
+    <string name="main_firmware_unknown">unbekannt</string>
+    <string name="main_open_debug">Debug-Konsole öffnen</string>
+
+    <string name="main_multipoint_title">Multipoint</string>
+    <string name="main_multipoint_connected">%1$d/%2$d verbunden</string>
+    <string name="main_multipoint_device_active">%1$s · aktiv</string>
+    <string name="main_show_devices">Geräte anzeigen</string>
+
+    <string name="main_protect_title">Optimiertes Laden</string>
+    <string name="main_protect_row">Im Alltag nur bis 80 % laden</string>
+    <string name="main_protect_hint">Voll geladen wird erst wieder nach sehr leerem Akku. Schont den Akku bei häufiger, kurzer Nutzung.</string>
+
+    <string name="main_bg_title">Hintergrund &amp; Benachrichtigung</string>
+    <string name="main_bg_keep">Im Hintergrund verbunden bleiben</string>
+    <string name="main_bg_keep_hint">Für Kachel, Widget und automatisches Verbinden, wenn die Earbuds aus dem Case kommen. Solange aktiv, kann die Libratone-App nicht verbinden.</string>
+    <string name="main_bg_notif">Akku in der Benachrichtigung</string>
+    <string name="main_bg_notif_hint">Aus: Android verlangt trotzdem eine Benachrichtigung, sie bleibt aber stumm und ohne Symbol in der Statusleiste.</string>
+    <string name="main_bg_hide">Benachrichtigung ganz ausblenden …</string>
+
+    <string name="notif_channel_battery">Akku der Earbuds</string>
+    <string name="notif_channel_background">Hintergrundverbindung</string>
+    <string name="notif_channel_low">Akku fast leer</string>
+    <string name="notif_low_title">Earbud-Akku fast leer</string>
+    <string name="notif_action_cycle">Modus wechseln</string>
+</resources>

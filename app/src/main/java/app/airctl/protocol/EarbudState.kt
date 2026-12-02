@@ -142,13 +142,11 @@ data class BudStatus(val bits: Int) {
     val playing get() = bits and 0x0200 != 0
     /** This earbud holds the link to the phone. */
     val primary get() = bits and 0x0008 != 0
-    val label get() = when { inEar -> "im Ohr"; inCase -> "im Case"; else -> "draußen" }
 }
 
 data class Anc(val mode: Int, val level: Int) {
     /** The earbuds have no off mode (mode 00 is acknowledged but ignored), so "0 %" is ANC at strength 0. */
     val off get() = mode == Codes.ANC_ON && level == 0
-    val label get() = if (off) "0 %" else Codes.ancModes[mode] ?: "Modus $mode"
 }
 
 data class Gesture(val side: Int, val tap: Int, val action: Int)
@@ -162,20 +160,15 @@ object Codes {
     const val ANC_ON = 0x03
     const val ANC_SPORT = 0x06
     const val ANC_AUTO = 0x07 // adaptive; confirmed accepted and reported on the S25
-    val ancModes = linkedMapOf(ANC_TRANSPARENT to "Transparenz", ANC_ON to "Geräuschreduzierung", ANC_AUTO to "Auto", ANC_SPORT to "Sport")
+    val ancModes = listOf(ANC_TRANSPARENT, ANC_ON, ANC_AUTO, ANC_SPORT)
     const val EQ_CUSTOM = 0x0D
-    val eqPresets = linkedMapOf(0x00 to "Natürlich", 0x09 to "Kräftiger Bass", 0x0A to "Klarer Gesang", EQ_CUSTOM to "Eigener EQ")
+    val eqPresets = listOf(0x00, 0x09, 0x0A, EQ_CUSTOM)
     // IDs from the official app's gesture enum; 02/04/05/06/14 also seen in the capture
-    val gestureActions = linkedMapOf(
-        0x02 to "Play/Pause", 0x05 to "Vorheriger Titel", 0x06 to "Nächster Titel",
-        0x03 to "Lautstärke +", 0x04 to "Lautstärke −", 0x07 to "Sprachassistent", 0x0D to "Gerät wechseln",
-        0x11 to "Modus Transparenz ↔︎ ANC", 0x14 to "Modus ANC ↔︎ Sport", 0x10 to "Modus Sport ↔︎ Transparenz",
-        0x13 to "Modus Transparenz ↔︎ ANC ↔︎ Sport", 0x01 to "Aus",
-    )
+    val gestureActions = listOf(0x02, 0x05, 0x06, 0x03, 0x04, 0x07, 0x0D, 0x11, 0x14, 0x10, 0x13, 0x01)
 
     /** Actions allowed for this key; all known ones if the earbuds did not report capabilities. */
-    fun actionsFor(caps: Long?): Map<Int, String> =
-        if (caps == null) gestureActions else gestureActions.filterKeys { caps shr it and 1L == 1L }
+    fun actionsFor(caps: Long?): List<Int> =
+        if (caps == null) gestureActions else gestureActions.filter { caps shr it and 1L == 1L }
 }
 
 /** Write commands with confirmed payloads: v2 number to payload. */

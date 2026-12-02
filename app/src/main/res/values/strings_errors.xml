@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="err_bt_permission">Bluetooth permission missing.</string>
+    <string name="err_connect_failed">Connection failed. Is the Libratone app still active? Please go to Settings → Apps → Libratone and “Force stop” it, then try again. Are the earbuds connected (taken out of the case)?\n(%1$s)</string>
+    <string name="err_no_bluetooth">This device has no Bluetooth.</string>
+    <string name="err_bt_off">Bluetooth is off. Please turn it on.</string>
+    <string name="err_no_air3">No “AIR+ 3” paired. Please pair it in the Bluetooth settings or select it in the Debug tab.</string>
+    <string name="err_not_applied">The earbuds did not apply the value.</string>
+    <string name="err_switch_refused">“%1$s” did not accept the connection. Is it nearby and is Bluetooth on? If needed, connect on the device itself.</string>
+    <string name="err_not_confirmed">The earbuds did not confirm the change.</string>
+    <string name="err_raw_format">Format: command number (hex) and optional payload, e.g. “0303” or “0104 09”.</string>
+    <string name="err_blocked">Command 0x%1$04X is blocked (reset/update/pairing).</string>
+</resources>

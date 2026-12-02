@@ -5,11 +5,11 @@ object LowBattery {
     const val LOW = 15
     private const val REARM = 5
 
-    /** Sides ("Links"/"Rechts") to warn about now, and the new set of already warned sides. */
+    /** Sides ("L"/"R") to warn about now, and the new set of already warned sides. */
     fun check(left: Battery?, right: Battery?, warned: Set<String>): Pair<List<String>, Set<String>> {
         val now = mutableListOf<String>()
         val next = warned.toMutableSet()
-        for ((side, b) in listOf("Links" to left, "Rechts" to right)) {
+        for ((side, b) in listOf("L" to left, "R" to right)) {
             when {
                 b == null -> Unit
                 b.charging || b.percent > LOW + REARM -> next -= side

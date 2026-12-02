@@ -25,9 +25,4 @@ class AppConfigTest {
         val c = AppConfig.decode("airctl-config 1\r\nfuture.key=1\r\nearbuds.anc=3\r\napp.background=true\r\n")
         assertEquals(AppConfig(background = true), c)
     }
-
-    @Test fun summaryNamesWhatChanges() {
-        assertEquals(7, full.summary().size)
-        assertEquals("Geräuschsteuerung: Geräuschreduzierung 60 %", full.summary()[2])
-    }
 }

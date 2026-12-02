@@ -14,18 +14,6 @@ sealed interface RuleAction {
 
 /** Automatic profile with a visible trigger (PRD Phase 4: transparent triggers, no hidden automation). */
 data class AutoRule(val trigger: Trigger, val action: RuleAction) {
-    val label: String get() {
-        val t = when (trigger) {
-            Trigger.OnConnect -> "Beim Verbinden"
-            is Trigger.BatteryAtMost -> "Akku ≤ ${trigger.percent} %"
-        }
-        val a = when (action) {
-            is RuleAction.SetAnc -> Anc(action.mode, action.level).label
-            is RuleAction.SetEq -> "Klang ${Codes.eqPresets[action.preset] ?: "0x%02X".format(action.preset)}"
-        }
-        return "$t → $a"
-    }
-
     fun encode(): String {
         val t = when (trigger) { Trigger.OnConnect -> "connect"; is Trigger.BatteryAtMost -> "battery:${trigger.percent}" }
         val a = when (action) { is RuleAction.SetAnc -> "anc:${action.mode}:${action.level}"; is RuleAction.SetEq -> "eq:${action.preset}" }

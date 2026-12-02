@@ -21,19 +21,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.airctl.R
 import kotlin.math.roundToInt
-
-/** Text on the ANC button: the ends by name, values between as percent. */
-internal fun ancLevelText(level: Int) = when (level) {
-    0 -> "Min"
-    100 -> "Max"
-    else -> "$level %"
-}
 
 /**
  * ANC strength in a bottom sheet like the multipoint one: Min / Max as quick choices, the slider for values between.
@@ -42,24 +38,26 @@ internal fun ancLevelText(level: Int) = when (level) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AncSheet(level: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) = ModalBottomSheet(onDismissRequest = onDismiss) {
+    val res = LocalResources.current
+    val strengthDesc = stringResource(R.string.audio_anc_strength_desc)
     var v by remember(level) { mutableFloatStateOf(level.toFloat()) }
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Geräuschreduzierung", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.audio_anc_sheet_title), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Stärke ${ancLevelText(v.roundToInt())}",
+                    stringResource(R.string.audio_anc_sheet_strength, res.ancLevel(v.roundToInt())),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onDismiss) { Text("Schließen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.audio_close)) }
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         ) {
-            for ((value, label) in listOf(0 to "Min", 100 to "Max")) {
+            for ((value, label) in listOf(0 to res.ancLevel(0), 100 to res.ancLevel(100))) {
                 ToggleButton(
                     checked = level == value,
                     onCheckedChange = { if (level != value) onSet(value) },
@@ -73,7 +71,7 @@ internal fun AncSheet(level: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) =
             onValueChange = { v = it },
             onValueChangeFinished = { if (v.roundToInt() != level) onSet(v.roundToInt()) },
             valueRange = 0f..100f,
-            modifier = Modifier.padding(top = 16.dp).semantics { contentDescription = "ANC-Stärke" },
+            modifier = Modifier.padding(top = 16.dp).semantics { contentDescription = strengthDesc },
         )
     }
 }

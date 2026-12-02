@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_anc_title">Noise control</string>
+    <string name="audio_anc_short">ANC</string>
+    <string name="audio_anc_level">ANC %1$s</string>
+    <string name="audio_eq_title">Sound</string>
+    <string name="audio_eq_bass">Bass</string>
+    <string name="audio_eq_treble">Treble</string>
+    <string name="audio_anc_sheet_title">Noise reduction</string>
+    <string name="audio_anc_sheet_strength">Strength %1$s</string>
+    <string name="audio_anc_strength_desc">ANC strength</string>
+    <string name="audio_close">Close</string>
+    <string name="audio_preset_choose">Choose sound</string>
+    <string name="audio_touch_title">Touch controls</string>
+    <string name="audio_touch_left">Left earbud</string>
+    <string name="audio_touch_right">Right earbud</string>
+    <string name="audio_touch_applying">applying …</string>
+    <string name="audio_touch_note">Changes only apply once the earbuds have confirmed them.</string>
+    <string name="audio_tap_double">Double tap</string>
+    <string name="audio_tap_triple">Triple tap</string>
+    <string name="audio_touch_sheet_title">%1$s · Action for %2$s</string>
+    <string name="audio_cancel">Cancel</string>
+    <string name="audio_apply">Apply</string>
+</resources>

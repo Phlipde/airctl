@@ -28,6 +28,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
+import app.airctl.ui.percent
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.airctl.protocol.Battery
@@ -41,6 +45,7 @@ class AncLevelActivity : ComponentActivity() {
         earbuds.refresh()
         setContent {
             val ctx = LocalContext.current
+            val res = LocalResources.current
             val state by earbuds.state.collectAsStateWithLifecycle()
             val e = state.earbuds
             app.airctl.ui.AirTheme {
@@ -55,10 +60,10 @@ class AncLevelActivity : ComponentActivity() {
                             Text(
                                 when {
                                     state.connected -> listOfNotNull(
-                                        e.left?.let { "L ${it.text}" }, e.right?.let { "R ${it.text}" }, e.case?.let { "Case ${it.text}" },
+                                        e.left?.let { "L ${it.text(res)}" }, e.right?.let { "R ${it.text(res)}" }, e.case?.let { "${res.getString(R.string.case_label)} ${it.text(res)}" },
                                     ).joinToString("  ·  ")
-                                    state.busy -> "Verbinde …"
-                                    else -> "Nicht verbunden"
+                                    state.busy -> res.getString(R.string.link_connecting)
+                                    else -> res.getString(R.string.main_not_connected)
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -76,12 +81,12 @@ class AncLevelActivity : ComponentActivity() {
                             if (state.connected) {
                                 AncControls(e, true, earbuds::setAnc)
                             } else {
-                                Button(onClick = ::openApp) { Text("App öffnen") }
+                                Button(onClick = ::openApp) { Text(stringResource(R.string.main_open_app)) }
                             }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            if (state.connected) TextButton(onClick = ::openApp) { Text("Mehr in der App") }
-                            TextButton(onClick = ::finish) { Text("Fertig") }
+                            if (state.connected) TextButton(onClick = ::openApp) { Text(stringResource(R.string.main_more_in_app)) }
+                            TextButton(onClick = ::finish) { Text(stringResource(R.string.main_done)) }
                         }
                     }
                 }
@@ -89,7 +94,7 @@ class AncLevelActivity : ComponentActivity() {
         }
     }
 
-    private val Battery.text get() = "$percent %" + if (charging) " ⚡︎" else ""
+    private fun Battery.text(res: Resources) = res.percent(percent) + if (charging) " ⚡︎" else ""
 
     private fun openApp() {
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

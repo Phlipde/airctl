@@ -29,6 +29,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.airctl.ui.ConsoleScreen
@@ -90,7 +91,7 @@ class MainActivity : ComponentActivity() {
                                     selected = tab == t,
                                     onClick = { tab = t; debug = false },
                                     icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                                    label = { Text(t.label) },
+                                    label = { Text(stringResource(t.label)) },
                                 )
                             }
                         }
@@ -104,7 +105,7 @@ class MainActivity : ComponentActivity() {
                             contentPadding = inner,
                             onShareLog = {
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, vm.logText())
-                                startActivity(Intent.createChooser(send, "Log teilen"))
+                                startActivity(Intent.createChooser(send, getString(R.string.main_share_log)))
                             },
                         )
                         tab == Tab.Overview -> OverviewTab(state, vm, inner, onOpenDevices = { tab = Tab.More })

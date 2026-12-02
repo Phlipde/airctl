@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Care card -->
+    <string name="device_ui_care_title">Tragen &amp; Pflege</string>
+    <string name="device_ui_wear_detect">Trageerkennung</string>
+    <string name="device_ui_wear_detect_hint">Musik pausiert, wenn du einen Earbud herausnimmst, und läuft beim Einsetzen weiter.</string>
+    <string name="device_ui_mesh_due">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung. Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern.</string>
+    <string name="device_ui_mesh_ok">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung (Erinnerung ab %2$d h).</string>
+    <string name="device_ui_mesh_reset">Gereinigt – Zähler zurücksetzen</string>
+    <string name="device_ui_mesh_reset_title">Zähler zurücksetzen?</string>
+    <string name="device_ui_mesh_reset_text">Nur bestätigen, wenn du das Mikrofongitter gerade gereinigt hast.</string>
+    <string name="device_ui_mesh_reset_confirm">Zurücksetzen</string>
+    <string name="device_ui_cancel">Abbrechen</string>
+
+    <!-- LED colours -->
+    <string name="device_ui_led_orange">Orange</string>
+    <string name="device_ui_led_blue">Blau</string>
+    <string name="device_ui_led_yellow">Gelb</string>
+    <string name="device_ui_led_pink">Pink</string>
+    <string name="device_ui_led_turquoise">Türkis</string>
+    <string name="device_ui_led_unknown">unbekannt</string>
+    <string name="device_ui_case_color">Case-Farbe %1$s</string>
+
+    <!-- Devices card -->
+    <string name="device_ui_title">Geräte</string>
+    <string name="device_ui_multipoint">Mehrere Geräte gleichzeitig</string>
+    <string name="device_ui_multipoint_hint">Multipoint: zwei Geräte bleiben gleichzeitig verbunden. Aus: nur ein Gerät.</string>
+    <string name="device_ui_details">Details</string>
+    <string name="device_ui_status_connecting">verbindet …</string>
+    <string name="device_ui_status_paired">gekoppelt · nicht verbunden</string>
+    <string name="device_ui_status_active">verbunden · aktiv</string>
+    <string name="device_ui_status_connected">verbunden</string>
+    <string name="device_ui_connect">Verbinden</string>
+
+    <!-- Device sheet -->
+    <string name="device_ui_bt_name">Bluetooth-Name: %1$s</string>
+    <string name="device_ui_alias">Anzeigename</string>
+    <string name="device_ui_save">Speichern</string>
+    <string name="device_ui_alias_hint">Nur in dieser App. Der Name am Gerät und in Bluetooth bleibt gleich.</string>
+    <string name="device_ui_type">Gerätetyp</string>
+    <string name="device_ui_case_color_label">Farbe am Case</string>
+    <string name="device_ui_case_color_hint">Die Earbuds speichern je Gerät eine dieser fünf Farben, wie in der Libratone-App. Jede Farbe gibt es nur einmal: Wählst du eine belegte, tauschen die beiden Geräte.</string>
+    <string name="device_ui_remove_active">Aktives Gerät kann nicht entfernt werden</string>
+    <string name="device_ui_remove">Gerät aus den Earbuds entfernen …</string>
+    <string name="device_ui_remove_title">„%1$s“ entfernen?</string>
+    <string name="device_ui_remove_text">Die Earbuds vergessen dieses Gerät. Um es wieder zu nutzen, musst du es neu koppeln.</string>
+    <string name="device_ui_remove_confirm">Entfernen</string>
+
+    <!-- Multipoint sheet -->
+    <string name="multipoint_title">Multipoint</string>
+    <plurals name="multipoint_connected">
+        <item quantity="one">%1$d Gerät verbunden</item>
+        <item quantity="other">%1$d Geräte verbunden</item>
+    </plurals>
+    <string name="multipoint_close">Schließen</string>
+    <string name="multipoint_active_connections">Aktive Verbindungen</string>
+    <string name="multipoint_paired_devices">Gekoppelte Geräte</string>
+    <string name="multipoint_manage">Alle Geräte verwalten ›</string>
+
+    <!-- Config card -->
+    <string name="config_ui_title">Einstellungen sichern</string>
+    <string name="config_ui_saved">Gespeichert.</string>
+    <string name="config_ui_save_failed">Speichern fehlgeschlagen: %1$s</string>
+    <string name="config_ui_invalid">Keine gültige Sicherung dieser App (oder von einer neueren Version).</string>
+    <string name="config_ui_export_label">Als Textdatei sichern</string>
+    <string name="config_ui_export_hint">Enthält App-Schalter, eigene Gerätenamen und -typen sowie die Earbud-Einstellungen (Geräuschsteuerung, Klang, Touch, Trageerkennung, optimiertes Laden).</string>
+    <string name="config_ui_file_name">airctl-einstellungen.txt</string>
+    <string name="config_ui_export">Exportieren …</string>
+    <string name="config_ui_import">Importieren …</string>
+    <string name="config_ui_import_title">Sicherung übernehmen?</string>
+    <string name="config_ui_offline">Earbuds nicht verbunden: nur die App-Einstellungen werden übernommen.</string>
+    <string name="config_ui_applied">Übernommen.</string>
+    <string name="config_ui_apply">Übernehmen</string>
+    <string name="config_ui_cancel">Abbrechen</string>
+
+    <!-- Diagnostics -->
+    <string name="config_ui_diag_button">Diagnosebericht …</string>
+    <string name="config_ui_diag_title">Diagnosebericht</string>
+    <string name="config_ui_diag_note">Wird nur geteilt, wenn du es auswählst. MAC-Adressen sind gekürzt, Seriennummer und Geräteliste ausgeblendet.</string>
+    <string name="config_ui_diag_share_title">Diagnosebericht teilen</string>
+    <string name="config_ui_diag_share">Teilen</string>
+    <string name="config_ui_diag_close">Schließen</string>
+    <string name="config_ui_diag_app">App</string>
+    <string name="config_ui_diag_phone">Telefon</string>
+    <string name="config_ui_diag_link">Verbindung</string>
+
+    <!-- Rules card -->
+    <string name="rules_title">Automatisch</string>
+    <string name="rules_empty">Keine Regeln. Beispiel: „Beim Verbinden → Transparenz“ oder „Akku ≤ 20 % → ANC Min“ (spart Strom).</string>
+    <string name="rules_remove">Entfernen</string>
+    <string name="rules_last">Zuletzt: %1$s</string>
+    <string name="rules_add_button">Regel hinzufügen …</string>
+    <string name="rules_add_title">Regel hinzufügen</string>
+    <string name="rules_when">Wann</string>
+    <string name="rules_then">Dann</string>
+    <string name="rules_hint_battery">Läuft einmal je Entladung, wenn der leerere Earbud den Wert erreicht.</string>
+    <string name="rules_hint_connect">Läuft bei jeder neuen Verbindung, sobald Modus und Klang gelesen sind.</string>
+    <string name="rules_add">Hinzufügen</string>
+    <string name="rules_cancel">Abbrechen</string>
+
+    <!-- Setting row -->
+    <string name="setting_hide_hint">Erklärung ausblenden</string>
+    <string name="setting_show_hint">Erklärung anzeigen</string>
+</resources>

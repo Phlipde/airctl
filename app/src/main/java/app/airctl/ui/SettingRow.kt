@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import app.airctl.R
 
 /**
@@ -45,7 +46,7 @@ internal fun InfoLabel(title: String, open: Boolean, modifier: Modifier = Modifi
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .clickable(onClickLabel = if (open) "Erklärung ausblenden" else "Erklärung anzeigen", onClick = onToggle)
+            .clickable(onClickLabel = stringResource(if (open) R.string.setting_hide_hint else R.string.setting_show_hint), onClick = onToggle)
             .padding(vertical = 12.dp),
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))

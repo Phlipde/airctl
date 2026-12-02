@@ -19,6 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import app.airctl.R
 import app.airctl.UiState
 import app.airctl.protocol.AutoRule
 import app.airctl.protocol.Codes
@@ -27,23 +30,24 @@ import app.airctl.protocol.Trigger
 
 /** Automatic profiles (PRD Phase 4): each rule shows its trigger; the last run is shown, nothing happens unseen. */
 @Composable
-internal fun RulesCard(state: UiState, onRules: (List<AutoRule>) -> Unit) = SectionCard("Automatisch") {
+internal fun RulesCard(state: UiState, onRules: (List<AutoRule>) -> Unit) = SectionCard(stringResource(R.string.rules_title)) {
     var adding by remember { mutableStateOf(false) }
+    val res = LocalResources.current
     if (state.rules.isEmpty()) {
         Text(
-            "Keine Regeln. Beispiel: „Beim Verbinden → Transparenz“ oder „Akku ≤ 20 % → 0 %“ (spart Strom).",
+            stringResource(R.string.rules_empty),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
     for ((i, r) in state.rules.withIndex()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(r.label, modifier = Modifier.weight(1f))
-            TextButton(onClick = { onRules(state.rules.filterIndexed { j, _ -> j != i }) }) { Text("Entfernen") }
+            Text(res.ruleLabel(r.trigger, r.action), modifier = Modifier.weight(1f))
+            TextButton(onClick = { onRules(state.rules.filterIndexed { j, _ -> j != i }) }) { Text(stringResource(R.string.rules_remove)) }
         }
     }
-    state.lastRule?.let { Text("Zuletzt: $it", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
-    TextButton(onClick = { adding = true }) { Text("Regel hinzufügen …") }
+    state.lastRule?.let { Text(stringResource(R.string.rules_last, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
+    TextButton(onClick = { adding = true }) { Text(stringResource(R.string.rules_add_button)) }
     if (adding) AddRuleDialog(state, onDismiss = { adding = false }) { onRules(state.rules + it); adding = false }
 }
 
@@ -52,34 +56,34 @@ internal fun RulesCard(state: UiState, onRules: (List<AutoRule>) -> Unit) = Sect
 private fun AddRuleDialog(state: UiState, onDismiss: () -> Unit, onAdd: (AutoRule) -> Unit) {
     val triggers = listOf(Trigger.OnConnect, Trigger.BatteryAtMost(30), Trigger.BatteryAtMost(20), Trigger.BatteryAtMost(10))
     val e = state.earbuds
+    val res = LocalResources.current
     val actions: List<RuleAction> = listOf(RuleAction.SetAnc(Codes.ANC_ON, 0)) +
-        Codes.ancModes.keys.map { RuleAction.SetAnc(it, 100) } +
+        Codes.ancModes.map { RuleAction.SetAnc(it, 100) } +
         // The custom EQ is unreliable on these earbuds and needs its levels: not offered here
-        Codes.eqPresets.keys.filter { it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }.map { RuleAction.SetEq(it) }
+        Codes.eqPresets.filter { it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }.map { RuleAction.SetEq(it) }
     var trigger by remember { mutableStateOf<Trigger>(Trigger.OnConnect) }
     var action by remember { mutableStateOf(actions[1]) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Regel hinzufügen") },
+        title = { Text(stringResource(R.string.rules_add_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Wann", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.rules_when), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (t in triggers) FilterChip(trigger == t, { trigger = t }, label = { Text(AutoRule(t, action).label.substringBefore(" →")) })
+                    for (t in triggers) FilterChip(trigger == t, { trigger = t }, label = { Text(res.ruleTrigger(t)) })
                 }
-                Text("Dann", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(R.string.rules_then), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (a in actions) FilterChip(action == a, { action = a }, label = { Text(AutoRule(trigger, a).label.substringAfter("→ ")) })
+                    for (a in actions) FilterChip(action == a, { action = a }, label = { Text(res.ruleAction(a)) })
                 }
                 Text(
-                    if (trigger is Trigger.BatteryAtMost) "Läuft einmal je Entladung, wenn der leerere Earbud den Wert erreicht."
-                    else "Läuft bei jeder neuen Verbindung, sobald Modus und Klang gelesen sind.",
+                    stringResource(if (trigger is Trigger.BatteryAtMost) R.string.rules_hint_battery else R.string.rules_hint_connect),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onAdd(AutoRule(trigger, action)) }) { Text("Hinzufügen") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { TextButton(onClick = { onAdd(AutoRule(trigger, action)) }) { Text(stringResource(R.string.rules_add)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.rules_cancel)) } },
     )
 }

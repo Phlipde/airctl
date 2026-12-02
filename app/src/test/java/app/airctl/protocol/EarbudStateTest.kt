@@ -23,14 +23,14 @@ class EarbudStateTest {
         assertEquals(Anc(Codes.ANC_TRANSPARENT, 0), state("FF 03 00 06 03 4B 31 20 01 00 00 00 64 05").anc)
         assertEquals(Anc(Codes.ANC_ON, 0), state("FF 03 00 06 03 4B 70 F7 03 00 00 00 64 05").anc)
         // S25 test 2026-11-30: adaptive mode read back after SET 0x0120 07
-        assertEquals("Auto", state("FF 03 00 06 03 4B 31 20 07 00 00 64 64 05").anc!!.label)
+        assertEquals(Anc(Codes.ANC_AUTO, 100), state("FF 03 00 06 03 4B 31 20 07 00 00 64 64 05").anc)
     }
 
     @Test fun offIsAncAtZero() {
-        assertEquals("0 %", Anc(Codes.ANC_ON, 0).label)
-        assertEquals("Geräuschreduzierung", Anc(Codes.ANC_ON, 1).label)
-        // Transparency always reports strength 0; that is not "0 %"
-        assertEquals("Transparenz", Anc(Codes.ANC_TRANSPARENT, 0).label)
+        assertEquals(true, Anc(Codes.ANC_ON, 0).off)
+        assertEquals(false, Anc(Codes.ANC_ON, 1).off)
+        // Transparency always reports strength 0; that is not "off"
+        assertEquals(false, Anc(Codes.ANC_TRANSPARENT, 0).off)
     }
 
     @Test fun eqAndFirmwareAndProtect() {
@@ -60,7 +60,7 @@ class EarbudStateTest {
         val triple = Codes.actionsFor(s.gestureCaps[1 to 3])
         assertEquals(false, 0x01 in double)
         assertEquals(true, 0x01 in triple)
-        assertEquals(setOf(0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0D, 0x10, 0x11, 0x13, 0x14), double.keys)
+        assertEquals(setOf(0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0D, 0x10, 0x11, 0x13, 0x14), double.toSet())
     }
 
     @Test fun switchDeviceSetter() {
@@ -144,8 +144,8 @@ class EarbudStateTest {
         assertEquals(true, s.leftStatus!!.primary)
         assertEquals(true, s.rightStatus!!.inEar)
         val t = s.apply(FrameParser().feed(parseHex("FF 03 00 03 03 4B 70 D3 80 10 08")).single())
-        assertEquals("im Case", t.leftStatus!!.label)
-        assertEquals("im Ohr", t.rightStatus!!.label)
+        assertEquals(true, t.leftStatus!!.inCase)
+        assertEquals(true, t.rightStatus!!.inEar)
     }
 
     @Test fun deviceList() {

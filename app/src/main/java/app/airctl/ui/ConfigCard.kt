@@ -23,7 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import app.airctl.BuildConfig
+import app.airctl.R
 import app.airctl.Earbuds
 import app.airctl.UiState
 import app.airctl.protocol.AppConfig
@@ -36,44 +39,44 @@ internal fun ConfigCard(
     vm: Earbuds,
     onBackgroundChange: (Boolean) -> Unit,
     onNotificationChange: (Boolean) -> Unit,
-) = SectionCard("Einstellungen sichern") {
+) = SectionCard(stringResource(R.string.config_ui_title)) {
     val ctx = LocalContext.current
+    val res = LocalResources.current
     var pending by remember { mutableStateOf<AppConfig?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         message = runCatching {
             ctx.contentResolver.openOutputStream(uri)!!.use { it.write(vm.exportConfig().encode().toByteArray()) }
-            "Gespeichert."
-        }.getOrElse { "Speichern fehlgeschlagen: ${it.message}" }
+            ctx.getString(R.string.config_ui_saved)
+        }.getOrElse { ctx.getString(R.string.config_ui_save_failed, it.message) }
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val text = runCatching { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() } }.getOrNull()
         pending = text?.let(AppConfig::decode)
-        if (pending == null) message = "Keine gültige Sicherung dieser App (oder von einer neueren Version)."
+        if (pending == null) message = ctx.getString(R.string.config_ui_invalid)
     }
     var info by remember { mutableStateOf(false) }
-    InfoLabel("Als Textdatei sichern", info) { info = !info }
+    InfoLabel(stringResource(R.string.config_ui_export_label), info) { info = !info }
     HintText(
-        "Enthält App-Schalter, eigene Gerätenamen und -typen sowie die Earbud-Einstellungen " +
-            "(Geräuschsteuerung, Klang, Touch, Trageerkennung, optimiertes Laden).",
+        stringResource(R.string.config_ui_export_hint),
         info,
     )
     Row {
-        TextButton(onClick = { save.launch("airctl-einstellungen.txt") }) { Text("Exportieren …") }
-        TextButton(onClick = { open.launch(arrayOf("text/plain", "application/octet-stream")) }) { Text("Importieren …") }
+        TextButton(onClick = { save.launch(ctx.getString(R.string.config_ui_file_name)) }) { Text(stringResource(R.string.config_ui_export)) }
+        TextButton(onClick = { open.launch(arrayOf("text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.config_ui_import)) }
     }
     message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     pending?.let { c ->
         AlertDialog(
             onDismissRequest = { pending = null },
-            title = { Text("Sicherung übernehmen?") },
+            title = { Text(stringResource(R.string.config_ui_import_title)) },
             text = {
                 Column {
-                    for (line in c.summary()) Text("• $line")
+                    for (line in res.configSummary(c)) Text("• $line")
                     if (!state.connected) Text(
-                        "Earbuds nicht verbunden: nur die App-Einstellungen werden übernommen.",
+                        stringResource(R.string.config_ui_offline),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 8.dp),
                     )
@@ -84,11 +87,11 @@ internal fun ConfigCard(
                     vm.importConfig(c)
                     c.background?.takeIf { it != state.background }?.let(onBackgroundChange)
                     c.notification?.takeIf { it != state.showNotification }?.let(onNotificationChange)
-                    message = "Übernommen."
+                    message = ctx.getString(R.string.config_ui_applied)
                     pending = null
-                }) { Text("Übernehmen") }
+                }) { Text(stringResource(R.string.config_ui_apply)) }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.config_ui_cancel)) } },
         )
     }
 }
@@ -101,33 +104,33 @@ internal fun DiagnosticsButton(state: UiState, vm: Earbuds) {
     TextButton(onClick = {
         report = Diagnostics.report(
             listOf(
-                "App" to "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                ctx.getString(R.string.config_ui_diag_app) to "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                 "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-                "Telefon" to "${Build.MANUFACTURER} ${Build.MODEL}",
-                "Verbindung" to state.link.toString(),
+                ctx.getString(R.string.config_ui_diag_phone) to "${Build.MANUFACTURER} ${Build.MODEL}",
+                ctx.getString(R.string.config_ui_diag_link) to state.link.toString(),
             ),
             state.earbuds,
             vm.logText(),
         )
-    }) { Text("Diagnosebericht …") }
+    }) { Text(stringResource(R.string.config_ui_diag_button)) }
     report?.let { text ->
         AlertDialog(
             onDismissRequest = { report = null },
-            title = { Text("Diagnosebericht") },
+            title = { Text(stringResource(R.string.config_ui_diag_title)) },
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                    Text("Wird nur geteilt, wenn du es auswählst. MAC-Adressen sind gekürzt, Seriennummer und Geräteliste ausgeblendet.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.config_ui_diag_note), style = MaterialTheme.typography.bodySmall)
                     Text(text, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), modifier = Modifier.padding(top = 8.dp))
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                    ctx.startActivity(Intent.createChooser(send, "Diagnosebericht teilen"))
+                    ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.config_ui_diag_share_title)))
                     report = null
-                }) { Text("Teilen") }
+                }) { Text(stringResource(R.string.config_ui_diag_share)) }
             },
-            dismissButton = { TextButton(onClick = { report = null }) { Text("Schließen") } },
+            dismissButton = { TextButton(onClick = { report = null }) { Text(stringResource(R.string.config_ui_diag_close)) } },
         )
     }
 }

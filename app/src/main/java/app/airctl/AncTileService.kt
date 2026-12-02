@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import app.airctl.ui.ancLabel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,12 +38,12 @@ class AncTileService : TileService() {
     private fun render(s: UiState) {
         val tile = qsTile ?: return
         tile.icon = Icon.createWithResource(this, R.drawable.ic_headset)
-        tile.label = "Klangmodus"
+        tile.label = getString(R.string.tile_label)
         val anc = s.earbuds.anc
         tile.subtitle = when {
-            !s.connected -> "Getrennt"
-            anc == null -> "Verbunden"
-            else -> anc.label
+            !s.connected -> getString(R.string.link_disconnected)
+            anc == null -> getString(R.string.link_connected)
+            else -> resources.ancLabel(anc)
         }
         tile.state = if (s.connected && anc?.off != true) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.updateTile()

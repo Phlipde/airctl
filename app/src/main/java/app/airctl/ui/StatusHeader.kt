@@ -3,7 +3,10 @@ package app.airctl.ui
 import app.airctl.Earbuds
 import app.airctl.UiState
 import app.airctl.transport.LinkState
-import app.airctl.transport.label
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import app.airctl.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -40,8 +43,8 @@ fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
         Column(Modifier.padding(12.dp)) {
             Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
             Row {
-                if (state.link is LinkState.Failed) TextButton(onClick = vm::connect) { Text("Erneut versuchen") }
-                TextButton(onClick = vm::dismissError) { Text("OK") }
+                if (state.link is LinkState.Failed) TextButton(onClick = vm::connect) { Text(stringResource(R.string.main_retry)) }
+                TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.main_ok)) }
             }
         }
     }
@@ -51,27 +54,28 @@ fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
+    val res = LocalResources.current
     Column(Modifier.padding(horizontal = 16.dp)) {
         if (!state.hasPermission) {
             Text(
-                "Die App braucht die Berechtigung „Geräte in der Nähe“, um die gekoppelten Earbuds anzusprechen.",
+                stringResource(R.string.main_permission_text),
                 modifier = Modifier.padding(top = 12.dp),
             )
-            Button(onClick = onRequestPermission, modifier = Modifier.padding(vertical = 8.dp)) { Text("Berechtigung erteilen") }
+            Button(onClick = onRequestPermission, modifier = Modifier.padding(vertical = 8.dp)) { Text(stringResource(R.string.main_grant_permission)) }
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(state.selected?.name ?: "Kein Gerät gewählt", style = MaterialTheme.typography.titleMedium)
+                Text(state.selected?.name ?: stringResource(R.string.main_no_device), style = MaterialTheme.typography.titleMedium)
                 if (state.selected != null) Text(
                     when {
-                        state.connected && state.applying.isNotEmpty() -> "Wird angewendet …"
+                        state.connected && state.applying.isNotEmpty() -> stringResource(R.string.main_applying)
                         // Quiet meta line (connected devices) only while connected; firmware lives under Mehr
                         state.connected -> listOfNotNull(
-                            state.link.label,
-                            state.earbuds.devices.count { it.state and 0x03 == 0x03 }.takeIf { it > 1 }?.let { "$it Geräte" },
+                            res.linkLabel(state.link),
+                            state.earbuds.devices.count { it.state and 0x03 == 0x03 }.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.main_devices_count, it, it) },
                         ).joinToString(" · ")
-                        else -> state.link.label
+                        else -> res.linkLabel(state.link)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = when (state.link) {
@@ -83,12 +87,12 @@ fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
             }
             Spacer(Modifier.width(8.dp))
             when {
-                state.connected -> OutlinedButton(onClick = { vm.disconnect() }) { Text("Trennen") }
+                state.connected -> OutlinedButton(onClick = { vm.disconnect() }) { Text(stringResource(R.string.main_disconnect)) }
                 // The status line already says "Verbinde …"; a spinner instead of a second, disabled label
                 state.busy -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     LoadingIndicator(Modifier.size(40.dp))
                 }
-                else -> Button(onClick = vm::connect, enabled = state.selected != null) { Text("Verbinden") }
+                else -> Button(onClick = vm::connect, enabled = state.selected != null) { Text(stringResource(R.string.main_connect)) }
             }
         }
     }

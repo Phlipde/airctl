@@ -21,8 +21,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import app.airctl.R
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
 
@@ -30,10 +33,11 @@ import app.airctl.protocol.EarbudState
 @Composable
 internal fun PresetRow(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val current = e.eqPreset?.let { Codes.eqPresets[it] } ?: "–"
-    Card(Modifier.fillMaxWidth().clickable(enabled = enabled, onClickLabel = "Klang wählen", role = Role.Button) { open = true }) {
+    val res = LocalResources.current
+    val current = e.eqPreset?.let { res.eqName(it) } ?: "–"
+    Card(Modifier.fillMaxWidth().clickable(enabled = enabled, onClickLabel = stringResource(R.string.audio_preset_choose), role = Role.Button) { open = true }) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text("Klang", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.audio_eq_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text("$current  ›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
@@ -44,10 +48,11 @@ internal fun PresetRow(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) {
 @Composable
 private fun PresetSheet(e: EarbudState, onDismiss: () -> Unit, onSet: (Int) -> Unit) = ModalBottomSheet(onDismissRequest = onDismiss) {
     // Only what these earbuds report; the custom EQ needs its sliders, so it stays on the Audio tab
-    val presets = Codes.eqPresets.filterKeys { it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }
+    val res = LocalResources.current
+    val presets = Codes.eqPresets.filter { it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }
     Column(Modifier.padding(bottom = 24.dp)) {
-        Text("Klang", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-        for ((id, label) in presets) {
+        Text(stringResource(R.string.audio_eq_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+        for (id in presets) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -56,7 +61,7 @@ private fun PresetSheet(e: EarbudState, onDismiss: () -> Unit, onSet: (Int) -> U
             ) {
                 RadioButton(selected = e.eqPreset == id, onClick = null)
                 Spacer(Modifier.width(12.dp))
-                Text(label, style = MaterialTheme.typography.bodyLarge)
+                Text(res.eqName(id), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

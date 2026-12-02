@@ -85,6 +85,7 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 
 ## Brauche vom Nutzer
 - Rückmeldung zu Widget-Größen, Aus-Knopf, Kachel-Fenster
+- Am S25 testen (Englisch/Deutsch, 2026-12-02): Sprache unter Einstellungen → Apps → AIR+ Control → Sprache auf Englisch, dann alle 4 Tabs, ANC-Sheet, Klang-Sheet, Gesten-Sheet, Multipoint- und Geräte-Sheet, Regel hinzufügen, Export/Import-Vorschau ansehen; Kachel (Langdruck-Fenster), Widget, Benachrichtigung; danach zurück auf Deutsch und kurz gegenprüfen, ob alle Texte wie vorher lauten. Im Emulator geprüft: Übersicht, Audio, Akku, Mehr (oberer Teil) auf Englisch.
 
 ## Offene Fragen / Vermutungen
 - Kein Handshake gefunden (Vermutung) – Mitschnitt zeigt es.

@@ -11,7 +11,12 @@ import android.view.View
 import android.widget.RemoteViews
 import app.airctl.protocol.Battery
 import app.airctl.protocol.BudStatus
-import app.airctl.protocol.Codes
+import app.airctl.ui.ancLabel
+import app.airctl.ui.budStatus
+import app.airctl.ui.eqName
+import app.airctl.ui.onOff
+import app.airctl.ui.percent
+import app.airctl.ui.side
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -47,28 +52,29 @@ class BatteryWidget : AppWidgetProvider() {
 
     companion object {
         private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
-        private val NAMES = listOf("Links", "Rechts", "Case")
+        private fun names(ctx: Context) = ctx.resources.let { listOf(it.side("L"), it.side("R"), it.getString(R.string.case_label)) }
 
         fun update(ctx: Context, s: UiState) {
             val e = s.earbuds
+            val res = ctx.resources
             if (s.connected && (e.left != null || e.right != null)) {
-                val mode = listOfNotNull(e.anc?.label, e.eqPreset?.let { Codes.eqPresets[it] }).joinToString(" · ")
-                fun v(b: Battery?) = b?.let { "${it.percent} %" } ?: "–"
-                fun sub(b: Battery?, st: BudStatus?) = listOfNotNull(st?.label, "lädt".takeIf { b?.charging == true }).joinToString(" · ")
+                val mode = listOfNotNull(e.anc?.let { res.ancLabel(it) }, e.eqPreset?.let { res.eqName(it) }).joinToString(" · ")
+                fun v(b: Battery?) = b?.let { res.percent(it.percent) } ?: "–"
+                fun sub(b: Battery?, st: BudStatus?) = listOfNotNull(st?.let { res.budStatus(it) }, ctx.getString(R.string.battery_charging).takeIf { b?.charging == true }).joinToString(" · ")
                 val time = LocalTime.now().format(timeFmt)
                 val primary = when {
-                    e.leftStatus?.primary == true -> "links"
-                    e.rightStatus?.primary == true -> "rechts"
+                    e.leftStatus?.primary == true -> R.string.widget_via_left
+                    e.rightStatus?.primary == true -> R.string.widget_via_right
                     else -> null
                 }
                 val details = listOfNotNull(
                     listOfNotNull(
-                        primary?.let { "Verbindung über $it" },
-                        "Musik läuft".takeIf { e.leftStatus?.playing == true || e.rightStatus?.playing == true },
+                        primary?.let { ctx.getString(it) },
+                        ctx.getString(R.string.widget_playing).takeIf { e.leftStatus?.playing == true || e.rightStatus?.playing == true },
                     ).joinToString(" · ").ifEmpty { null },
-                    e.batteryProtect?.let { "Optimiertes Laden " + if (it) "an" else "aus" },
-                    e.firmware?.let { "Firmware $it" },
-                    "Stand $time",
+                    e.batteryProtect?.let { ctx.getString(R.string.widget_protect, res.onOff(it)) },
+                    e.firmware?.let { ctx.getString(R.string.widget_firmware, it) },
+                    ctx.getString(R.string.widget_updated, time),
                 ).joinToString("\n")
                 val snap = Snapshot(
                     mode,
@@ -88,11 +94,12 @@ class BatteryWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(ctx)
             val ids = manager.getAppWidgetIds(ComponentName(ctx, BatteryWidget::class.java))
             if (ids.isEmpty()) return
+            val names = names(ctx)
             val status = when {
-                live -> "Verbunden"
-                connecting -> "Verbinde …"
-                snap != null -> "Getrennt · ${snap.time}"
-                else -> "Getrennt"
+                live -> ctx.getString(R.string.widget_connected)
+                connecting -> ctx.getString(R.string.widget_connecting)
+                snap != null -> ctx.getString(R.string.widget_disconnected_at, snap.time)
+                else -> ctx.getString(R.string.widget_disconnected)
             }
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
             fun compact(tall: Boolean) = RemoteViews(ctx.packageName, R.layout.widget_compact).apply {
@@ -100,9 +107,9 @@ class BatteryWidget : AppWidgetProvider() {
                 setTextViewText(R.id.widget_status, if (live) snap?.mode?.ifEmpty { null } ?: status else status)
                 val text = snap?.let { s ->
                     if (tall) {
-                        s.values.indices.joinToString("\n") { i -> "${NAMES[i].first()} ${s.values[i]}" + s.subs[i].ifEmpty { null }?.let { " · $it" }.orEmpty() }
+                        s.values.indices.joinToString("\n") { i -> "${names[i].first()} ${s.values[i]}" + s.subs[i].ifEmpty { null }?.let { " · $it" }.orEmpty() }
                     } else {
-                        s.values.indices.joinToString(" · ") { i -> "${NAMES[i].first()} ${s.values[i].removeSuffix(" %")}" }
+                        s.values.indices.joinToString(" · ") { i -> "${names[i].first()} ${s.values[i].removeSuffix(" %").removeSuffix("%")}" }
                     }
                 } ?: "–"
                 setTextViewText(R.id.widget_values, text)
@@ -112,13 +119,13 @@ class BatteryWidget : AppWidgetProvider() {
             fun full(flat: Boolean, large: Boolean) = RemoteViews(ctx.packageName, R.layout.widget_battery).apply {
                 setOnClickPendingIntent(R.id.widget_root, open)
                 setTextViewText(R.id.widget_status, if (flat && live) snap?.mode?.ifEmpty { null } ?: status else status)
-                setTextViewText(R.id.widget_mode, snap?.mode?.ifEmpty { null } ?: if (snap == null) "Noch keine Daten" else "")
+                setTextViewText(R.id.widget_mode, snap?.mode?.ifEmpty { null } ?: if (snap == null) ctx.getString(R.string.widget_no_data) else "")
                 setViewVisibility(R.id.widget_mode, if (flat) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.widget_details, snap?.details.orEmpty())
                 setViewVisibility(R.id.widget_details, if (large && !snap?.details.isNullOrEmpty()) View.VISIBLE else View.GONE)
                 listOf(R.id.col_l to "l", R.id.col_r to "r", R.id.col_c to "case").forEachIndexed { i, (col, img) ->
                     removeAllViews(col)
-                    addView(col, column(ctx, NAMES[i], img, snap?.values?.get(i) ?: "–", if (flat) "" else snap?.subs?.get(i).orEmpty(), images = !flat))
+                    addView(col, column(ctx, names[i], img, snap?.values?.get(i) ?: "–", if (flat) "" else snap?.subs?.get(i).orEmpty(), images = !flat))
                 }
             }
             // The launcher picks the biggest entry that fits; sizes in dp (4×2 on the S25 is 300×203)

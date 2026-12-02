@@ -67,7 +67,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
 - Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
 - Anzeige nach Zurücklesen statt optimistisch (PRD 6.2): Abweichung → „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
-- Zielgruppe auch andere AIR+ 3-Besitzer, UI Deutsch + Englisch (2026-12-01; Texte noch fest Deutsch → in `strings.xml` auslagern); Produktkontext für Design-Arbeit in `PRODUCT.md`
+- Zielgruppe auch andere AIR+ 3-Besitzer, UI Englisch (Standard, `values/`) + Deutsch (`values-de/`), Texte in `strings_<thema>.xml`, Code→Text nur in `ui/Labels.kt` (protocol bleibt Android-frei); Schlüssel-Abgleich `py -I research/scripts/check_strings.py`; Debug-Konsole und Entwickler-Log bleiben Deutsch, Diagnosebericht fest Englisch (2026-12-02); Produktkontext für Design-Arbeit in `PRODUCT.md`
 - Bibliotheken (2026-12-01): Vico für das Diagramm trotz Eigenbau-Teilen (Nutzerwunsch, Zoom/Marke); MaterialKolor als Schalter „Farben der Earbuds“ (Standard aus); FileKit (nur KMP-Nutzen) und Room (11 KB CSV) abgelehnt
 - Debug-Konsole nur nach 7× Tippen auf die Firmware-Zeile (`Prefs.DEV_MODE`); Erklärtexte eingeklappt hinter „i“
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen

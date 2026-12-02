@@ -2,6 +2,8 @@ package app.airctl.ui
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,11 +37,11 @@ import app.airctl.UiState
 import app.airctl.protocol.shownName
 
 /** The four bottom tabs (PRD 3.1). */
-enum class Tab(val label: String, val icon: Int) {
-    Overview("Übersicht", R.drawable.ic_tab_overview),
-    Audio("Audio", R.drawable.ic_tab_audio),
-    Battery("Akku", R.drawable.ic_tab_battery),
-    More("Mehr", R.drawable.ic_tab_more),
+enum class Tab(@StringRes val label: Int, val icon: Int) {
+    Overview(R.string.tab_overview, R.drawable.ic_tab_overview),
+    Audio(R.string.tab_audio, R.drawable.ic_tab_audio),
+    Battery(R.string.tab_battery, R.drawable.ic_tab_battery),
+    More(R.string.tab_more, R.drawable.ic_tab_more),
 }
 
 @Composable
@@ -116,11 +118,10 @@ fun MoreTab(
         if (e.wearDetect != null || e.meshUnits != null) item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
         item { RulesCard(state, vm::setRules) }
         item {
-            SectionCard("Darstellung") {
+            SectionCard(stringResource(R.string.main_display_title)) {
                 SettingRow(
-                    "Farben der Earbuds",
-                    "Die App übernimmt die Farbe deiner Earbuds statt der Farben deines Hintergrundbilds. " +
-                        "Ist die Farbe noch unbekannt, bleiben die Systemfarben.",
+                    stringResource(R.string.main_earbud_colors),
+                    stringResource(R.string.main_earbud_colors_hint),
                     state.earbudColors, vm::setEarbudColors,
                 )
             }
@@ -128,20 +129,20 @@ fun MoreTab(
         item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }
         item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
         item {
-            SectionCard("Geräteinfo & Diagnose") {
+            SectionCard(stringResource(R.string.main_info_title)) {
                 // Debug console for developers only: 7 taps on the firmware line, like Android's developer options
                 val prefs = Prefs.of(LocalContext.current)
                 var dev by remember { mutableStateOf(prefs.getBoolean(Prefs.DEV_MODE, false)) }
                 var taps by remember { mutableIntStateOf(0) }
                 Text(
-                    "Firmware: ${e.firmware ?: "unbekannt"}",
+                    stringResource(R.string.main_firmware, e.firmware ?: stringResource(R.string.main_firmware_unknown)),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.fillMaxWidth().clickable(enabled = !dev, onClickLabel = null) {
                         if (++taps >= 7) { dev = true; prefs.edit().putBoolean(Prefs.DEV_MODE, true).apply() }
                     }.padding(vertical = 8.dp),
                 )
                 DiagnosticsButton(state, vm)
-                if (dev) TextButton(onClick = onOpenDebug) { Text("Debug-Konsole öffnen") }
+                if (dev) TextButton(onClick = onOpenDebug) { Text(stringResource(R.string.main_open_debug)) }
             }
         }
     }
@@ -156,36 +157,35 @@ private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Multipoint", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("${connected.size}/${devices.size} verbunden", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.main_multipoint_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.main_multipoint_connected, connected.size, devices.size), style = MaterialTheme.typography.labelMedium)
             }
-            for (d in connected) Text(d.shownName(state.deviceMeta) + if (d.state and 0x04 != 0) " · aktiv" else "", style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = onOpen) { Text("Geräte anzeigen") }
+            for (d in connected) Text(d.shownName(state.deviceMeta).let { if (d.state and 0x04 != 0) stringResource(R.string.main_multipoint_device_active, it) else it }, style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = onOpen) { Text(stringResource(R.string.main_show_devices)) }
         }
     }
 }
 
 @Composable
-private fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) = SectionCard("Optimiertes Laden") {
+private fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) = SectionCard(stringResource(R.string.main_protect_title)) {
     SettingRow(
-        "Im Alltag nur bis 80 % laden",
-        "Voll geladen wird erst wieder nach sehr leerem Akku. Schont den Akku bei häufiger, kurzer Nutzung.",
+        stringResource(R.string.main_protect_row),
+        stringResource(R.string.main_protect_hint),
         protect, onSet, enabled,
     )
 }
 
 @Composable
 private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit, onNotificationChange: (Boolean) -> Unit) =
-    SectionCard("Hintergrund & Benachrichtigung") {
+    SectionCard(stringResource(R.string.main_bg_title)) {
         SettingRow(
-            "Im Hintergrund verbunden bleiben",
-            "Für Kachel, Widget und automatisches Verbinden, wenn die Earbuds aus dem Case kommen. " +
-                "Solange aktiv, kann die Libratone-App nicht verbinden.",
+            stringResource(R.string.main_bg_keep),
+            stringResource(R.string.main_bg_keep_hint),
             state.background, onBackgroundChange,
         )
         SettingRow(
-            "Akku in der Benachrichtigung",
-            "Aus: Android verlangt trotzdem eine Benachrichtigung, sie bleibt aber stumm und ohne Symbol in der Statusleiste.",
+            stringResource(R.string.main_bg_notif),
+            stringResource(R.string.main_bg_notif_hint),
             state.showNotification, onNotificationChange, enabled = state.background,
         )
         if (state.background && !state.showNotification) {
@@ -197,6 +197,6 @@ private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit
                         .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
                         .putExtra(Settings.EXTRA_CHANNEL_ID, EarbudsService.CHANNEL_SILENT),
                 )
-            }) { Text("Benachrichtigung ganz ausblenden …") }
+            }) { Text(stringResource(R.string.main_bg_hide)) }
         }
     }

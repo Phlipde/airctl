@@ -19,6 +19,9 @@ android {
         versionName = "0.1.0"
     }
 
+    // Per-app language in Android settings (English default, German); see res/resources.properties
+    androidResources { generateLocaleConfig = true }
+
     buildFeatures {
         compose = true
         buildConfig = true

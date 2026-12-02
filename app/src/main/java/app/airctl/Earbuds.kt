@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
+import app.airctl.ui.ruleLabel
 import app.airctl.protocol.AppConfig
 import app.airctl.protocol.AutoRule
 import app.airctl.protocol.RuleAction
@@ -53,6 +54,7 @@ data class UiState(
     val devices: List<Device> = emptyList(),
     val selected: Device? = null,
     val link: LinkState = LinkState.Disconnected,
+    // shortcut: error text is resolved when set, so it keeps the old language after a language switch until dismissed
     val error: String? = null,
     /** GET numbers of settings sent but not yet read back. */
     val applying: Set<Int> = emptySet(),
@@ -131,10 +133,8 @@ class Earbuds(private val app: Application) {
     }
 
     private fun failText(e: Exception) = when (e) {
-        is SecurityException -> "Bluetooth-Berechtigung fehlt."
-        else -> "Verbindung fehlgeschlagen. Ist die Libratone-App noch aktiv? " +
-            "Bitte unter Einstellungen → Apps → Libratone „Beenden erzwingen“ und erneut versuchen. " +
-            "Sind die Earbuds verbunden (aus dem Case genommen)?\n(${e.message})"
+        is SecurityException -> app.getString(R.string.err_bt_permission)
+        else -> app.getString(R.string.err_connect_failed, e.message)
     }
 
     fun hasPermission() = demo ||
@@ -144,8 +144,8 @@ class Earbuds(private val app: Application) {
         val granted = hasPermission()
         val error = when {
             !granted || demo -> null
-            adapter == null -> "Dieses Gerät hat kein Bluetooth."
-            !adapter.isEnabled -> "Bluetooth ist aus. Bitte einschalten."
+            adapter == null -> app.getString(R.string.err_no_bluetooth)
+            !adapter.isEnabled -> app.getString(R.string.err_bt_off)
             else -> null
         }
         val devices = if (demo) listOf(Device("AIR+ 3 (Aufnahme)", "00:00:00:00:00:00")) else if (granted && adapter?.isEnabled == true) {
@@ -162,7 +162,7 @@ class Earbuds(private val app: Application) {
                 devices = devices,
                 selected = selected,
                 error = error ?: if (granted && devices.isNotEmpty() && selected == null)
-                    "Keine „AIR+ 3“ gekoppelt. Bitte in den Bluetooth-Einstellungen koppeln oder im Debug-Tab auswählen." else s.error,
+                    app.getString(R.string.err_no_air3) else s.error,
             )
         }
         // Connect once on start; later reconnects come from link drops or the earbuds reappearing
@@ -252,7 +252,7 @@ class Earbuds(private val app: Application) {
             // still report the old value 200 ms later (S25 2026-12-01: ANC read back one step behind), so ask once more
             if (expect(e).forCompare() != e.forCompare()) {
                 if (retried.add(p.v2)) awaitReadBack(p.v2, expect, 1_000)
-                else _state.update { it.copy(error = "Die Earbuds haben den Wert nicht übernommen.") }
+                else _state.update { it.copy(error = app.getString(R.string.err_not_applied)) }
             } else retried.remove(p.v2)
         }
         runRules(e)
@@ -298,7 +298,7 @@ class Earbuds(private val app: Application) {
 
     /** Transparenz -> ANC -> Sport -> Transparenz (from Aus: Transparenz); used by the tile and notification. */
     fun cycleAncMode() {
-        val modes = Codes.ancModes.keys.toList()
+        val modes = Codes.ancModes
         val anc = _state.value.earbuds.anc
         val next = if (anc == null || anc.off) 0 else (modes.indexOf(anc.mode) + 1) % modes.size
         setAnc(modes[next], 100)
@@ -333,8 +333,7 @@ class Earbuds(private val app: Application) {
                 if (s.switching != mac) return@update s
                 val name = s.earbuds.devices.firstOrNull { it.mac == mac }?.name ?: mac
                 // Seen with a Windows laptop: the earbuds page it, it does not answer (connect from the laptop instead)
-                s.copy(switching = null, error = "„$name“ hat die Verbindung nicht angenommen. Ist es in der Nähe und Bluetooth an? " +
-                    "Notfalls am Gerät selbst verbinden.")
+                s.copy(switching = null, error = app.getString(R.string.err_switch_refused, name))
             }
         }
     }
@@ -361,8 +360,8 @@ class Earbuds(private val app: Application) {
                 is RuleAction.SetAnc -> if (e.anc?.let { it.mode == a.mode && (a.mode != Codes.ANC_ON || it.level == a.level) } != true) setAnc(a.mode, a.level)
                 is RuleAction.SetEq -> if (e.eqPreset != a.preset && (e.eqPresets.isEmpty() || a.preset in e.eqPresets)) setEq(a.preset)
             }
-            note("Regel: ${r.label}")
-            _state.update { it.copy(lastRule = "${r.label} · ${java.time.LocalTime.now().withNano(0).withSecond(0)}") }
+            note("Regel: ${app.resources.ruleLabel(r.trigger, r.action)}")
+            _state.update { it.copy(lastRule = "${app.resources.ruleLabel(r.trigger, r.action)} · ${java.time.LocalTime.now().withNano(0).withSecond(0)}") }
         }
     }
 
@@ -463,7 +462,7 @@ class Earbuds(private val app: Application) {
             readBacks.remove(back)
             retried.remove(back)
             _state.update {
-                it.copy(applying = it.applying - back, error = if (link.isOpen) "Die Earbuds haben die Änderung nicht bestätigt." else it.error)
+                it.copy(applying = it.applying - back, error = if (link.isOpen) app.getString(R.string.err_not_confirmed) else it.error)
             }
         } to expect
     }
@@ -483,7 +482,7 @@ class Earbuds(private val app: Application) {
         val parts = input.trim().split(Regex("\\s+"), limit = 2)
         val v2 = parts[0].toIntOrNull(16)
         if (v2 == null || v2 !in 0..0xFFFF) {
-            _state.update { it.copy(error = "Format: Befehlsnummer (hex) und optional Payload, z. B. „0303“ oder „0104 09“.") }
+            _state.update { it.copy(error = app.getString(R.string.err_raw_format)) }
             return
         }
         val payload = try {
@@ -497,7 +496,7 @@ class Earbuds(private val app: Application) {
 
     private fun sendFrame(v2: Int, payload: ByteArray, label: String) {
         if (Gaia.isBlocked(v2)) {
-            _state.update { it.copy(error = "Befehl 0x%04X ist gesperrt (Reset/Update/Kopplung).".format(v2)) }
+            _state.update { it.copy(error = app.getString(R.string.err_blocked, v2)) }
             return
         }
         if (!link.isOpen) return

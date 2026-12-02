@@ -110,7 +110,7 @@ class LinkTest {
         val s = Setup(this, listOf({ ReplayTransport(emptyList()) }), check = 50)
         s.link.connect()
         val f = withTimeout(3_000) { s.link.state.first { it is LinkState.Failed } } as LinkState.Failed
-        assertEquals("Earbuds antworten nicht", f.error.message)
+        assertEquals("no answer from the earbuds", f.error.message)
         assertFalse(s.link.isOpen)
     }
 
@@ -124,11 +124,5 @@ class LinkTest {
         assertTrue("ticks=$n", n >= 3)
         delay(60)
         assertEquals(n, s.ticks)
-    }
-
-    @Test fun labels() {
-        assertEquals("Verbinde …", LinkState.Connecting().label)
-        assertEquals("Verbinde … (Versuch 2)", LinkState.Connecting(2).label)
-        assertEquals("Verbindung fehlgeschlagen", LinkState.Failed(IOException("x")).label)
     }
 }

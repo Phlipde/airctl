@@ -10,6 +10,8 @@ import app.airctl.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -77,11 +79,11 @@ import kotlin.math.roundToInt
 
 /** Wear detection switch and the microphone-mesh cleaning reminder. */
 @Composable
-internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Unit, onMeshCleaned: () -> Unit) = SectionCard("Tragen & Pflege") {
+internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Unit, onMeshCleaned: () -> Unit) = SectionCard(stringResource(R.string.device_ui_care_title)) {
     e.wearDetect?.let { wear ->
         SettingRow(
-            "Trageerkennung",
-            "Musik pausiert, wenn du einen Earbud herausnimmst, und läuft beim Einsetzen weiter.",
+            stringResource(R.string.device_ui_wear_detect),
+            stringResource(R.string.device_ui_wear_detect_hint),
             wear, onWear, enabled,
         )
     }
@@ -89,21 +91,19 @@ internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Uni
         var confirm by remember { mutableStateOf(false) }
         val due = hours >= MESH_REMIND_HOURS
         Text(
-            "Mikrofongitter: ca. $hours h genutzt seit der letzten Reinigung" +
-                if (due) ". Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern." else
-                    " (Erinnerung ab $MESH_REMIND_HOURS h).",
+            if (due) stringResource(R.string.device_ui_mesh_due, hours) else stringResource(R.string.device_ui_mesh_ok, hours, MESH_REMIND_HOURS),
             style = MaterialTheme.typography.bodySmall,
             color = if (due) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = if (e.wearDetect != null) 12.dp else 0.dp),
         )
-        TextButton(onClick = { confirm = true }, enabled = enabled && hours > 0) { Text("Gereinigt – Zähler zurücksetzen") }
+        TextButton(onClick = { confirm = true }, enabled = enabled && hours > 0) { Text(stringResource(R.string.device_ui_mesh_reset)) }
         if (confirm) {
             AlertDialog(
                 onDismissRequest = { confirm = false },
-                title = { Text("Zähler zurücksetzen?") },
-                text = { Text("Nur bestätigen, wenn du das Mikrofongitter gerade gereinigt hast.") },
-                confirmButton = { TextButton(onClick = { onMeshCleaned(); confirm = false }) { Text("Zurücksetzen") } },
-                dismissButton = { TextButton(onClick = { confirm = false }) { Text("Abbrechen") } },
+                title = { Text(stringResource(R.string.device_ui_mesh_reset_title)) },
+                text = { Text(stringResource(R.string.device_ui_mesh_reset_text)) },
+                confirmButton = { TextButton(onClick = { onMeshCleaned(); confirm = false }) { Text(stringResource(R.string.device_ui_mesh_reset_confirm)) } },
+                dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.device_ui_cancel)) } },
             )
         }
     }
@@ -111,8 +111,9 @@ internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Uni
 
 // Case LED colour per index, values as in the official app's device list
 internal val ledColors = linkedMapOf(
-    1 to ("Orange" to Color(0xFFFFB74A)), 2 to ("Blau" to Color(0xFF5F5BFF)), 3 to ("Gelb" to Color(0xFFF2FF5C)),
-    4 to ("Pink" to Color(0xFFFF96C8)), 5 to ("Türkis" to Color(0xFF3DFBEF)),
+    1 to (R.string.device_ui_led_orange to Color(0xFFFFB74A)), 2 to (R.string.device_ui_led_blue to Color(0xFF5F5BFF)),
+    3 to (R.string.device_ui_led_yellow to Color(0xFFF2FF5C)), 4 to (R.string.device_ui_led_pink to Color(0xFFFF96C8)),
+    5 to (R.string.device_ui_led_turquoise to Color(0xFF3DFBEF)),
 )
 
 @Composable
@@ -126,39 +127,42 @@ internal fun DevicesCard(
     onColor: (String, Int) -> Unit,
     onRemove: (String) -> Unit,
     onMeta: (String, DeviceMeta) -> Unit,
-) = SectionCard("Geräte") {
+) = SectionCard(stringResource(R.string.device_ui_title)) {
     var open by remember { mutableStateOf<String?>(null) }
+    val res = LocalResources.current
     e.multipoint?.let { multi ->
         SettingRow(
-            "Mehrere Geräte gleichzeitig",
-            "Multipoint: zwei Geräte bleiben gleichzeitig verbunden. Aus: nur ein Gerät.",
+            stringResource(R.string.device_ui_multipoint),
+            stringResource(R.string.device_ui_multipoint_hint),
             multi, onMultipoint, enabled,
         )
     }
     for (d in e.devices) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Details") { open = d.mac }.padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.device_ui_details)) { open = d.mac }.padding(vertical = 8.dp),
         ) {
-            Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = meta[d.mac]?.type?.label, modifier = Modifier.size(24.dp))
+            Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = meta[d.mac]?.type?.let(res::deviceType), modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.shownName(meta))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Colour alone says nothing to a screen reader: name it
+                    val colorName = stringResource(ledColors[d.color]?.first ?: R.string.device_ui_led_unknown)
+                    val colorDesc = stringResource(R.string.device_ui_case_color, colorName)
                     Box(
                         Modifier.size(8.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape)
-                            .semantics { contentDescription = "Case-Farbe ${ledColors[d.color]?.first ?: "unbekannt"}" },
+                            .semantics { contentDescription = colorDesc },
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07)
-                        when {
-                            switching == d.mac || d.state == 0x02 -> "verbindet …"
-                            d.state and 0x03 != 0x03 -> "gekoppelt · nicht verbunden"
-                            d.state and 0x04 != 0 -> "verbunden · aktiv"
-                            else -> "verbunden"
-                        },
+                        stringResource(when {
+                            switching == d.mac || d.state == 0x02 -> R.string.device_ui_status_connecting
+                            d.state and 0x03 != 0x03 -> R.string.device_ui_status_paired
+                            d.state and 0x04 != 0 -> R.string.device_ui_status_active
+                            else -> R.string.device_ui_status_connected
+                        }),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -166,7 +170,7 @@ internal fun DevicesCard(
             }
             // Same action as "Verbinden" in the official app's device switcher (0x0345)
             if (d.state and 0x03 != 0x03 && switching != d.mac && d.state != 0x02) {
-                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled && switching == null) { Text("Verbinden") }
+                TextButton(onClick = { onConnect(d.mac) }, enabled = enabled && switching == null) { Text(stringResource(R.string.device_ui_connect)) }
             } else {
                 Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
             }

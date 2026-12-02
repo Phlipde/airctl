@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Sound mode</string>
+
+    <string name="tab_overview">Overview</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_battery">Battery</string>
+    <string name="tab_more">More</string>
+
+    <string name="main_permission_text">The app needs the “Nearby devices” permission to talk to the paired earbuds.</string>
+    <string name="main_grant_permission">Grant permission</string>
+    <string name="main_no_device">No device selected</string>
+    <string name="main_applying">Applying …</string>
+    <plurals name="main_devices_count">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
+    <string name="main_retry">Try again</string>
+    <string name="main_ok">OK</string>
+    <string name="main_disconnect">Disconnect</string>
+    <string name="main_connect">Connect</string>
+    <string name="main_share_log">Share log</string>
+    <string name="main_not_connected">Not connected</string>
+    <string name="main_open_app">Open app</string>
+    <string name="main_more_in_app">More in the app</string>
+    <string name="main_done">Done</string>
+
+    <string name="main_display_title">Appearance</string>
+    <string name="main_earbud_colors">Earbud colours</string>
+    <string name="main_earbud_colors_hint">The app takes on the colour of your earbuds instead of the colours of your wallpaper. If the colour is still unknown, the system colours stay.</string>
+    <string name="main_info_title">Device info &amp; diagnostics</string>
+    <string name="main_firmware">Firmware: %1$s</string>
+    <string name="main_firmware_unknown">unknown</string>
+    <string name="main_open_debug">Open debug console</string>
+
+    <string name="main_multipoint_title">Multipoint</string>
+    <string name="main_multipoint_connected">%1$d/%2$d connected</string>
+    <string name="main_multipoint_device_active">%1$s · active</string>
+    <string name="main_show_devices">Show devices</string>
+
+    <string name="main_protect_title">Optimised charging</string>
+    <string name="main_protect_row">Only charge to 80% day to day</string>
+    <string name="main_protect_hint">A full charge only happens again after a very low battery. Easier on the battery with frequent, short use.</string>
+
+    <string name="main_bg_title">Background &amp; notification</string>
+    <string name="main_bg_keep">Stay connected in the background</string>
+    <string name="main_bg_keep_hint">For the tile, widget and automatic connecting when the earbuds come out of the case. While active, the Libratone app cannot connect.</string>
+    <string name="main_bg_notif">Battery in the notification</string>
+    <string name="main_bg_notif_hint">Off: Android still requires a notification, but it stays silent and has no icon in the status bar.</string>
+    <string name="main_bg_hide">Hide notification completely …</string>
+
+    <string name="notif_channel_battery">Earbud battery</string>
+    <string name="notif_channel_background">Background connection</string>
+    <string name="notif_channel_low">Battery almost empty</string>
+    <string name="notif_low_title">Earbud battery almost empty</string>
+    <string name="notif_action_cycle">Switch mode</string>
+</resources>

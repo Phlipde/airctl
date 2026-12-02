@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_anc_title">Geräuschsteuerung</string>
+    <string name="audio_anc_short">ANC</string>
+    <string name="audio_anc_level">ANC %1$s</string>
+    <string name="audio_eq_title">Klang</string>
+    <string name="audio_eq_bass">Bass</string>
+    <string name="audio_eq_treble">Höhen</string>
+    <string name="audio_anc_sheet_title">Geräuschreduzierung</string>
+    <string name="audio_anc_sheet_strength">Stärke %1$s</string>
+    <string name="audio_anc_strength_desc">ANC-Stärke</string>
+    <string name="audio_close">Schließen</string>
+    <string name="audio_preset_choose">Klang wählen</string>
+    <string name="audio_touch_title">Touch-Steuerung</string>
+    <string name="audio_touch_left">Linker Earbud</string>
+    <string name="audio_touch_right">Rechter Earbud</string>
+    <string name="audio_touch_applying">wird angewendet …</string>
+    <string name="audio_touch_note">Änderungen gelten erst, wenn die Earbuds sie bestätigt haben.</string>
+    <string name="audio_tap_double">Doppeltippen</string>
+    <string name="audio_tap_triple">Dreifachtippen</string>
+    <string name="audio_touch_sheet_title">%1$s · Aktion für %2$s</string>
+    <string name="audio_cancel">Abbrechen</string>
+    <string name="audio_apply">Übernehmen</string>
+</resources>

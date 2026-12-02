@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">AIR+ 3 Battery</string>
+
+    <!-- Battery cards -->
+    <string name="battery_title">Battery</string>
+    <string name="battery_disconnected">disconnected</string>
+    <string name="battery_charging">charging</string>
+    <string name="battery_current">current</string>
+    <string name="battery_unavailable">not available</string>
+
+    <!-- History card -->
+    <string name="battery_history_title">Battery history</string>
+    <string name="battery_range_6h">6 h</string>
+    <string name="battery_range_24h">24 h</string>
+    <string name="battery_range_7d">7 days</string>
+    <string name="battery_range_30d">30 days</string>
+    <string name="battery_no_data_in_range">No readings in this period. Last value: %1$s. Choose a longer period.</string>
+    <string name="battery_too_little_data">Not enough data yet. The history fills while the app is connected to the earbuds (with “Background” also when the app is closed).</string>
+    <string name="battery_saver_title">Battery-friendly polling</string>
+    <string name="battery_saver_info">On: only the values the earbuds report by themselves on every change. Off: also ask every minute (denser history, slightly more battery use).</string>
+    <plurals name="battery_readings">
+        <item quantity="one">%d reading</item>
+        <item quantity="other">%d readings</item>
+    </plurals>
+    <string name="battery_chart_desc">Battery history, %1$s. %2$s</string>
+    <string name="battery_chart_side">%1$s from %2$d to %3$s</string>
+    <string name="battery_drain_with_rest">%1$s: about %2$s left (%3$s – %4$s), a full charge lasts about %5$s (measured since %6$s)</string>
+    <string name="battery_drain">%1$s: a full charge lasts about %2$s (measured since %3$s)</string>
+    <string name="battery_prev">%1$s: A full charge lasts about %2$s (last %3$s–%4$s, %5$d → %6$s)</string>
+    <string name="battery_prev_charging">%1$s is charging. A full charge lasts about %2$s (last %3$s–%4$s, %5$d → %6$s)</string>
+    <string name="battery_side_charging">%1$s: charging</string>
+    <string name="battery_last_charged">%1$s: last charged %2$s</string>
+    <string name="battery_no_discharge">Usage: no discharge phase of at least 30 minutes recorded yet.</string>
+    <string name="battery_open">open</string>
+    <string name="battery_duration_min">%1$d min</string>
+    <string name="battery_duration_h">%1$s h</string>
+
+    <!-- Ageing card -->
+    <string name="battery_aging_title">Battery ageing</string>
+    <string name="battery_aging_how">How is this calculated?</string>
+    <string name="battery_aging_hint">Compares how long a full charge lasts. Meaningful only with at least %1$d days and %2$d discharges of at least 1 h each in the first and the last month. ANC, volume and temperature affect usage more than ageing does – small changes are not a finding.</string>
+    <string name="battery_aging_too_little">%1$s: %2$s over %3$s – not enough yet</string>
+    <string name="battery_aging_trend">%1$s: full charge first month about %2$s, last month about %3$s (%4$s, %5$s over %6$s)</string>
+    <plurals name="battery_discharges">
+        <item quantity="one">%d discharge</item>
+        <item quantity="other">%d discharges</item>
+    </plurals>
+    <plurals name="battery_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Widget -->
+    <string name="widget_disconnected">Disconnected</string>
+    <string name="widget_disconnected_at">Disconnected · %1$s</string>
+    <string name="widget_connected">Connected</string>
+    <string name="widget_connecting">Connecting …</string>
+    <string name="widget_no_data">No data yet</string>
+    <string name="widget_via_left">Connected via left</string>
+    <string name="widget_via_right">Connected via right</string>
+    <string name="widget_playing">Music playing</string>
+    <string name="widget_protect">Optimised charging %1$s</string>
+    <string name="widget_firmware">Firmware %1$s</string>
+    <string name="widget_updated">Updated %1$s</string>
+</resources>
