@@ -165,8 +165,10 @@ class BatteryWidget : AppWidgetProvider() {
             // Disconnected: last values stay, greyed like the app's stale values
             setColorStateList(R.id.value, "setTextColor", if (live) R.color.widget_title else R.color.widget_stale)
             if (layout == R.layout.widget_column) {
-                setTextViewText(R.id.sub, sub)
-                setViewVisibility(R.id.sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+                // Invisible, not gone: every column keeps the same height, so the labels line up (case has no status)
+                setTextViewText(R.id.sub, sub.ifEmpty { " " })
+                setViewVisibility(R.id.sub, if (sub.isNotEmpty()) View.VISIBLE else if (images) View.INVISIBLE else View.GONE)
+                setColorStateList(R.id.sub, "setTextColor", if (live) R.color.widget_icon else R.color.widget_stale)
                 val id = if (images) vendorImage(ctx, img) else 0
                 if (id != 0) {
                     setImageViewResource(R.id.img, id)
