@@ -73,6 +73,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Nutzer sind fast nur Power-User (2026-12-02): „i“-Erklärung nur, wenn sie Nicht-Offensichtliches sagt (Android-Eigenheit, Quelle/Messung, Datenschutz, Rechenweg); keine Hinweise zu Einleuchtendem (ANC, Multipoint, Trageerkennung, Farben). `SettingRow(hint = null)` = ohne „i“
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
+- BLE-Werbung (2026-12-02, Nutzerwahl „voll bauen, später bestätigen“): `BLUETOOTH_SCAN` (`neverForLocation`), Scan nur bei sichtbarer App, gefiltert auf `0x034B` + MAC-Ende; liefert Akku/Case/Deckel ohne Verbindung (`UiState.shown`/`live`); Format nur aus Code bis S25-Test
 
 ## Session Log
 

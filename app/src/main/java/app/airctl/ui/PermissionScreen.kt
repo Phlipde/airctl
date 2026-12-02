@@ -41,8 +41,9 @@ import app.airctl.R
 fun PermissionScreen(contentPadding: PaddingValues, onResult: () -> Unit) {
     val ctx = LocalContext.current
     var denied by rememberSaveable { mutableStateOf(false) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        denied = !granted
+    // Connect is required; scan (BLE battery advertisements) is optional and comes along in the same dialog
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        denied = granted[Manifest.permission.BLUETOOTH_CONNECT] != true
         onResult()
     }
     // Only meaningful after a denial: false then means "don't ask again" (before the first request it is false too)
@@ -57,7 +58,7 @@ fun PermissionScreen(contentPadding: PaddingValues, onResult: () -> Unit) {
         Icon(painterResource(R.drawable.ic_headset), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
         Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.perm_text), style = MaterialTheme.typography.bodyLarge)
-        // True by the manifest: no INTERNET, no location, no BLUETOOTH_SCAN
+        // True by the manifest: no INTERNET, no location; BLUETOOTH_SCAN is neverForLocation and filtered to Libratone
         Text(stringResource(R.string.perm_facts), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (blocked) {
             Text(stringResource(R.string.perm_blocked), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
@@ -65,7 +66,7 @@ fun PermissionScreen(contentPadding: PaddingValues, onResult: () -> Unit) {
                 ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null)))
             }) { Text(stringResource(R.string.perm_open_settings)) }
         } else {
-            Button(onClick = { launcher.launch(Manifest.permission.BLUETOOTH_CONNECT) }) { Text(stringResource(R.string.perm_grant)) }
+            Button(onClick = { launcher.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)) }) { Text(stringResource(R.string.perm_grant)) }
         }
     }
 }

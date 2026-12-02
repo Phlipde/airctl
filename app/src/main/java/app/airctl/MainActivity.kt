@@ -1,5 +1,8 @@
 package app.airctl
 
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
@@ -73,9 +76,22 @@ class MainActivity : ComponentActivity() {
                 if (on) EarbudsService.start(this) else EarbudsService.stop(this)
             }
             // Re-check permission, Bluetooth on/off and bonded devices whenever the user comes back
+            // BLE advertisements only while the app is visible (like the official app)
+            val scanPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.startScan() }
             LifecycleResumeEffect(Unit) {
                 vm.refresh()
-                onPauseOrDispose { }
+                vm.startScan()
+                onPauseOrDispose { vm.stopScan() }
+            }
+            // Installs from before: ask once for the scan permission (same "Nearby devices" group, usually no dialog)
+            LaunchedEffect(state.hasPermission) {
+                val prefs = Prefs.of(this@MainActivity)
+                if (state.hasPermission && !prefs.getBoolean(Prefs.SCAN_ASKED, false) &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    prefs.edit().putBoolean(Prefs.SCAN_ASKED, true).apply()
+                    scanPermission.launch(Manifest.permission.BLUETOOTH_SCAN)
+                }
             }
             app.airctl.ui.AirTheme {
                 var tab by rememberSaveable { mutableStateOf(Tab.Overview) }

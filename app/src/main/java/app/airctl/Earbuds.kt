@@ -1,5 +1,8 @@
 package app.airctl
 
+import app.airctl.transport.BleScanner
+import app.airctl.protocol.Battery
+import app.airctl.protocol.BleAdvert
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
@@ -65,6 +68,8 @@ class Earbuds(internal val app: Application) {
     private val recording = File(app.filesDir, "recording.txt").takeIf { BuildConfig.DEBUG && !demo }
     internal val prefs = Prefs.of(app)
     private var autoConnectTried = false
+    private val scanner = BleScanner(adapter, ::onAdvert)
+    private var advertTimeout: Job? = null
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
     /** Mode before "off" (ANC 0), restored by setOff(false). */
     internal var lastOn: Anc? = null
@@ -160,6 +165,41 @@ class Earbuds(internal val app: Application) {
 
     fun clearLog() = _state.update { it.copy(log = emptyList()) }
 
+    /** BLE advertisements (battery + lid without a connection) while the app is visible, like the official app. */
+    fun startScan() {
+        if (!demo && ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) scanner.start()
+    }
+
+    fun stopScan() {
+        scanner.stop()
+        advertTimeout?.cancel()
+        _state.update { it.copy(advert = null) }
+    }
+
+    private fun onAdvert(a: BleAdvert) {
+        val address = _state.value.selected?.address ?: return
+        if (!a.matches(address)) return
+        if (_state.value.advert != a) note("BLE: L ${a.left?.percent} R ${a.right?.percent} Case ${a.case?.percent} Deckel ${a.caseOpen}")
+        _state.update { it.copy(advert = a) }
+        // Unlike the control connection's copy, this case value is current even with both buds out
+        a.case?.let(::saveCaseReading)
+        advertTimeout?.cancel()
+        advertTimeout = scope.launch {
+            delay(15_000)
+            _state.update { it.copy(advert = null) }
+        }
+    }
+
+    /** Stores a current case value; advertisements repeat several times a second, so only changes or once a minute. */
+    private fun saveCaseReading(b: Battery) {
+        val now = System.currentTimeMillis()
+        val old = _state.value.caseReading
+        if (old != null && old.battery == b && now - old.at < 60_000) return
+        val reading = CaseReading(b, now)
+        prefs.edit().putString(Prefs.CASE, reading.encode()).apply()
+        _state.update { it.copy(caseReading = reading) }
+    }
+
     fun connect() {
         if (!canConnect()) return
         _state.update { it.copy(error = null) }
@@ -197,11 +237,7 @@ class Earbuds(internal val app: Application) {
         runRules(e)
         val case = e.case
         // Only a value seen with a bud in the case (or a lid event) is current; the rest is the earbuds' old copy
-        if (case != null && CaseReading.isCaseFrame(p.v2) && (e.caseLive || p.v2 != 0x0303)) {
-            val reading = CaseReading(case, System.currentTimeMillis())
-            prefs.edit().putString(Prefs.CASE, reading.encode()).apply()
-            _state.update { it.copy(caseReading = reading) }
-        }
+        if (case != null && CaseReading.isCaseFrame(p.v2) && (e.caseLive || p.v2 != 0x0303)) saveCaseReading(case)
         recording?.appendText(p.raw.hex() + "\n")
         add(LogEntry(now(), false, p.raw.hex(), Decoder.describe(p)))
         // Device states changed: read the list again (names + states)

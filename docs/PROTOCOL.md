@@ -69,6 +69,21 @@ Daraus: v2 `0x01xx` (< 0x180) → Feature `0x10`, v2 `0x018x–0x01FF` → Featu
 |---|---|---|
 | Kein Handshake: nach `connect()` direkt Lese-/Schreib-Thread | aus Code + Mitschnitt (nur normale GET-Befehle zu Beginn gesehen) | `BTService` ReadThread |
 
+## BLE-Werbung (Akku + Deckel ohne Verbindung)
+
+Status: **aus Code** (Hersteller-App 8.3.1: BLE-Scan während die App offen ist, Parser für Earbud-Protokoll „V1“), am S25 **noch nicht bestätigt**. Eigene Umsetzung: `protocol/BleAdvert.kt`, `transport/BleScanner.kt`.
+
+- Herstellerdaten (AD-Typ `FF`) mit Firmen-ID `0x034B` (dieselbe wie der GAIA-Vendor; als Rohbytes `4B 03`).
+- Nutzdaten nach der Firmen-ID: `TT FF FF MM MM MM LL RR CC SN[10]`
+  - `TT` Typ: `04`/`06` = Earbud-Protokoll V1 (AIR+ 3); andere Werte = Lautsprecher, ältere AIR+, WLAN-Geräte.
+  - `FF FF` Flags, u16 little-endian: `0x0001` Kopplungsmodus, `0x0004` links vorhanden, `0x0008` rechts vorhanden, `0x0010` Case-Daten gültig, `0x0020` links im Case, `0x0040` rechts im Case, `0x0080` Deckel offen, `0x0100` klassisches BT verbunden, `0x0200` BLE verbindbar, `0x0400` SPP verbindbar, `0x1000` Case lädt.
+  - `MM MM MM` letzte drei Bytes der Earbud-MAC (vorwärts) → Zuordnung zum gekoppelten Gerät.
+  - `LL`/`RR`/`CC` Akku wie `0x0303`: Bit 7 = lädt, Rest = Prozent; Case-Wert nur bei Flag `0x0010` und > 0 (Hersteller-App nimmt „Case lädt“ aus Flag `0x1000`).
+  - `SN` Seriennummer (10 Byte, codiert).
+- Nutzen: Case-Wert ist hier **aktuell**, auch wenn beide Buds draußen sind (die Steuerverbindung meldet dann nur den alten Wert, siehe Case-Akku). Deckel offen/zu ohne Verbindung.
+- Berechtigung: `BLUETOOTH_SCAN` mit `neverForLocation`; Filter auf Firmen-ID im Bluetooth-Chip; nur solange die App sichtbar ist.
+- Zu prüfen am S25: kommen Werbungen bei offenem Deckel, passen Typ, MAC-Zuordnung, Werte (Vergleich mit `0x0303`), endet die Werbung beim Schließen.
+
 ## Befehle
 
 ### Im Mitschnitt bestätigt (Pixel 7a, Libratone 8.3.1, Firmware-Antwort `80 00 01 15 01 00 01 15 00 00 00 3C`)

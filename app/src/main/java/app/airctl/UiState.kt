@@ -1,5 +1,6 @@
 package app.airctl
 
+import app.airctl.protocol.BleAdvert
 import app.airctl.protocol.AutoRule
 import app.airctl.protocol.CaseReading
 import app.airctl.protocol.DeviceMeta
@@ -39,7 +40,14 @@ data class UiState(
     val lastRule: String? = null,
     /** Theme from the earbuds' colour (MaterialKolor) instead of the wallpaper. */
     val earbudColors: Boolean = false,
+    /** Last BLE advertisement of the selected earbuds (cleared 15 s after the last one, e.g. lid closed). */
+    val advert: BleAdvert? = null,
 ) {
+    /** What the battery views show: the control connection, else the BLE advertisement (lid open, no connection). */
+    val shown: EarbudState get() = if (connected) earbuds else advert?.toState() ?: earbuds
+    /** Battery values are current: connected, or an advertisement just arrived. */
+    val live: Boolean get() = connected || advert != null
+
     /** The earbuds answered on the control connection (PRD: CONNECTED). */
     val connected get() = link == LinkState.Connected
     /** Connecting or waiting for the earbuds' first answer; connect actions are disabled. */

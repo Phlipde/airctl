@@ -104,6 +104,8 @@ object Prefs {
     const val RULES = "auto_rules"
     /** Debug console unlocked (7 taps on the firmware line). */
     const val DEV_MODE = "dev_mode"
+    /** BLUETOOTH_SCAN was asked for once (installs from before BLE advertisements); never nag again. */
+    const val SCAN_ASKED = "scan_asked"
     /** Theme colours from the earbuds' own colour instead of the wallpaper. */
     const val EARBUD_COLORS = "earbud_colors"
 }

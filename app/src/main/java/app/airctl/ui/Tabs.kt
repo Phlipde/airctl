@@ -118,9 +118,9 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
         }
         val alpha by animateFloatAsState(if (measured) 1f else 0f, tween(250), label = "hero")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            HeroImage(e, on, Modifier.height(if (measured) height.value.dp else image).graphicsLayer { this.alpha = alpha }.padding(bottom = 8.dp))
+            HeroImage(state.shown, state.live, Modifier.height(if (measured) height.value.dp else image).graphicsLayer { this.alpha = alpha }.padding(bottom = 8.dp))
             Column(Modifier.onSizeChanged { restPx = it.height }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(e, state.caseReading, on) }
+                Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(state.shown, state.caseReading, state.live) }
                 // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
                 FadeIn(on) { AncCard(e, on, vm::setAnc) }
                 FadeIn(on && e.eqPreset != null) { PresetRow(e, on, vm::setEq) }
@@ -156,7 +156,7 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
 fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     TabColumn(contentPadding) {
-        item { BatteryCard(e, state.caseReading, state.connected) }
+        item { BatteryCard(state.shown, state.caseReading, state.live) }
         item { BatteryStatsCard(state, vm::setBatterySaver) }
         e.batteryProtect?.let { item { ProtectCard(it, state.connected, vm::setBatteryProtect) } }
         item { AgingCard(e.left?.charging == true || e.right?.charging == true) }
