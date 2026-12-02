@@ -1,5 +1,10 @@
 package app.airctl.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.verticalScroll
@@ -100,8 +105,17 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
         val rest = with(density) { restPx.toDp() }
         val row = with(density) { rowPx.toDp() }
         val image = (maxHeight - rest - 16.dp).coerceIn(MIN_HERO, (maxHeight / 2 - row).coerceAtLeast(MIN_HERO))
+        // The rest is measured one frame late: hide the picture until then and fade it in at its size (no jump),
+        // later size changes (connect, devices appear) glide instead of snapping
+        val measured = restPx > 0
+        val height = remember { Animatable(0f) }
+        LaunchedEffect(image, measured) {
+            if (!measured) return@LaunchedEffect
+            if (height.value == 0f) height.snapTo(image.value) else height.animateTo(image.value, tween(300))
+        }
+        val alpha by animateFloatAsState(if (measured) 1f else 0f, tween(250), label = "hero")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            HeroImage(e, on, Modifier.height(image).padding(bottom = 8.dp))
+            HeroImage(e, on, Modifier.height(if (measured) height.value.dp else image).graphicsLayer { this.alpha = alpha }.padding(bottom = 8.dp))
             Column(Modifier.onSizeChanged { restPx = it.height }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(e, state.caseReading, on) }
                 // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
