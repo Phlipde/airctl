@@ -23,3 +23,9 @@ graphify-out/
 
 # Manufacturer product images, extracted locally from the official APK; never committed
 app/src/vendor/
+
+# Python bytecode, local agent logs, signing keys (the release key lives outside the repo)
+__pycache__/
+.claude/
+*.jks
+*.keystore
