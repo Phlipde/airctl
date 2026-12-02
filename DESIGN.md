@@ -154,7 +154,7 @@ Heute nutzt die App die Standard-Formen von Material 3. Ausdrucksstärkere Mater
 - **Segmentknöpfe und Knöpfe:** vollständig rund (Pill).
 - **Bottom Sheets und Dialoge:** 28 dp oben.
 
-Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund und geht so in die Kopfzeile über, zentriert in einem festen 128-dp-Rahmen; nur das Bild blendet über. Kein Aktualisieren-Knopf (Akku wird automatisch abgefragt). Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
+Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund und geht so in die Kopfzeile über, zentriert in einem festen 128-dp-Rahmen; nur das Bild blendet über. Kein Aktualisieren-Knopf (Akku wird automatisch abgefragt). Bild 156 dp hoch, das Case steht immer in der Mitte über der Case-Spalte (Akku-Reihe Links · Case · Rechts); Bilder mit einem Bud draußen werden dafür seitlich verschoben, Wechsel ohne Überblenden. Geräuschsteuerung auf der Übersicht ohne Karte und ohne Überschrift; ANC-Stärke im Bottom Sheet (Min/Max + Regler). Fehler schweben als Karte über der Seite. Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
 
 ## Components
 
