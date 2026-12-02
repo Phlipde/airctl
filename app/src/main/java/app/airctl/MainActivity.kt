@@ -3,10 +3,9 @@ package app.airctl
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.AnimatedContent
 import android.Manifest
 import android.content.Intent
@@ -110,7 +109,8 @@ class MainActivity : ComponentActivity() {
                     Modifier.fillMaxSize(),
                     topBar = {
                         Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
-                            StatusHeader(state, vm)
+                            // Connection line only on the overview: on the other tabs it repeated itself (user)
+                            if (tab == Tab.Overview && !debug) StatusHeader(state, vm)
                         }
                     },
                     bottomBar = {
@@ -127,8 +127,8 @@ class MainActivity : ComponentActivity() {
                     },
                 ) { inner ->
                     val screen = when { !state.hasPermission -> SCREEN_PERMISSION; debug -> SCREEN_DEBUG; else -> tab.name }
-                    // Fade through between tabs (Material): the old one goes fast, the new one comes in just after
-                    AnimatedContent(screen, transitionSpec = { fadeIn(tween(150, delayMillis = 60)) togetherWith fadeOut(tween(60)) }, label = "screen") { s ->
+                    // Tabs switch instantly like the system apps (user: the fade-through looked like a flicker)
+                    AnimatedContent(screen, transitionSpec = { EnterTransition.None togetherWith ExitTransition.None }, label = "screen") { s ->
                     when (s) {
                         SCREEN_PERMISSION -> PermissionScreen(inner, onResult = vm::refresh)
                         SCREEN_DEBUG -> ConsoleScreen(

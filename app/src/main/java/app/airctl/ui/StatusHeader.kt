@@ -3,6 +3,9 @@ package app.airctl.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Arrangement
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -49,6 +52,11 @@ fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
     var last by remember { mutableStateOf<String?>(null) }
     state.error?.let { last = it }
     val msg = last ?: return
+    // An info, not an alarm: it goes away by itself; a failed connection with "Retry" stays until handled
+    val retry = state.link is LinkState.Failed
+    LaunchedEffect(state.error, retry) {
+        if (state.error != null && !retry) { delay(INFO_MS); vm.dismissError() }
+    }
     AnimatedVisibility(
         state.error != null,
         modifier = modifier,
@@ -60,15 +68,20 @@ fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
 @Composable
 private fun ErrorCard(msg: String, state: UiState, vm: Earbuds) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(Modifier.padding(12.dp)) {
-            Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
-            Row {
-                if (state.link is LinkState.Failed) TextButton(onClick = vm::connect) { Text(stringResource(R.string.main_retry)) }
-                TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.main_ok)) }
+            Text(msg, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 4.dp))
+            // Primary action on the right, as in Android dialogs
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                if (state.link is LinkState.Failed) {
+                    TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.main_ok)) }
+                    TextButton(onClick = vm::connect) { Text(stringResource(R.string.main_retry)) }
+                } else {
+                    TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.main_ok)) }
+                }
             }
         }
     }
@@ -118,3 +131,6 @@ fun StatusHeader(state: UiState, vm: Earbuds) {
         }
     }
 }
+
+/** How long an info stays before it fades out by itself. */
+private const val INFO_MS = 8_000L

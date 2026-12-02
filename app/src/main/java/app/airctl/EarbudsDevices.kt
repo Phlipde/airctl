@@ -8,6 +8,7 @@ import app.airctl.protocol.EarbudState
 import app.airctl.protocol.RuleAction
 import app.airctl.protocol.Setters
 import app.airctl.protocol.parseHex
+import app.airctl.protocol.shownName
 import app.airctl.ui.ruleLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
@@ -25,7 +26,8 @@ fun Earbuds.switchDevice(mac: String) {
         delay(60_000)
         _state.update { s ->
             if (s.switching != mac) return@update s
-            val name = s.earbuds.devices.firstOrNull { it.mac == mac }?.name ?: mac
+            // The name the user gave it in this app, as in the device list
+            val name = s.earbuds.devices.firstOrNull { it.mac == mac }?.shownName(s.deviceMeta) ?: mac
             // Seen with a Windows laptop: the earbuds page it, it does not answer (connect from the laptop instead)
             s.copy(switching = null, error = app.getString(R.string.err_switch_refused, name))
         }

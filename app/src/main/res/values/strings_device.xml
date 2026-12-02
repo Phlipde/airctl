@@ -3,6 +3,8 @@
     <!-- Care card -->
     <string name="device_ui_care_title">Wearing &amp; care</string>
     <string name="device_ui_wear_detect">Wear detection</string>
+    <string name="device_ui_wear_section">Wearing</string>
+    <string name="device_ui_mesh_section">Microphone mesh</string>
     <string name="device_ui_mesh_due">Microphone mesh: about %1$d h of use since the last cleaning. Time to clean: gently brush the mesh with a soft, dry brush.</string>
     <string name="device_ui_mesh_ok">Microphone mesh: about %1$d h of use since the last cleaning (reminder from %2$d h).</string>
     <string name="device_ui_mesh_reset">Cleaned – reset counter</string>

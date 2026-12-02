@@ -8,6 +8,14 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,32 +48,64 @@ import app.airctl.protocol.PairedDevice
 import app.airctl.protocol.shownName
 
 /**
- * Multipoint on the overview (PRD SCR-OV-03), shown in full on the page instead of a sheet: connected and paired
- * devices, switching, and the way to the management on the Audio tab. Rows keep the earbuds' order, so a switch
- * only changes status texts instead of moving rows between groups.
+ * Multipoint sheet: active connections and paired devices, switching, the way to the full list on the Audio tab.
+ * Opens at half height and scrolls. The grouping is kept while a switch runs, so rows only change their status
+ * text and regroup once the earbuds report the result.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MultipointPanel(state: UiState, onConnect: (String) -> Unit, onManage: () -> Unit) = Card(Modifier.fillMaxWidth()) {
+internal fun MultipointSheet(state: UiState, onConnect: (String) -> Unit, onManage: () -> Unit, onDismiss: () -> Unit) {
     val devices = state.earbuds.devices
+    // MACs of the connected group, frozen while a switch runs (equal lists: the write does not recompose)
+    var activeMacs by remember { mutableStateOf(devices.filter { it.isConnected }.map { it.mac }) }
+    if (state.switching == null) activeMacs = devices.filter { it.isConnected }.map { it.mac }
+    val (active, other) = devices.partition { it.mac in activeMacs }
     val connected = devices.count { it.isConnected }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-        Text(stringResource(R.string.multipoint_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        Text(
-            pluralStringResource(R.plurals.multipoint_connected, connected, connected),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 24.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.multipoint_title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    pluralStringResource(R.plurals.multipoint_connected, connected, connected),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.multipoint_close)) }
+        }
+        LazyColumn(Modifier.padding(top = 8.dp)) {
+            item { SwitchHint(devices, state.deviceMeta, state.switching, Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) }
+            if (active.isNotEmpty()) item { SheetHeader(stringResource(R.string.multipoint_active_connections)) }
+            items(active, key = { it.mac }) { d -> SheetRow(d, state, onConnect) }
+            if (other.isNotEmpty()) item { SheetHeader(stringResource(R.string.multipoint_paired_devices)) }
+            items(other, key = { it.mac }) { d -> SheetRow(d, state, onConnect) }
+            item {
+                HorizontalDivider(Modifier.padding(top = 8.dp))
+                TextButton(onClick = onManage, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Text(stringResource(R.string.multipoint_manage))
+                }
+            }
+        }
     }
-    SwitchHint(devices, state.deviceMeta, state.switching, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-    for (d in devices) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+}
+
+@Composable
+private fun SheetHeader(text: String) = Text(
+    text.uppercase(),
+    style = MaterialTheme.typography.labelMedium,
+    color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
+)
+
+@Composable
+private fun SheetRow(d: PairedDevice, state: UiState, onConnect: (String) -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
         Column(Modifier.weight(1f)) {
             Text(d.shownName(state.deviceMeta), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             DeviceStatus(d, state.switching)
         }
         SwitchAction(d, state.switching, state.connected, onConnect)
     }
-    TextButton(onClick = onManage, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)) { Text(stringResource(R.string.multipoint_manage)) }
-}
 
 /** state: 01 known, 02 connecting, 03 connected, bit 0x04 = active audio source (07). */
 internal val PairedDevice.isConnected get() = state and 0x03 == 0x03

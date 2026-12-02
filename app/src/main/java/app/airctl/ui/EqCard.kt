@@ -3,6 +3,7 @@ package app.airctl.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,7 +45,8 @@ private val DESC = mapOf(0x00 to R.string.eq_desc_natural, 0x09 to R.string.eq_d
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard(null) {
+internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = Column(Modifier.fillMaxWidth()) {
+    // No card around it (user's wish): the dial is the page's centre piece, a box only made it smaller
     // Custom is always offered (user's wish); earbuds that do not list it may ignore it, the read-back then shows that
     val presets = Codes.eqPresets.filter { e.eqPresets.isEmpty() || it in e.eqPresets || it == Codes.EQ_CUSTOM }
     val preset = e.eqPreset
@@ -63,12 +65,29 @@ internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCu
             editable = custom && enabled,
             onChange = { left, v -> draft = if (left) v to draft.second else draft.first to v },
             onDone = { if (draft != bass to treble) onCustom(draft.first, draft.second) },
-            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(0.85f).padding(vertical = 8.dp),
+            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(vertical = 8.dp),
         )
     }
+    // Description above the buttons, so the choice and its effect read together
+    preset?.let { DESC[it] }?.let {
+        Text(
+            stringResource(it),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (custom && e.eqPresets.isNotEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) Text(
+        stringResource(R.string.eq_custom_unlisted),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    )
     Row(
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
     ) {
         presets.forEachIndexed { i, id ->
             ToggleButton(
@@ -80,26 +99,12 @@ internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCu
                     presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
+                // Four buttons in ~80 dp each: the default 24 dp side padding cut "Natürlich"/"Custom"; same as the ANC group
+                contentPadding = PaddingValues(horizontal = 4.dp),
                 modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
             ) { Text(stringResource(SHORT.getValue(id)), maxLines = 1) }
         }
     }
-    preset?.let { DESC[it] }?.let {
-        Text(
-            stringResource(it),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        )
-    }
-    if (custom && e.eqPresets.isNotEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) Text(
-        stringResource(R.string.eq_custom_unlisted),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-    )
 }
 
 @Composable

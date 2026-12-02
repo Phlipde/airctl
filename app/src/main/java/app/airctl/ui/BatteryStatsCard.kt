@@ -74,7 +74,7 @@ private val date = DateTimeFormatter.ofPattern("d.M.")
 
 /** Per-bud time left / runtime on top, then the history chart (touch to read values), and the battery-saving query switch. */
 @Composable
-internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) = SectionCard(stringResource(R.string.battery_history_title)) {
+internal fun BatteryStatsCard(state: UiState) = SectionCard(stringResource(R.string.battery_history_title)) {
     val res = LocalResources.current
     val names = res.names()
     val history = LocalContext.current.airApp.batteryHistory
@@ -126,11 +126,6 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
             Text(stringResource(R.string.battery_charging), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp))
         }
     }
-    SettingRow(
-        stringResource(R.string.battery_saver_title),
-        stringResource(R.string.battery_saver_info),
-        state.batterySaver, onSaverChange,
-    )
 }
 
 private const val CHARGE_ALPHA = 0.55f

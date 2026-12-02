@@ -98,7 +98,7 @@ import kotlin.math.roundToInt
 /** Akku tab: the values in a normal card (the picture lives on the overview only). */
 @Composable
 internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean) =
-    SectionCard(stringResource(R.string.battery_title)) { BatteryRow(e, caseReading, enabled) }
+    SectionCard(null) { BatteryRow(e, caseReading, enabled) } // no "Battery" title on the Battery tab
 
 /**
  * One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed). Its height comes

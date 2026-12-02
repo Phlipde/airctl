@@ -118,7 +118,8 @@ class LinkTest {
         val s = Setup(this, listOf(::replay), tick = 20)
         s.link.connect()
         s.await(LinkState.Connected)
-        delay(110)
+        // Wait for the ticks instead of a fixed time: a busy machine (parallel Gradle build, CI) delays them
+        withTimeout(3_000) { while (s.ticks < 3) delay(10) }
         s.link.disconnect(byUser = true)
         val n = s.ticks
         assertTrue("ticks=$n", n >= 3)

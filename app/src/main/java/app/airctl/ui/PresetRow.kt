@@ -1,43 +1,71 @@
 package app.airctl.ui
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.airctl.R
+import app.airctl.UiState
 import app.airctl.protocol.Codes
-import app.airctl.protocol.EarbudState
+import app.airctl.protocol.shownName
 
-/** Active sound preset on the overview: shows the name, a tap opens the sound card on the Audio tab (one place per control). */
+/**
+ * Sound and multipoint on the overview as two rows of one card, built like the list under Mehr (title, current
+ * value, chevron). Both only show and link: sound opens the Audio tab, multipoint its sheet (one place per control).
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun PresetRow(e: EarbudState, enabled: Boolean, onOpen: () -> Unit) {
+internal fun OverviewLinks(state: UiState, onSound: () -> Unit, onDevices: () -> Unit) = Card(Modifier.fillMaxWidth()) {
+    val e = state.earbuds
     val res = LocalResources.current
-    val current = e.eqPreset?.let { res.eqName(it) } ?: "–"
-    Card(Modifier.fillMaxWidth().clickable(enabled = enabled, onClickLabel = stringResource(R.string.audio_preset_choose), role = Role.Button, onClick = onOpen)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(stringResource(R.string.audio_eq_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text("$current  ›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-        }
+    val rowColors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    val chevron = @Composable { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) }
+    e.eqPreset?.let { preset ->
+        val custom = e.eqCustom?.takeIf { preset == Codes.EQ_CUSTOM }
+        val value = listOfNotNull(
+            res.eqName(preset),
+            custom?.let { (b, t) -> "${stringResource(R.string.audio_eq_bass)} ${signed(b)} · ${stringResource(R.string.audio_eq_treble)} ${signed(t)}" },
+        ).joinToString(" · ")
+        ListItem(
+            onClick = onSound,
+            leadingContent = { Icon(painterResource(R.drawable.ic_tab_audio), contentDescription = null) },
+            supportingContent = { Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingContent = chevron,
+            colors = rowColors,
+        ) { Text(stringResource(R.string.audio_eq_title)) }
+    }
+    if (e.eqPreset != null && e.devices.isNotEmpty()) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+    if (e.devices.isNotEmpty()) {
+        // Connected devices by name, the active one first; the count is in the title
+        val connected = e.devices.filter { it.isConnected }.sortedByDescending { it.state and 0x04 != 0 }
+        ListItem(
+            onClick = onDevices,
+            leadingContent = { Icon(painterResource(R.drawable.ic_dev_other), contentDescription = null) },
+            supportingContent = {
+                Text(
+                    connected.joinToString(" · ") { it.shownName(state.deviceMeta) }.ifEmpty { stringResource(R.string.device_ui_status_paired) },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            trailingContent = chevron,
+            colors = rowColors,
+        ) { Text(stringResource(R.string.main_multipoint_title) + " · " + stringResource(R.string.main_multipoint_connected, connected.size, e.devices.size)) }
+        SwitchHint(e.devices, state.deviceMeta, state.switching, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
     }
 }
+
+private fun signed(v: Int) = if (v > 0) "+$v" else "$v"

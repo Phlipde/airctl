@@ -97,48 +97,41 @@ internal fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() 
 )
 
 /**
- * Order fixed by the PRD: connection (header) → battery/status → sound mode → multipoint. One screen without scrolling:
- * the picture takes the space the rest leaves, picture + battery values at most the upper half. Only when even a small
- * picture does not leave enough room (very large font, many devices) does the page scroll instead of clipping.
+ * Order fixed by the PRD: connection (header) → battery/status → noise control → sound and multipoint. The picture
+ * has a fixed height (share of the screen, not of the space left) and the page scrolls: parts that come and go with
+ * the connection only change what is below them, nothing above jumps (user: the fitted page moved back and forth).
  */
 @Composable
 fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOpenAudio: () -> Unit) {
     val e = state.earbuds
     val on = state.connected
+    var sheet by rememberSaveable { mutableStateOf(false) }
+    // Controls stay while a reconnect runs (short RFCOMM drops), so they do not blink out and in
+    var shown by remember { mutableStateOf(on) }
+    if (on || !state.busy) shown = on
     BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
-        val density = LocalDensity.current
-        var restPx by remember { mutableIntStateOf(0) }
-        var rowPx by remember { mutableIntStateOf(0) }
-        val rest = with(density) { restPx.toDp() }
-        val row = with(density) { rowPx.toDp() }
-        val image = (maxHeight - rest - 16.dp).coerceIn(MIN_HERO, (maxHeight / 2 - row).coerceAtLeast(MIN_HERO))
-        // The rest is measured one frame late: hide the picture until then and fade it in at its size (no jump),
-        // later size changes (connect, devices appear) glide instead of snapping
-        val measured = restPx > 0
-        val height = remember { Animatable(0f) }
-        LaunchedEffect(image, measured) {
-            if (!measured) return@LaunchedEffect
-            if (height.value == 0f) height.snapTo(image.value) else height.animateTo(image.value, tween(300))
-        }
-        val alpha by animateFloatAsState(if (measured) 1f else 0f, tween(250), label = "hero")
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            HeroImage(state.shown, state.live, Modifier.height(if (measured) height.value.dp else image).graphicsLayer { this.alpha = alpha }.padding(bottom = 8.dp))
-            Column(Modifier.onSizeChanged { restPx = it.height }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(state.shown, state.caseReading, state.live) }
-                // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
-                FadeIn(on) { AncCard(e, on, vm::setAnc) }
-                FadeIn(on && e.eqPreset != null) { PresetRow(e, on, onOpenAudio) }
-                FadeIn(on && e.devices.isNotEmpty()) { MultipointPanel(state, vm::switchDevice, onManage = onOpenAudio) }
+        val image = (maxHeight * 0.3f).coerceIn(MIN_HERO, MAX_HERO)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+            HeroImage(state.shown, state.live, Modifier.height(image).padding(bottom = 8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BatteryRow(state.shown, state.caseReading, state.live)
+                FadeIn(shown) { AncCard(e, on, vm::setAnc) }
+                FadeIn(shown && (e.eqPreset != null || e.devices.isNotEmpty())) { OverviewLinks(state, onOpenAudio) { sheet = true } }
             }
         }
     }
+    if (sheet && e.devices.isNotEmpty()) {
+        MultipointSheet(state, vm::switchDevice, onManage = { sheet = false; onOpenAudio() }, onDismiss = { sheet = false })
+    }
 }
 
-/** Overview parts that arrive with the connection fade in (the picture glides to make room) instead of popping up. */
+/** Overview parts that arrive with the connection fade in below the battery row instead of popping up. */
 @Composable
 private fun FadeIn(visible: Boolean, content: @Composable () -> Unit) =
     AnimatedVisibility(visible, enter = fadeIn(tween(200)), exit = fadeOut(tween(150))) { content() }
 
+/** Picture height limits (fixed per screen, so it never resizes while the page changes). */
+private val MAX_HERO = 260.dp
 /** Smallest picture before the page starts to scroll. */
 private val MIN_HERO = 72.dp
 
@@ -163,18 +156,8 @@ fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     TabColumn(contentPadding) {
         item { BatteryCard(state.shown, state.caseReading, state.live) }
-        item { BatteryStatsCard(state, vm::setBatterySaver) }
-        e.batteryProtect?.let { item { ProtectCard(it, state.connected, vm::setBatteryProtect) } }
+        item { BatteryStatsCard(state) }
         item { AgingCard(e.left?.charging == true || e.right?.charging == true) }
     }
 }
 
-@Composable
-private fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) = SectionCard(stringResource(R.string.main_protect_title)) {
-    SettingRow(
-        stringResource(R.string.main_protect_row),
-        stringResource(R.string.main_protect_hint),
-        protect, onSet, enabled,
-        status = stringResource(if (protect) R.string.main_protect_on else R.string.main_protect_off),
-    )
-}

@@ -3,6 +3,8 @@
     <!-- Care card -->
     <string name="device_ui_care_title">Tragen &amp; Pflege</string>
     <string name="device_ui_wear_detect">Trageerkennung</string>
+    <string name="device_ui_wear_section">Tragen</string>
+    <string name="device_ui_mesh_section">Mikrofongitter</string>
     <string name="device_ui_mesh_due">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung. Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern.</string>
     <string name="device_ui_mesh_ok">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung (Erinnerung ab %2$d h).</string>
     <string name="device_ui_mesh_reset">Gereinigt – Zähler zurücksetzen</string>

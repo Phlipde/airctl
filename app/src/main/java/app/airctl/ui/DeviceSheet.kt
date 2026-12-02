@@ -65,7 +65,6 @@ internal fun DeviceSheet(
                 Text(stringResource(R.string.device_ui_save))
             }
         }
-        Hint(stringResource(R.string.device_ui_alias_hint))
 
         Label(stringResource(R.string.device_ui_type))
         FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {

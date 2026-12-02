@@ -78,16 +78,26 @@ import app.airctl.protocol.meshHours
 import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
-/** Wear detection switch and the microphone-mesh cleaning reminder. */
+/** Wear detection, own section on the "Wearing & care" page. */
 @Composable
-internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Unit, onMeshCleaned: () -> Unit) = SectionCard(stringResource(R.string.device_ui_care_title)) {
-    e.wearDetect?.let { wear ->
-        SettingRow(
-            stringResource(R.string.device_ui_wear_detect),
-            null,
-            wear, onWear, enabled,
-        )
-    }
+internal fun WearCard(wear: Boolean, enabled: Boolean, onWear: (Boolean) -> Unit) = SectionCard(stringResource(R.string.device_ui_wear_section)) {
+    SettingRow(stringResource(R.string.device_ui_wear_detect), null, wear, onWear, enabled)
+}
+
+/** Optimised charging (earbud setting, moved here from the battery tab). */
+@Composable
+internal fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) = SectionCard(stringResource(R.string.main_protect_title)) {
+    SettingRow(
+        stringResource(R.string.main_protect_row),
+        stringResource(R.string.main_protect_hint),
+        protect, onSet, enabled,
+        status = stringResource(if (protect) R.string.main_protect_on else R.string.main_protect_off),
+    )
+}
+
+/** Microphone-mesh cleaning reminder with the counter reset. */
+@Composable
+internal fun MeshCard(e: EarbudState, enabled: Boolean, onMeshCleaned: () -> Unit) = SectionCard(stringResource(R.string.device_ui_mesh_section)) {
     e.meshHours?.let { hours ->
         var confirm by remember { mutableStateOf(false) }
         val due = hours >= MESH_REMIND_HOURS
@@ -95,7 +105,6 @@ internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Uni
             if (due) stringResource(R.string.device_ui_mesh_due, hours) else stringResource(R.string.device_ui_mesh_ok, hours, MESH_REMIND_HOURS),
             style = MaterialTheme.typography.bodySmall,
             color = if (due) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = if (e.wearDetect != null) 12.dp else 0.dp),
         )
         TextButton(onClick = { confirm = true }, enabled = enabled && hours > 0) { Text(stringResource(R.string.device_ui_mesh_reset)) }
         if (confirm) {

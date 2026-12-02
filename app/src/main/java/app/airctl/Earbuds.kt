@@ -159,13 +159,15 @@ class Earbuds(internal val app: Application) {
         refresh()
         if (address != _state.value.selected?.address) return
         // The audio profiles come up first; give the earbuds a moment before opening RFCOMM
-        if (canConnect()) link.reconnect(listOf(2_000L, 5_000L, 10_000L), force = true)
+        if (canConnect() && !_state.value.busy) link.reconnect(listOf(2_000L, 5_000L, 10_000L), force = true)
     }
 
     /** Used by the service: connect now, retrying while the earbuds' link settles. */
     fun ensureConnected() {
         refresh()
-        if (!_state.value.connected && canConnect()) link.reconnect(listOf(300L, 3_000L, 8_000L, 15_000L), force = true)
+        // Not while an attempt runs: on app start the activity has just started one, restarting it showed as
+        // connect → disconnect → connect (attempt 2)
+        if (!_state.value.connected && !_state.value.busy && canConnect()) link.reconnect(listOf(300L, 3_000L, 8_000L, 15_000L), force = true)
     }
 
     fun onLinkDown(address: String) {

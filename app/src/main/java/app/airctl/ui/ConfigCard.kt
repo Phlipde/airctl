@@ -74,12 +74,8 @@ internal fun ConfigCard(
         pending = text?.let(AppConfig::decode)
         if (pending == null) message = ctx.getString(R.string.config_ui_invalid)
     }
-    var info by remember { mutableStateOf(false) }
-    InfoLabel(stringResource(R.string.config_ui_export_label), info) { info = !info }
-    HintText(
-        stringResource(R.string.config_ui_export_hint),
-        info,
-    )
+    InfoLabel(stringResource(R.string.config_ui_export_label))
+    HintText(stringResource(R.string.config_ui_export_hint))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)

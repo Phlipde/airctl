@@ -42,7 +42,6 @@ internal fun AgingCard(charging: Boolean) = SectionCard(stringResource(R.string.
         }
     }
     for (line in lines) Text(line, style = MaterialTheme.typography.bodySmall)
-    var info by remember { mutableStateOf(false) }
-    InfoLabel(stringResource(R.string.battery_aging_how), info) { info = !info }
-    HintText(stringResource(R.string.battery_aging_hint, Aging.MIN_DAYS, Aging.MIN_PER_MONTH), info)
+    InfoLabel(stringResource(R.string.battery_aging_how))
+    HintText(stringResource(R.string.battery_aging_hint, Aging.MIN_DAYS, Aging.MIN_PER_MONTH))
 }

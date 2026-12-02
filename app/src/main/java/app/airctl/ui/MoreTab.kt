@@ -16,6 +16,9 @@ import app.airctl.setEarbudColors
 import app.airctl.setMultipoint
 import app.airctl.setRules
 import app.airctl.setWearDetect
+import app.airctl.setBatteryProtect
+import app.airctl.setBatterySaver
+import app.airctl.protocol.meshHours
 import app.airctl.switchDevice
 import android.content.Intent
 import android.provider.Settings
@@ -118,7 +121,11 @@ private fun MorePageContent(
             }
             when (page) {
                 MorePage.Touch -> item { TouchCard(e, on, 0x01A1 in state.applying, vm::setGesture) }
-                MorePage.Care -> item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
+                MorePage.Care -> {
+                    e.wearDetect?.let { item { WearCard(it, on, vm::setWearDetect) } }
+                    e.batteryProtect?.let { item { ProtectCard(it, on, vm::setBatteryProtect) } }
+                    if (e.meshHours != null) item { MeshCard(e, on, vm::resetMesh) }
+                }
                 MorePage.Rules -> item { RulesCard(state, vm::setRules) }
                 MorePage.App -> {
                     item {
@@ -126,7 +133,7 @@ private fun MorePageContent(
                             SettingRow(stringResource(R.string.main_earbud_colors), null, state.earbudColors, vm::setEarbudColors)
                         }
                     }
-                    item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }
+                    item { BackgroundCard(state, onBackgroundChange, onNotificationChange, vm::setBatterySaver) }
                 }
                 MorePage.Backup -> item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
                 MorePage.Info -> item { InfoCard(state, vm, onOpenDebug) }
@@ -144,7 +151,7 @@ private fun MoreIndex(state: UiState, onPage: (MorePage) -> Unit) {
     // Device and care data only exist after the earbuds reported them (as before: hidden, not empty)
     val earbuds = listOfNotNull(
         (MorePage.Touch to stringResource(R.string.more_touch_summary)).takeIf { e.gestures.isNotEmpty() },
-        (MorePage.Care to e.wearDetect?.let { stringResource(R.string.config_wear_detect, res.onOff(it)) }).takeIf { e.wearDetect != null || e.meshUnits != null },
+        (MorePage.Care to e.wearDetect?.let { stringResource(R.string.config_wear_detect, res.onOff(it)) }).takeIf { e.wearDetect != null || e.meshUnits != null || e.batteryProtect != null },
         MorePage.Rules to if (state.rules.isEmpty()) stringResource(R.string.more_rules_none) else pluralStringResource(R.plurals.more_rules_count, state.rules.size, state.rules.size),
     )
     val app = listOf(
@@ -188,7 +195,7 @@ private fun InfoCard(state: UiState, vm: Earbuds, onOpenDebug: () -> Unit) = Sec
 }
 
 @Composable
-private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit, onNotificationChange: (Boolean) -> Unit) =
+private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit, onNotificationChange: (Boolean) -> Unit, onSaverChange: (Boolean) -> Unit) =
     SectionCard(stringResource(R.string.main_bg_title)) {
         SettingRow(
             stringResource(R.string.main_bg_keep),
@@ -211,4 +218,11 @@ private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit
                 )
             }) { Text(stringResource(R.string.main_bg_hide)) }
         }
+        // How often the app asks the earbuds; moved here from the battery history (user), effect shown directly
+        SettingRow(
+            stringResource(R.string.battery_saver_title),
+            null,
+            state.batterySaver, onSaverChange,
+            status = stringResource(R.string.battery_saver_info),
+        )
     }
