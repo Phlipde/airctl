@@ -1,5 +1,6 @@
 package app.airctl
 
+import app.airctl.protocol.FrameParser
 import android.content.IntentFilter
 import android.content.Intent
 import android.content.BroadcastReceiver
@@ -45,6 +46,8 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+
+private const val FAKE_FRAME = "app.airctl.FAKE_FRAME"
 
 /** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
 @SuppressLint("MissingPermission") // every Bluetooth call is behind the permission check in refresh()
@@ -99,11 +102,15 @@ class Earbuds(internal val app: Application) {
         }
         // Emulator (debug) has no BLE: inject an advertisement for UI tests,
         // adb shell am broadcast -a app.airctl.FAKE_ADVERT --es hex "06 BC 00 00 00 00 B7 50 28"
+        // ... or an earbud frame (the recording does not answer writes), e.g. preset Bass:
+        // adb shell am broadcast -a app.airctl.FAKE_FRAME --es hex "'FF 03 00 05 03 4B 31 04 09 00 00 00 00'"
         if (demo) ContextCompat.registerReceiver(app, object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
-                i.getStringExtra("hex")?.let { runCatching { parseHex(it) }.getOrNull() }?.let(BleAdvert::parse)?.let(::onAdvert)
+                val bytes = i.getStringExtra("hex")?.let { runCatching { parseHex(it) }.getOrNull() } ?: return
+                if (i.action == FAKE_FRAME) FrameParser().feed(bytes).forEach(::onPacket)
+                else BleAdvert.parse(bytes)?.let(::onAdvert)
             }
-        }, IntentFilter("app.airctl.FAKE_ADVERT"), ContextCompat.RECEIVER_EXPORTED)
+        }, IntentFilter("app.airctl.FAKE_ADVERT").apply { addAction(FAKE_FRAME) }, ContextCompat.RECEIVER_EXPORTED)
     }
 
     private fun failText(e: Exception) = when (e) {
