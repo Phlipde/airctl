@@ -50,20 +50,13 @@ fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
     }
 }
 
-/** Permission and connection controls shared by all tabs. */
+/** Connection controls shared by all tabs; without the permission [PermissionScreen] takes the page instead. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun StatusHeader(state: UiState, vm: Earbuds, onRequestPermission: () -> Unit) {
+fun StatusHeader(state: UiState, vm: Earbuds) {
     val res = LocalResources.current
     Column(Modifier.padding(horizontal = 16.dp)) {
-        if (!state.hasPermission) {
-            Text(
-                stringResource(R.string.main_permission_text),
-                modifier = Modifier.padding(top = 12.dp),
-            )
-            Button(onClick = onRequestPermission, modifier = Modifier.padding(vertical = 8.dp)) { Text(stringResource(R.string.main_grant_permission)) }
-            return@Column
-        }
+        if (!state.hasPermission) return@Column
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(state.selected?.name ?: stringResource(R.string.main_no_device), style = MaterialTheme.typography.titleMedium)

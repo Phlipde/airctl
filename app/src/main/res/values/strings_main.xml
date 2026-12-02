@@ -7,8 +7,12 @@
     <string name="tab_battery">Battery</string>
     <string name="tab_more">More</string>
 
-    <string name="main_permission_text">The app needs the “Nearby devices” permission to talk to the paired earbuds.</string>
-    <string name="main_grant_permission">Grant permission</string>
+    <string name="perm_title">Access to your earbuds</string>
+    <string name="perm_text">Android asks for “Nearby devices”. The app uses it only to talk to your paired AIR+ 3 over Bluetooth.</string>
+    <string name="perm_facts">No location, no internet, no scanning for other devices.</string>
+    <string name="perm_grant">Allow access</string>
+    <string name="perm_blocked">Access was denied. Allow it in the app settings under Permissions → Nearby devices.</string>
+    <string name="perm_open_settings">Open app settings</string>
     <string name="main_no_device">No device selected</string>
     <string name="main_applying">Applying …</string>
     <plurals name="main_devices_count">

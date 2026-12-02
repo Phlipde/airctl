@@ -7,8 +7,12 @@
     <string name="tab_battery">Akku</string>
     <string name="tab_more">Mehr</string>
 
-    <string name="main_permission_text">Die App braucht die Berechtigung „Geräte in der Nähe“, um die gekoppelten Earbuds anzusprechen.</string>
-    <string name="main_grant_permission">Berechtigung erteilen</string>
+    <string name="perm_title">Zugriff auf die Earbuds</string>
+    <string name="perm_text">Android fragt nach „Geräte in der Nähe“. Die App spricht damit nur deine gekoppelten AIR+ 3 über Bluetooth an.</string>
+    <string name="perm_facts">Kein Standort, kein Internet, keine Suche nach fremden Geräten.</string>
+    <string name="perm_grant">Zugriff erlauben</string>
+    <string name="perm_blocked">Der Zugriff wurde abgelehnt. Erlaube ihn in den App-Einstellungen unter Berechtigungen → Geräte in der Nähe.</string>
+    <string name="perm_open_settings">App-Einstellungen öffnen</string>
     <string name="main_no_device">Kein Gerät gewählt</string>
     <string name="main_applying">Wird angewendet …</string>
     <plurals name="main_devices_count">

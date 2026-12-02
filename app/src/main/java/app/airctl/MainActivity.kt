@@ -36,6 +36,7 @@ import app.airctl.ui.ConsoleScreen
 import app.airctl.ui.AudioTab
 import app.airctl.ui.BatteryTab
 import app.airctl.ui.MorePage
+import app.airctl.ui.PermissionScreen
 import app.airctl.ui.MoreTab
 import app.airctl.ui.OverviewTab
 import app.airctl.ui.StatusHeader
@@ -55,7 +56,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val ctx = LocalContext.current
             val state by vm.state.collectAsStateWithLifecycle()
-            val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refresh() }
             // Visible battery notification needs the permission; the service itself runs without it
             val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                 if (granted) vm.setShowNotification(true)
@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
                     Modifier.fillMaxSize(),
                     topBar = {
                         Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
-                            StatusHeader(state, vm) { permission.launch(Manifest.permission.BLUETOOTH_CONNECT) }
+                            StatusHeader(state, vm)
                         }
                     },
                     bottomBar = {
@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
                     },
                 ) { inner ->
                     when {
-                        !state.hasPermission -> Unit
+                        !state.hasPermission -> PermissionScreen(inner, onResult = vm::refresh)
                         debug -> ConsoleScreen(
                             state = state,
                             vm = vm,
