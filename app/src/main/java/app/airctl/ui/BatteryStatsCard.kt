@@ -72,7 +72,7 @@ private val dayHm = DateTimeFormatter.ofPattern("EE HH:mm")
 private val day = DateTimeFormatter.ofPattern("EE")
 private val date = DateTimeFormatter.ofPattern("d.M.")
 
-/** Battery history chart (touch to read values), per-bud drain / runtime, and the battery-saving query switch. */
+/** Per-bud time left / runtime on top, then the history chart (touch to read values), and the battery-saving query switch. */
 @Composable
 internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) = SectionCard(stringResource(R.string.battery_history_title)) {
     val res = LocalResources.current
@@ -92,6 +92,10 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
     }
     val colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.outline)
 
+    // The answer first (time left per bud, over all 30 days), the chart as evidence below; independent of the chosen range
+    if (all.size >= 2) for (line in res.summary(all, e.left, e.right)) {
+        Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp))
+    }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         RANGES.forEachIndexed { i, (labelRes, _) ->
             SegmentedButton(
@@ -120,9 +124,6 @@ internal fun BatteryStatsCard(state: UiState, onSaverChange: (Boolean) -> Unit) 
             }
             Box(Modifier.size(width = 12.dp, height = 6.dp).background(colors[0].copy(alpha = CHARGE_ALPHA), CircleShape))
             Text(stringResource(R.string.battery_charging), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp))
-        }
-        for (line in res.summary(all, e.left, e.right)) {
-            Text(line, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         }
     }
     SettingRow(

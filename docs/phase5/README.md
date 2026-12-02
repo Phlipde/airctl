@@ -29,9 +29,11 @@ Heute: sieben Karten untereinander in `MoreTab` (`ui/Tabs.kt`).
 
 ## 3. Kurzfassung über dem Akku-Verlauf
 
-- [ ] Zwei bis drei Zeilen über dem Diagramm: „Zuletzt voll geladen: vor 2 Std.“, „Reicht noch ca. 3 Std. (Schätzung)“ je Seite
-- [ ] Restzeit aus vorhandenem Verbrauch (`BatteryHistory.discharge`, ±2 % Rauschen); ohne genug Daten Zeile weglassen statt raten
-- [ ] Unit-Test mit Beispielverlauf (wie `ChartData`-Tests)
+- [x] Befund: Restzeit je Seite gab es schon („reicht noch ca. 3 h (2,5–4 h), eine volle Ladung hält ca. …“, Spanne aus dem Fehler der Ausgleichsgeraden = Schätzung sichtbar), nur klein unter dem Diagramm und weg, wenn der gewählte Zeitraum leer war
+- [x] Kurzfassung jetzt über dem Diagramm, `bodyMedium`, unabhängig vom Zeitraum (rechnet immer über 30 Tage) (2026-12-02)
+- [x] Ohne genug Daten: vorhandene Texte („zuletzt geladen …“, „noch keine Entladephase …“) statt Raten; Rechnung schon getestet (`BatteryHistoryTest`)
+- [ ] Nicht gemacht: eigene Zeile „zuletzt voll geladen“ – erscheint schon, wenn keine Entladung messbar ist; sonst ist die Restzeit wichtiger
+- [ ] Am S25 ansehen (Nutzer)
 
 ## 4. Kurze Bestätigung nach Änderungen
 
