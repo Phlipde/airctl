@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_empty">Die Touch-Steuerung erscheint, sobald die Earbuds verbunden sind.</string>
+    <string name="audio_empty">Klang und Multipoint erscheinen, sobald die Earbuds verbunden sind.</string>
     <string name="audio_anc_short">ANC</string>
     <string name="audio_anc_level">ANC %1$s</string>
     <string name="audio_eq_title">Klang</string>
-    <string name="audio_eq_use_custom">Eigenen EQ verwenden</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Höhen</string>
     <string name="audio_anc_sheet_title">Geräuschreduzierung</string>
@@ -21,4 +20,12 @@
     <string name="audio_touch_sheet_title">%1$s · Aktion für %2$s</string>
     <string name="audio_cancel">Abbrechen</string>
     <string name="audio_apply">Übernehmen</string>
+    <string name="eq_short_natural">Natürlich</string>
+    <string name="eq_short_bass">Bass</string>
+    <string name="eq_short_vocal">Gesang</string>
+    <string name="eq_short_custom">Eigener</string>
+    <string name="eq_desc_natural">Ausgewogen, neutrale Grundeinstellung</string>
+    <string name="eq_desc_bass">Mehr Druck im Bass</string>
+    <string name="eq_desc_vocal">Mehr Höhen für klare Stimmen</string>
+    <string name="eq_desc_custom">Bass und Höhen selbst einstellen</string>
 </resources>

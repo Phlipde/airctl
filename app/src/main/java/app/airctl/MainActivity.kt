@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
                                 startActivity(Intent.createChooser(send, getString(R.string.main_share_log)))
                             },
                         )
-                        Tab.Overview.name -> OverviewTab(state, vm, inner, onOpenDevices = { morePage = MorePage.Devices; tab = Tab.More })
+                        Tab.Overview.name -> OverviewTab(state, vm, inner, onOpenAudio = { tab = Tab.Audio })
                         Tab.Audio.name -> AudioTab(state, vm, inner)
                         Tab.Battery.name -> BatteryTab(state, vm, inner)
                         else -> MoreTab(state, vm, inner, morePage, { morePage = it }, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })

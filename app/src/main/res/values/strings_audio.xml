@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_empty">Touch controls appear once the earbuds are connected.</string>
+    <string name="audio_empty">Sound and multipoint appear once the earbuds are connected.</string>
     <string name="audio_anc_short">ANC</string>
     <string name="audio_anc_level">ANC %1$s</string>
     <string name="audio_eq_title">Sound</string>
-    <string name="audio_eq_use_custom">Use custom EQ</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Treble</string>
     <string name="audio_anc_sheet_title">Noise reduction</string>
@@ -21,4 +20,12 @@
     <string name="audio_touch_sheet_title">%1$s · Action for %2$s</string>
     <string name="audio_cancel">Cancel</string>
     <string name="audio_apply">Apply</string>
+    <string name="eq_short_natural">Natural</string>
+    <string name="eq_short_bass">Bass</string>
+    <string name="eq_short_vocal">Vocals</string>
+    <string name="eq_short_custom">Custom</string>
+    <string name="eq_desc_natural">Balanced, neutral setting</string>
+    <string name="eq_desc_bass">More punch in the bass</string>
+    <string name="eq_desc_vocal">More treble for clear vocals</string>
+    <string name="eq_desc_custom">Set bass and treble yourself</string>
 </resources>

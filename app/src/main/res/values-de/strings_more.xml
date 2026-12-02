@@ -11,4 +11,5 @@
         <item quantity="other">%1$d Regeln</item>
     </plurals>
     <string name="more_back">Zurück</string>
+    <string name="more_touch_summary">Doppel- und Dreifachtippen je Seite</string>
 </resources>

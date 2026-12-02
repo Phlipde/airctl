@@ -126,21 +126,6 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
     if (sheet && ancOn && enabled) AncSheet(anc.level, onSet = { onSet(Codes.ANC_ON, it) }, onDismiss = { sheet = false })
 }
 
-@Composable
-/**
- * Custom EQ only (presets are chosen on the overview): shown when the earbuds list it (0D), which AIR+ 3 rarely do.
- * Off: one button to switch to it; on: the two bands.
- */
-internal fun CustomEqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard(stringResource(R.string.eq_custom)) {
-    if (e.eqPreset != Codes.EQ_CUSTOM) {
-        OutlinedButton(onClick = { onSet(Codes.EQ_CUSTOM) }, enabled = enabled) { Text(stringResource(R.string.audio_eq_use_custom)) }
-    } else {
-        val (bass, treble) = e.eqCustom ?: (0 to 0)
-        LevelSlider(stringResource(R.string.audio_eq_bass), bass, enabled) { onCustom(it, treble) }
-        LevelSlider(stringResource(R.string.audio_eq_treble), treble, enabled) { onCustom(bass, it) }
-    }
-}
-
 /** One custom EQ band, 7 steps from -3 to +3; sends once on release. */
 @Composable
 internal fun LevelSlider(label: String, value: Int, enabled: Boolean, onSet: (Int) -> Unit) {

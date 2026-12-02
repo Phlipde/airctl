@@ -1,5 +1,9 @@
 package app.airctl.ui
 
+import app.airctl.setDeviceMeta
+import app.airctl.removeDevice
+import app.airctl.setDeviceColor
+import app.airctl.setMultipoint
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
@@ -98,7 +102,7 @@ internal fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() 
  * picture does not leave enough room (very large font, many devices) does the page scroll instead of clipping.
  */
 @Composable
-fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOpenDevices: () -> Unit) {
+fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOpenAudio: () -> Unit) {
     val e = state.earbuds
     val on = state.connected
     BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
@@ -123,8 +127,8 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
                 Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(state.shown, state.caseReading, state.live) }
                 // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
                 FadeIn(on) { AncCard(e, on, vm::setAnc) }
-                FadeIn(on && e.eqPreset != null) { PresetRow(e, on, vm::setEq) }
-                FadeIn(on && e.devices.isNotEmpty()) { MultipointPanel(state, vm::switchDevice, onManage = onOpenDevices) }
+                FadeIn(on && e.eqPreset != null) { PresetRow(e, on, onOpenAudio) }
+                FadeIn(on && e.devices.isNotEmpty()) { MultipointPanel(state, vm::switchDevice, onManage = onOpenAudio) }
             }
         }
     }
@@ -143,10 +147,12 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     val on = state.connected
     TabColumn(contentPadding) {
-        // Noise control and presets live on the overview only; here what has no other place
-        if (Codes.EQ_CUSTOM in e.eqPresets) item { CustomEqCard(e, on, vm::setEq, vm::setEqCustom) }
-        if (e.gestures.isNotEmpty()) item { TouchCard(e, on, 0x01A1 in state.applying, vm::setGesture) }
-        if (e.gestures.isEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) item {
+        // Sound on top, multipoint below (noise control: overview; touch controls: Mehr)
+        if (e.eqPreset != null) item { EqCard(e, on, vm::setEq, vm::setEqCustom) }
+        if (e.devices.isNotEmpty() || e.multipoint != null) item {
+            DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta)
+        }
+        if (e.eqPreset == null && e.devices.isEmpty() && e.multipoint == null) item {
             Text(stringResource(R.string.audio_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
         }
     }

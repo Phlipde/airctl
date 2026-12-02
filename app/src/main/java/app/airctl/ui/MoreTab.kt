@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import app.airctl.setGesture
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.core.tween
@@ -60,7 +61,7 @@ import app.airctl.protocol.firmwareShort
 
 /** Subpages of the Mehr tab (PRD SCR-MORE-01): the index lists them, each shows the existing cards. */
 enum class MorePage(@StringRes val title: Int) {
-    Devices(R.string.device_ui_title),
+    Touch(R.string.audio_touch_title),
     Care(R.string.device_ui_care_title),
     Rules(R.string.rules_title),
     App(R.string.more_app_title),
@@ -116,7 +117,7 @@ private fun MorePageContent(
                 }
             }
             when (page) {
-                MorePage.Devices -> item { DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta) }
+                MorePage.Touch -> item { TouchCard(e, on, 0x01A1 in state.applying, vm::setGesture) }
                 MorePage.Care -> item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
                 MorePage.Rules -> item { RulesCard(state, vm::setRules) }
                 MorePage.App -> {
@@ -142,9 +143,7 @@ private fun MoreIndex(state: UiState, onPage: (MorePage) -> Unit) {
     val res = LocalResources.current
     // Device and care data only exist after the earbuds reported them (as before: hidden, not empty)
     val earbuds = listOfNotNull(
-        (MorePage.Devices to e.devices.let { d ->
-            stringResource(R.string.main_multipoint_connected, d.count { it.state and 0x03 == 0x03 }, d.size)
-        }).takeIf { e.devices.isNotEmpty() || e.multipoint != null },
+        (MorePage.Touch to stringResource(R.string.more_touch_summary)).takeIf { e.gestures.isNotEmpty() },
         (MorePage.Care to e.wearDetect?.let { stringResource(R.string.config_wear_detect, res.onOff(it)) }).takeIf { e.wearDetect != null || e.meshUnits != null },
         MorePage.Rules to if (state.rules.isEmpty()) stringResource(R.string.more_rules_none) else pluralStringResource(R.plurals.more_rules_count, state.rules.size, state.rules.size),
     )
