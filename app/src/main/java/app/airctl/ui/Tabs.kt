@@ -121,6 +121,8 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
     BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
         val image = (maxHeight * 0.3f).coerceIn(MIN_HERO, MAX_HERO)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+            // Connection line only here (user: it repeated itself on the other tabs); the page gives the side padding
+            StatusHeader(state, vm, Modifier)
             HeroImage(state.shown, state.live, Modifier.height(image).padding(bottom = 8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 BatteryRow(state.shown, state.caseReading, state.live)

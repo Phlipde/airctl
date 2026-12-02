@@ -3,10 +3,6 @@ package app.airctl
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.AnimatedContent
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
@@ -46,7 +42,6 @@ import app.airctl.ui.MorePage
 import app.airctl.ui.PermissionScreen
 import app.airctl.ui.MoreTab
 import app.airctl.ui.OverviewTab
-import app.airctl.ui.StatusHeader
 import app.airctl.ui.ErrorOverlay
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
@@ -109,8 +104,8 @@ class MainActivity : ComponentActivity() {
                     Modifier.fillMaxSize(),
                     topBar = {
                         Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
-                            // Connection line only on the overview: on the other tabs it repeated itself (user)
-                            if (tab == Tab.Overview && !debug) StatusHeader(state, vm)
+                            // The connection line lives in the overview page itself (not here): as part of the top bar
+                            // its height changed a few frames after a tab switch and the new page jumped up
                         }
                     },
                     bottomBar = {
@@ -127,8 +122,10 @@ class MainActivity : ComponentActivity() {
                     },
                 ) { inner ->
                     val screen = when { !state.hasPermission -> SCREEN_PERMISSION; debug -> SCREEN_DEBUG; else -> tab.name }
-                    // Tabs switch instantly like the system apps (user: the fade-through looked like a flicker)
-                    AnimatedContent(screen, transitionSpec = { EnterTransition.None togetherWith ExitTransition.None }, label = "screen") { s ->
+                    // Tabs switch instantly like the system apps (user: the fade-through looked like a flicker); no
+                    // AnimatedContent at all: even without a transition it kept the old page a few frames (overview
+                    // picture showing through, new page placed lower and then jumping up)
+                    screen.let { s ->
                     when (s) {
                         SCREEN_PERMISSION -> PermissionScreen(inner, onResult = vm::refresh)
                         SCREEN_DEBUG -> ConsoleScreen(

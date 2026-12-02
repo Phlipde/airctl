@@ -90,9 +90,9 @@ private fun ErrorCard(msg: String, state: UiState, vm: Earbuds) {
 /** Connection controls shared by all tabs; without the permission [PermissionScreen] takes the page instead. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun StatusHeader(state: UiState, vm: Earbuds) {
+fun StatusHeader(state: UiState, vm: Earbuds, modifier: Modifier = Modifier.padding(horizontal = 16.dp)) {
     val res = LocalResources.current
-    Column(Modifier.padding(horizontal = 16.dp)) {
+    Column(modifier) {
         if (!state.hasPermission) return@Column
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
             Column(Modifier.weight(1f)) {
