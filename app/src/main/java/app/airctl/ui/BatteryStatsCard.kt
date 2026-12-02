@@ -79,8 +79,10 @@ internal fun BatteryStatsCard(state: UiState) = SectionCard(stringResource(R.str
     val names = res.names()
     val history = LocalContext.current.airApp.batteryHistory
     var range by remember { mutableIntStateOf(1) }
-    var samples by remember { mutableStateOf(emptyList<BatterySample>()) }
-    var all by remember { mutableStateOf(emptyList<BatterySample>()) }
+    // First read right away (small file, at most 256 KB): loading it only in the background let the card render
+    // without chart and summary first and then push the page down (user); later updates still load in the background
+    var all by remember { mutableStateOf(history.load(System.currentTimeMillis() - BatteryHistory.KEEP_MS)) }
+    var samples by remember { mutableStateOf(all.filter { it.time >= System.currentTimeMillis() - RANGES[range].second }) }
     val e = state.earbuds
     val span = RANGES[range].second
     // Reload whenever a new value arrived (the app writes it to the history at the same time)

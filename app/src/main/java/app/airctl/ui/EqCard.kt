@@ -65,7 +65,7 @@ internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCu
             editable = custom && enabled,
             onChange = { left, v -> draft = if (left) v to draft.second else draft.first to v },
             onDone = { if (draft != bass to treble) onCustom(draft.first, draft.second) },
-            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(0.85f).padding(vertical = 8.dp),
         )
     }
     // Description above the buttons, so the choice and its effect read together

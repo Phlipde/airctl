@@ -13,6 +13,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -90,7 +93,13 @@ internal fun SectionCard(title: String?, content: @Composable () -> Unit) {
 
 @Composable
 internal fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() -> Unit) = LazyColumn(
-    contentPadding = contentPadding,
+    // Room at the top: these tabs have no connection header above them (user)
+    contentPadding = PaddingValues(
+        start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
+        top = contentPadding.calculateTopPadding() + 24.dp,
+        end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
+        bottom = contentPadding.calculateBottomPadding(),
+    ),
     verticalArrangement = Arrangement.spacedBy(12.dp),
     modifier = Modifier.padding(horizontal = 16.dp),
     content = content,
