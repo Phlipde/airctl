@@ -44,7 +44,7 @@ import kotlin.math.sin
 private const val STEP = 100f / 6
 private const val CIRCLE = 0.78f // circle radius as share of half the size
 private const val ARC = 0.92f // slider arc radius as share of half the size
-private const val LINES = 13 // thin lines above and below the main line
+private const val LINES = 16 // thin lines above and below the main line
 
 private fun rad(deg: Float) = deg * PI.toFloat() / 180f
 
@@ -71,7 +71,7 @@ internal fun SoundDial(
     val change by rememberUpdatedState(onChange)
     val done by rememberUpdatedState(onDone)
     val strong = MaterialTheme.colorScheme.primary
-    val thin = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+    val thin = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
     val track = MaterialTheme.colorScheme.outlineVariant
     val bassLabel = stringResource(R.string.audio_eq_bass)
     val trebleLabel = stringResource(R.string.audio_eq_treble)
@@ -130,11 +130,18 @@ private fun DrawScope.drawLines(b: Float, t: Float, strong: Color, thin: Color) 
     val yL = c.y - lift(b, arc)
     val yR = c.y - lift(t, arc)
     // Main line: flat at the bass height, through the centre, flat at the treble height
-    fun main(u: Float): Float {
-        fun ease(v: Float) = v * v * (2 - v) // flat start, still sloped at the centre
-        return if (u < 0.5f) yL + (c.y - yL) * ease(u * 2) else c.y + (yR - c.y) * (1 - ease(2 - u * 2))
+    // Two Hermite halves sharing one steep slope m at the centre (no kink); m kept ≤ 3·Δ/half so neither half
+    // overshoots, and 0 when both ends lie on the same side (curve dips to the centre and back)
+    val d1 = c.y - yL
+    val d2 = yR - c.y
+    val m = if (d1 * d2 <= 0f) 0f else kotlin.math.sign(d1) * 5.4f * minOf(kotlin.math.abs(d1), kotlin.math.abs(d2))
+    fun hermite(s: Float, y0: Float, m0: Float, y1: Float, m1: Float): Float {
+        val s2 = s * s
+        val s3 = s2 * s
+        return (2 * s3 - 3 * s2 + 1) * y0 + (s3 - 2 * s2 + s) * 0.5f * m0 + (-2 * s3 + 3 * s2) * y1 + (s3 - s2) * 0.5f * m1
     }
-    val steps = 48
+    fun main(u: Float) = if (u < 0.5f) hermite(u * 2, yL, 0f, c.y, m) else hermite(u * 2 - 1, c.y, m, yR, 0f)
+    val steps = 64
     val xs = FloatArray(steps + 1) { c.x - r + 2 * r * it / steps }
     val ys = FloatArray(steps + 1) { main(it.toFloat() / steps) }
     fun line(y: (Float) -> Float) = Path().apply {
@@ -142,13 +149,13 @@ private fun DrawScope.drawLines(b: Float, t: Float, strong: Color, thin: Color) 
     }
     val circle = Path().apply { addOval(Rect(c, r)) }
     clipPath(circle) {
-        val thinStroke = Stroke(1.2.dp.toPx())
+        val thinStroke = Stroke(1.5.dp.toPx())
         for (k in 1..LINES) {
             val f = k.toFloat() / (LINES + 1)
             drawPath(line { top + (it - top) * (1 - f) }, thin, style = thinStroke)
             drawPath(line { it + (bottom - it) * f }, thin, style = thinStroke)
         }
-        drawPath(line { it }, strong, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(line { it }, strong, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
