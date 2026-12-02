@@ -1,7 +1,7 @@
 # AIR+ Control – Projektnotizen für Agenten
 
 Android-App (Kotlin, Compose, Material 3) zur Steuerung von Libratone AIR+ 3 ohne Hersteller-App. Paket `app.airctl`.
-Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`, Phasen-Checklisten `docs/phase0/` … `docs/phase4/`. Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
+Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs/PROGRESS.md`, Phasen-Checklisten `docs/phase0/` … `docs/phase5/` (Phase 5 = Plan aus UX-Review `docs/ux-review/`). Redesign-Ziel (4 Tabs, Phasen 0–4): `docs/prd/` (Index: README.md); Regeln unter Decisions gehen vor, „[P]“-Funktionen erst nach Bestätigung in PROTOCOL.md.
 
 ### Architecture
 

@@ -83,6 +83,9 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 1. Feedback zu Runde 3 und 4
 2. EQ mit Stufen (eigener Equalizer) – ganz hinten
 
+## Nächstes: Phase 5 (Plan)
+Struktur und Verständlichkeit aus dem UX-Review 2026-12-02: „Mehr“ als Index mit Unterseiten, Status bei Optimiertem Laden, Akku-Kurzfassung, Bestätigung nach Änderungen, einheitliche Begriffe. Checkliste `docs/phase5/README.md`, Abgleich `docs/ux-review/`.
+
 ## Brauche vom Nutzer
 - Rückmeldung zu Widget-Größen, Aus-Knopf, Kachel-Fenster
 - Am S25 testen (Englisch/Deutsch, 2026-12-02): Sprache unter Einstellungen → Apps → AIR+ Control → Sprache auf Englisch, dann alle 4 Tabs, ANC-Sheet, Klang-Sheet, Gesten-Sheet, Multipoint- und Geräte-Sheet, Regel hinzufügen, Export/Import-Vorschau ansehen; Kachel (Langdruck-Fenster), Widget, Benachrichtigung; danach zurück auf Deutsch und kurz gegenprüfen, ob alle Texte wie vorher lauten. Im Emulator geprüft: Übersicht, Audio, Akku, Mehr (oberer Teil) auf Englisch.
