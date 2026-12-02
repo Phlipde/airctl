@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.animation.core.animateFloatAsState
@@ -134,7 +135,8 @@ internal fun vendorImage(name: String, color: String?): Int {
 @Composable
 internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where: String?, stale: Boolean = false) {
     val res = LocalResources.current
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // TalkBack: one stop per value ("Links, 96 %, im Ohr") instead of three
+    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(
             b?.let { res.percent(it.percent) } ?: "–",
@@ -143,7 +145,8 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
         )
         // Level bar: wavy only while charging (the wave means "lädt", it is not decoration), flat otherwise.
         // Same height with or without a value, so nothing below moves when data arrives
-        Box(Modifier.padding(vertical = 4.dp).width(56.dp).height(WavyProgressIndicatorDefaults.LinearContainerHeight)) {
+        // The bar repeats the percent above, so it stays silent for TalkBack
+        Box(Modifier.padding(vertical = 4.dp).width(56.dp).height(WavyProgressIndicatorDefaults.LinearContainerHeight).clearAndSetSemantics {}) {
             if (b != null) {
                 val level by animateFloatAsState(b.percent / 100f, label = "level")
                 val charging = b.charging && !stale

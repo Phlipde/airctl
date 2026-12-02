@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import androidx.compose.ui.semantics.Role
 import app.airctl.protocol.Codes
 import app.airctl.setAnc
 import app.airctl.setBatteryProtect
@@ -124,7 +125,7 @@ private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
     val devices = state.earbuds.devices
     // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active source
     val connected = devices.filter { it.state and 0x03 == 0x03 }
-    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    Card(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.main_show_devices), role = Role.Button, onClick = onOpen)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.main_multipoint_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

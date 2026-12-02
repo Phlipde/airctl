@@ -87,6 +87,8 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 Struktur und Verständlichkeit aus dem UX-Review 2026-12-02: „Mehr“ als Index mit Unterseiten, Status bei Optimiertem Laden, Akku-Kurzfassung, Bestätigung nach Änderungen, einheitliche Begriffe. Checkliste `docs/phase5/README.md`, Abgleich `docs/ux-review/`.
 
 ## Brauche vom Nutzer
+- Bedienungshilfen am S25 (Code-Prüfung 2026-12-02 erledigt: Akkuwerte als eine TalkBack-Einheit, Akkubalken stumm, Multipoint-Karte mit Rolle/Aktion): TalkBack einmal durch alle Tabs; Schrift auf 200 % (Einstellungen → Anzeige → Schriftgröße) und prüfen, ob ANC-Knöpfe, Akkuzeile L·Case·R, Mehr-Liste und Sheets lesbar bleiben
+- Berechtigungsseite: `adb shell pm revoke app.airctl android.permission.BLUETOOTH_CONNECT`, zweimal ablehnen → „App-Einstellungen öffnen“, dort erlauben, zurück
 - Rückmeldung zu Widget-Größen, Aus-Knopf, Kachel-Fenster
 - Am S25 testen (Englisch/Deutsch, 2026-12-02): Sprache unter Einstellungen → Apps → AIR+ Control → Sprache auf Englisch, dann alle 4 Tabs, ANC-Sheet, Klang-Sheet, Gesten-Sheet, Multipoint- und Geräte-Sheet, Regel hinzufügen, Export/Import-Vorschau ansehen; Kachel (Langdruck-Fenster), Widget, Benachrichtigung; danach zurück auf Deutsch und kurz gegenprüfen, ob alle Texte wie vorher lauten. Im Emulator geprüft: Übersicht, Audio, Akku, Mehr (oberer Teil) auf Englisch.
 
