@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mehr tab index (ui/MoreTab.kt) -->
+<resources>
+    <string name="more_group_earbuds">Earbuds</string>
+    <string name="more_group_app">App</string>
+    <string name="more_app_title">App settings</string>
+    <string name="more_app_summary">Background connection: %1$s</string>
+    <string name="more_backup_summary">Export, import</string>
+    <string name="more_rules_none">No rules</string>
+    <plurals name="more_rules_count">
+        <item quantity="one">%1$d rule</item>
+        <item quantity="other">%1$d rules</item>
+    </plurals>
+    <string name="more_back">Back</string>
+</resources>

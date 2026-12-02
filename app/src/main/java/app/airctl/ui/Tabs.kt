@@ -19,6 +19,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,18 +45,22 @@ enum class Tab(@StringRes val label: Int, val icon: Int) {
     More(R.string.tab_more, R.drawable.ic_tab_more),
 }
 
+/** Title of the open subpage; a card with the same title leaves it out instead of repeating it. */
+internal val LocalPageTitle = compositionLocalOf<String?> { null }
+
 @Composable
 internal fun SectionCard(title: String?, content: @Composable () -> Unit) {
+    val shown = title?.takeIf { it != LocalPageTitle.current }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+            if (shown != null) Text(shown, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
             content()
         }
     }
 }
 
 @Composable
-private fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() -> Unit) = LazyColumn(
+internal fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() -> Unit) = LazyColumn(
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(12.dp),
     modifier = Modifier.padding(horizontal = 16.dp),
@@ -102,52 +107,6 @@ fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     }
 }
 
-@Composable
-fun MoreTab(
-    state: UiState,
-    vm: Earbuds,
-    contentPadding: PaddingValues,
-    onBackgroundChange: (Boolean) -> Unit,
-    onNotificationChange: (Boolean) -> Unit,
-    onOpenDebug: () -> Unit,
-) {
-    val e = state.earbuds
-    val on = state.connected
-    TabColumn(contentPadding) {
-        if (e.devices.isNotEmpty() || e.multipoint != null) item { DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta) }
-        if (e.wearDetect != null || e.meshUnits != null) item { CareCard(e, on, vm::setWearDetect, vm::resetMesh) }
-        item { RulesCard(state, vm::setRules) }
-        item {
-            SectionCard(stringResource(R.string.main_display_title)) {
-                SettingRow(
-                    stringResource(R.string.main_earbud_colors),
-                    stringResource(R.string.main_earbud_colors_hint),
-                    state.earbudColors, vm::setEarbudColors,
-                )
-            }
-        }
-        item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }
-        item { ConfigCard(state, vm, onBackgroundChange, onNotificationChange) }
-        item {
-            SectionCard(stringResource(R.string.main_info_title)) {
-                // Debug console for developers only: 7 taps on the firmware line, like Android's developer options
-                val prefs = Prefs.of(LocalContext.current)
-                var dev by remember { mutableStateOf(prefs.getBoolean(Prefs.DEV_MODE, false)) }
-                var taps by remember { mutableIntStateOf(0) }
-                Text(
-                    stringResource(R.string.main_firmware, e.firmware ?: stringResource(R.string.main_firmware_unknown)),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !dev, onClickLabel = null) {
-                        if (++taps >= 7) { dev = true; prefs.edit().putBoolean(Prefs.DEV_MODE, true).apply() }
-                    }.padding(vertical = 8.dp),
-                )
-                DiagnosticsButton(state, vm)
-                if (dev) TextButton(onClick = onOpenDebug) { Text(stringResource(R.string.main_open_debug)) }
-            }
-        }
-    }
-}
-
 /** Short multipoint summary on the overview; the full list lives under Mehr. */
 @Composable
 private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
@@ -174,29 +133,3 @@ private fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> 
         protect, onSet, enabled,
     )
 }
-
-@Composable
-private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit, onNotificationChange: (Boolean) -> Unit) =
-    SectionCard(stringResource(R.string.main_bg_title)) {
-        SettingRow(
-            stringResource(R.string.main_bg_keep),
-            stringResource(R.string.main_bg_keep_hint),
-            state.background, onBackgroundChange,
-        )
-        SettingRow(
-            stringResource(R.string.main_bg_notif),
-            stringResource(R.string.main_bg_notif_hint),
-            state.showNotification, onNotificationChange, enabled = state.background,
-        )
-        if (state.background && !state.showNotification) {
-            val ctx = LocalContext.current
-            // Turning the silent channel off hides the notification; the service keeps running
-            TextButton(onClick = {
-                ctx.startActivity(
-                    Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-                        .putExtra(Settings.EXTRA_CHANNEL_ID, EarbudsService.CHANNEL_SILENT),
-                )
-            }) { Text(stringResource(R.string.main_bg_hide)) }
-        }
-    }

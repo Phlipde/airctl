@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import app.airctl.ui.ConsoleScreen
 import app.airctl.ui.AudioTab
 import app.airctl.ui.BatteryTab
+import app.airctl.ui.MorePage
 import app.airctl.ui.MoreTab
 import app.airctl.ui.OverviewTab
 import app.airctl.ui.StatusHeader
@@ -74,8 +75,15 @@ class MainActivity : ComponentActivity() {
             app.airctl.ui.AirTheme {
                 var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
                 var debug by rememberSaveable { mutableStateOf(false) }
-                // Back leaves the debug console first, then goes to the overview, then out of the app
-                BackHandler(enabled = debug || tab != Tab.Overview) { if (debug) debug = false else tab = Tab.Overview }
+                var morePage by rememberSaveable { mutableStateOf<MorePage?>(null) }
+                // Back leaves the debug console first, then a Mehr subpage, then goes to the overview, then out of the app
+                BackHandler(enabled = debug || morePage != null || tab != Tab.Overview) {
+                    when {
+                        debug -> debug = false
+                        morePage != null && tab == Tab.More -> morePage = null
+                        else -> { morePage = null; tab = Tab.Overview }
+                    }
+                }
                 Box(Modifier.fillMaxSize()) {
                 Scaffold(
                     Modifier.fillMaxSize(),
@@ -89,7 +97,7 @@ class MainActivity : ComponentActivity() {
                             for (t in Tab.entries) {
                                 NavigationBarItem(
                                     selected = tab == t,
-                                    onClick = { tab = t; debug = false },
+                                    onClick = { tab = t; debug = false; morePage = null },
                                     icon = { Icon(painterResource(t.icon), contentDescription = null) },
                                     label = { Text(stringResource(t.label)) },
                                 )
@@ -108,10 +116,10 @@ class MainActivity : ComponentActivity() {
                                 startActivity(Intent.createChooser(send, getString(R.string.main_share_log)))
                             },
                         )
-                        tab == Tab.Overview -> OverviewTab(state, vm, inner, onOpenDevices = { tab = Tab.More })
+                        tab == Tab.Overview -> OverviewTab(state, vm, inner, onOpenDevices = { morePage = MorePage.Devices; tab = Tab.More })
                         tab == Tab.Audio -> AudioTab(state, vm, inner)
                         tab == Tab.Battery -> BatteryTab(state, vm, inner)
-                        else -> MoreTab(state, vm, inner, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })
+                        else -> MoreTab(state, vm, inner, morePage, { morePage = it }, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })
                     }
                 }
                 ErrorOverlay(state, vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())

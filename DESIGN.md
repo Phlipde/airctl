@@ -178,7 +178,8 @@ Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund 
 - **Stil:** Material-Filterchips mit führendem Symbol (Gerätetyp) oder Farbpunkt (LED). Ausgewählt heißt gefüllt.
 
 ### Navigation
-- **Material-Navigationsleiste** unten mit Symbol und Text. Der aktive Tab hat einen Pill-Indikator. Zurück führt aus der Debug-Konsole zu Mehr, sonst zur Übersicht und dann aus der App.
+- **Material-Navigationsleiste** unten mit Symbol und Text. Der aktive Tab hat einen Pill-Indikator. Zurück führt aus der Debug-Konsole zu Mehr, aus einer Mehr-Unterseite zur Mehr-Liste, sonst zur Übersicht und dann aus der App. Ein Tipp auf einen Tab öffnet immer dessen Startseite.
+- **Mehr als Liste** (PRD SCR-MORE-01): zwei Gruppen (Earbuds: Geräte, Tragen & Pflege, Automatik · App: App-Einstellungen, Einstellungen sichern, Geräteinfo & Diagnose), je Gruppe eine Karte mit `ListItem`s, Kurzstand als zweite Zeile, Chevron rechts. Unterseite: Zurück-Pfeil + Titel (`titleLarge`, Überschrift für TalkBack), darunter die bisherigen Karten; eine Karte mit gleichem Titel wie die Seite lässt ihren Titel weg (`LocalPageTitle`). Einträge ohne Daten der Earbuds (Geräte, Pflege) fehlen wie zuvor. „Geräte verwalten“ im Multipoint-Sheet öffnet direkt Mehr → Geräte.
 
 ### Akku-Balken
 - **Form:** `LinearWavyProgressIndicator` (56 dp breit) unter jedem Akkuwert. **Wellig nur beim Laden** – die Welle bedeutet „lädt“, sonst glatt. `primary`, ≤ 15 % ohne Laden `error`, veraltete Werte `outline`. Gleiche Höhe mit und ohne Wert.
