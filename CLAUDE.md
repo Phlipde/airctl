@@ -9,7 +9,9 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `Earbuds.kt` -- eine RFCOMM-Verbindung für die ganze App (Activity, Service, Kachel, Widget): Verbinden, Pakete, `write` mit Zurücklesen, Log; `UiState.kt` (StateFlow-Zustand); Einstellungen als Erweiterungsfunktionen in `EarbudsSettings.kt` (ANC, EQ, Gesten, App-Schalter) und `EarbudsDevices.kt` (Geräte, Regeln, Export/Import) -- in `ui/` brauchen sie `import app.airctl.setAnc` usw.
 - `AirApp.kt` -- Collector: Widget-Update, Akku-Verlauf (`files/battery.csv`), Earbud-Farbe in Prefs; `vendorImage()` Helfer
 - `transport/Link.kt` -- Verbindungs-Zustandsmaschine ohne Android (Disconnected/Connecting/Checking/Connected/Failed, Retries, 8-s-Prüfung), getestet in `LinkTest`
-- UI: `MainActivity` (Scaffold, `StatusHeader` + 4 Tabs in `ui/Tabs.kt`), Karten nach Thema in `ui/AudioCards.kt`, `BatteryCards.kt`, `DeviceCards.kt`, `MultipointSheet.kt`, `ui/BatteryStatsCard.kt`, `AncLevelActivity` (Kachel-Langdruck, Bottom Sheet), `BatteryWidget` (RemoteViews je Größe)
+- UI: `MainActivity` (Scaffold, `StatusHeader`, `ErrorOverlay`, 4 Tabs mit Fade-through; `morePage` für Mehr-Unterseiten), `ui/Tabs.kt` (Übersicht ohne Scrollen, Audio, Akku), `ui/MoreTab.kt` (Mehr-Liste + Unterseiten), `ui/EqCard.kt` (Klang-Karte mit Kurve), `ui/MultipointPanel.kt`, `ui/PermissionScreen.kt`, Karten nach Thema in `AudioCards.kt`, `BatteryCards.kt` (`HeroImage`, `BatteryRow`), `DeviceCards.kt`, `BatteryStatsCard.kt`; `AncLevelActivity` (Kachel-Langdruck), `BatteryWidget` (RemoteViews je Größe)
+- Texte: `res/values*/strings_<thema>.xml` (Englisch Standard, Deutsch `values-de`); Codes → Text nur in `ui/Labels.kt` (`Resources`-Erweiterungen), `protocol/` bleibt Android-frei
+- BLE-Werbung: `protocol/BleAdvert.kt` (Parser, getestet) + `transport/BleScanner.kt` (Scan nur bei sichtbarer App); `UiState.shown`/`live` = Steuerverbindung, sonst Werbung
 - Design: `PRODUCT.md` + `DESIGN.md` (+ `.impeccable/design.json`, Kritiken in `.impeccable/critique/`) über `/impeccable`; `ui/Theme.kt` `AirTheme` = Material 3 Expressive + Dynamic Color bzw. MaterialKolor (Earbud-Farbe)
 - Akkudiagramm: `ui/BatteryChart.kt` (Vico 3.4.0, eigener Stufen-Interpolator + Lade-`Decoration`), Daten in `ChartData.kt` (getestet); `ui/SettingRow.kt` = Einzeiler mit aufklappbarer Erklärung
 - `app/src/vendor/res` -- Herstellerbilder, **nur lokal, gitignored**; per `getIdentifier("vendor_air3_[farbe_]teil")` geladen, Fallback 0
@@ -49,6 +51,13 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Vico kennt keine Lücken in einer Serie und keine x-Bereich-Bänder → je Linienstück eine Serie (eindeutiger `key`), Laden als eigene `Decoration`; Expressive-APIs brauchen `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`
 - adb-Tap per Text trifft oft das Falsche (Kartentitel „Akku“ statt Tab) → Bottom-Nav am S25 per Koordinate: x 126/402/675/954, y 2223
 
+- Compose: `stringResource` nicht in `semantics {}`-Lambdas (kein @Composable-Kontext) → vorher in `val` holen; `firmwareShort` usw. sind Erweiterungen → `import app.airctl.protocol.firmwareShort`
+- Kotlin-KDoc: `*/` im Kommentartext (z. B. `values*/`) beendet den Kommentar → Pfade anders schreiben
+- `adb shell "…; screencap -p /sdcard/x"` in Git Bash: Pfad wird zu `C:/…` umgeschrieben → `//sdcard`; überlasteter Emulator braucht für `exec-out screencap` > 15 s → kurzlebige Zustände (BLE-Werbung 15 s) per `adb shell "aktion; sleep 0.7; screencap -p //sdcard/s.png"` am Gerät festhalten
+- Emulator-Wiedergabe (`demo`): Berechtigung gilt immer als erteilt (Berechtigungsseite nur am Handy testbar), kein BLE-Scan, Schreibbefehle ohne Zurücklesen → Preset-/ANC-Wechsel dort nicht prüfbar
+- Overview-Höhe hängt von gemessenem Rest ab (`onSizeChanged`, 1 Frame später) → Bild erst nach Messung einblenden, sonst springt es
+- `aapt`: einfacher Text mit `%` (ohne Format-Argumente) geht, mit Argumenten `%%`; Deutsch „48 %“, Englisch „48%“ → `Resources.percent()`
+
 ### Patterns
 
 - Neue Funktion: Parser in `EarbudState.apply` + `Setters` + Unit-Test mit echtem Frame aus Log/Mitschnitt; Schreibbefehle via `Earbuds.write()`: mit bekanntem GET (`Setters.readBack`, neue SETs außerhalb 0x01xx dort eintragen) erst nach Zurücklesen angezeigt, sonst optimistisch
@@ -56,6 +65,12 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Gerätetest per adb, danach Testzustand zurücksetzen (Farbe, EQ, Modus)
 - Testen ohne Handy: Debug-Build am Handy schreibt `files/recording.txt`; im Emulator (`ranchu`) spielt `ReplayTransport` sie ab (`src/vendor/assets`, gitignored)
 - Herstellercode nur in `research/decompiled/` (gitignored) lesen, nie kopieren; Farbwerte/IDs als eigene Werte notieren
+
+- Ausgabe-Texte nur über `strings_<thema>.xml` mit Themen-Präfix (`audio_`, `battery_`, `err_` …); Schlüssel-Abgleich `py -I research/scripts/check_strings.py` vor jedem Commit mit Textänderung
+- Jede Steuerung nur an einer Stelle (Übersicht: ANC; Audio: Klang + Multipoint; Mehr: Touch, Pflege, Regeln, App); Anzeigen dürfen sich wiederholen, Übersicht verlinkt sonst nur
+- Bewegung 100–300 ms (`tween`), nichts pulsiert; Compose beachtet „Animationen entfernen“ selbst (`ANIMATOR_DURATION_SCALE`)
+- BLE-UI im Emulator testen: `adb -s emulator-5554 shell am broadcast -a app.airctl.FAKE_ADVERT --es hex "'06 BC 00 00 00 00 B7 50 28'"` (nur Debug + Wiedergabe; MAC-Ende `00:00:00` = Demo-Gerät)
+- Emulator nur auf Nutzerwunsch und mit Zeitlimit; sonst Testliste in `docs/PROGRESS.md` „Brauche vom Nutzer“
 
 ### Decisions
 
@@ -87,3 +102,6 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-12-01: [Architecture] Phase 2–4: lokale Gerätedaten `protocol/DeviceMeta`, Export `protocol/AppConfig` (`airctl-config 1`), `protocol/Diagnostics` (blendet Frames mit Seriennummer/Geräteliste aus), `LowBattery`, `AutoRule` (Regeln mit sichtbarem Auslöser), `DischargeLog` (`files/discharges.csv`, unbegrenzt) für Akku-Alterung
 - 2026-12-01: [Decisions] Kein Suchton-/Multipoint-Prioritäts-Befehl in der Hersteller-App → entfallen; Tasker/Home Assistant vom Nutzer nicht gewählt; eigene Audio-Profile LATER
 - 2026-12-01: [Decisions] impeccable init/document/critique (28/40) → harden, distill, clarify, Material 3 Expressive, Vico-Diagramm, MaterialKolor; Design-Inspiration des Nutzers abgeglichen (Codec nicht verfügbar, Firmware-Update bleibt ausgeschlossen)
+- 2026-12-02: [Architecture] Englisch/Deutsch (`strings_*.xml`, `Labels.kt`), `Earbuds.kt` in `UiState`/`EarbudsSettings`/`EarbudsDevices` geteilt, Mehr als Liste mit Unterseiten, Berechtigungsseite, Übersicht ohne Scrollen, Audio-Tab mit Klang-Karte + Multipoint
+- 2026-12-02: [Decisions] UX-Review (`docs/ux-review/`) → Phase 5 (`docs/phase5/`); Bestätigungs-Snackbar verworfen; „i“-Hinweise nur für Nicht-Offensichtliches (Power-User)
+- 2026-12-02: [Architecture] Hersteller-App liest Akku/Deckel per BLE-Werbung (Firma `0x034B`, Typ `04`/`06`, Flags LE) → nachgebaut, Format in `PROTOCOL.md` „BLE-Werbung“, S25-Bestätigung offen (Rohdaten im Log)
