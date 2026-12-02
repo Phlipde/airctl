@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ToggleButton
@@ -80,10 +81,9 @@ import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
 @Composable
-internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit, plain: Boolean = false) =
-    if (plain) Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { AncControls(e, enabled, onSet) }
-    // The mode buttons explain themselves; only the card among other cards (Audio tab) keeps a heading
-    else SectionCard(stringResource(R.string.audio_anc_title)) { AncControls(e, enabled, onSet) }
+// Only on the overview (one place per control); the mode buttons explain themselves, so no card or heading
+internal fun AncCard(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { AncControls(e, enabled, onSet) }
 
 /**
  * Four modes in one row. The ANC button shows the strength and opens [AncSheet] (on choosing ANC and on a second tap),
@@ -127,23 +127,14 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
 }
 
 @Composable
-internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard(stringResource(R.string.audio_eq_title)) {
-    val res = LocalResources.current
-    // Until the earbuds list their presets, leave out the custom EQ (most don't offer it), so it does not flash and vanish
-    val presets = Codes.eqPresets.filter { if (e.eqPresets.isEmpty()) it != Codes.EQ_CUSTOM else it in e.eqPresets }
-    for (id in presets) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-                .selectable(selected = e.eqPreset == id, enabled = enabled, role = Role.RadioButton) { onSet(id) }
-                .padding(vertical = 4.dp),
-        ) {
-            RadioButton(selected = e.eqPreset == id, onClick = null, enabled = enabled)
-            Spacer(Modifier.width(8.dp))
-            Text(res.eqName(id))
-        }
-    }
-    if (e.eqPreset == Codes.EQ_CUSTOM) {
+/**
+ * Custom EQ only (presets are chosen on the overview): shown when the earbuds list it (0D), which AIR+ 3 rarely do.
+ * Off: one button to switch to it; on: the two bands.
+ */
+internal fun CustomEqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCustom: (Int, Int) -> Unit) = SectionCard(stringResource(R.string.eq_custom)) {
+    if (e.eqPreset != Codes.EQ_CUSTOM) {
+        OutlinedButton(onClick = { onSet(Codes.EQ_CUSTOM) }, enabled = enabled) { Text(stringResource(R.string.audio_eq_use_custom)) }
+    } else {
         val (bass, treble) = e.eqCustom ?: (0 to 0)
         LevelSlider(stringResource(R.string.audio_eq_bass), bass, enabled) { onCustom(it, treble) }
         LevelSlider(stringResource(R.string.audio_eq_treble), treble, enabled) { onCustom(bass, it) }

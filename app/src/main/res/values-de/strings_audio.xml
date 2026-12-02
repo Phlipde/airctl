@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_anc_title">Geräuschsteuerung</string>
+    <string name="audio_empty">Die Touch-Steuerung erscheint, sobald die Earbuds verbunden sind.</string>
     <string name="audio_anc_short">ANC</string>
     <string name="audio_anc_level">ANC %1$s</string>
     <string name="audio_eq_title">Klang</string>
+    <string name="audio_eq_use_custom">Eigenen EQ verwenden</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Höhen</string>
     <string name="audio_anc_sheet_title">Geräuschreduzierung</string>

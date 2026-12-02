@@ -192,6 +192,7 @@ Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund 
 
 ### Klang-Zeile (Übersicht)
 - Karte „Klang · <Preset> ›“ unter der Geräuschsteuerung, öffnet ein Sheet mit den Presets der Earbuds (eigener EQ nur unter Audio).
+- **Jede Steuerung nur an einer Stelle** (Nutzerwunsch 2026-12-02): Geräuschsteuerung und Klang-Presets nur in der Übersicht. Der Audio-Tab zeigt nur, was sonst keinen Platz hat: Touch-Steuerung und – nur wenn die Earbuds `0D` melden – den eigenen EQ (Knopf „Eigenen EQ verwenden“, aktiv: Bass/Höhen). Ohne Verbindung steht dort ein Satz statt einer leeren Seite. Anzeigen (Akku in Übersicht und Akku-Tab) dürfen sich wiederholen, Bedienelemente nicht.
 
 ### Statuszeile (Signatur)
 - **Platz:** Unter dem Gerätenamen in der Kopfzeile: Getrennt · Verbinde … (Versuch n) · Prüfe Earbuds … · Verbunden · Wird angewendet … · Verbindung fehlgeschlagen.

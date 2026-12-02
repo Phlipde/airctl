@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_anc_title">Noise control</string>
+    <string name="audio_empty">Touch controls appear once the earbuds are connected.</string>
     <string name="audio_anc_short">ANC</string>
     <string name="audio_anc_level">ANC %1$s</string>
     <string name="audio_eq_title">Sound</string>
+    <string name="audio_eq_use_custom">Use custom EQ</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Treble</string>
     <string name="audio_anc_sheet_title">Noise reduction</string>

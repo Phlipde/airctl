@@ -29,7 +29,7 @@ import app.airctl.R
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
 
-/** Active sound preset on the overview: name big, one tap opens the choice (custom EQ stays under Audio). */
+/** Active sound preset on the overview: name big, one tap opens the choice (custom EQ: Audio tab). */
 @Composable
 internal fun PresetRow(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }

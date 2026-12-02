@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import app.airctl.protocol.Codes
 import app.airctl.setAnc
 import app.airctl.setBatteryProtect
 import app.airctl.setBatterySaver
@@ -83,7 +84,7 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
     TabColumn(contentPadding) {
         item { BatteryCard(e, state.caseReading, on) }
         // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
-        if (on) item { AncCard(e, on, vm::setAnc, plain = true) }
+        if (on) item { AncCard(e, on, vm::setAnc) }
         if (on && e.eqPreset != null) item { PresetRow(e, on, vm::setEq) }
         if (on && e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
     }
@@ -97,9 +98,12 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     val on = state.connected
     TabColumn(contentPadding) {
-        item { AncCard(e, on, vm::setAnc) }
-        item { EqCard(e, on, vm::setEq, vm::setEqCustom) }
+        // Noise control and presets live on the overview only; here what has no other place
+        if (Codes.EQ_CUSTOM in e.eqPresets) item { CustomEqCard(e, on, vm::setEq, vm::setEqCustom) }
         if (e.gestures.isNotEmpty()) item { TouchCard(e, on, 0x01A1 in state.applying, vm::setGesture) }
+        if (e.gestures.isEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) item {
+            Text(stringResource(R.string.audio_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+        }
     }
 }
 
