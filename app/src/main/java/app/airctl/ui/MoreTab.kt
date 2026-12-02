@@ -221,8 +221,7 @@ private fun BackgroundCard(state: UiState, onBackgroundChange: (Boolean) -> Unit
         // How often the app asks the earbuds; moved here from the battery history (user), effect shown directly
         SettingRow(
             stringResource(R.string.battery_saver_title),
-            null,
+            stringResource(R.string.battery_saver_info),
             state.batterySaver, onSaverChange,
-            status = stringResource(R.string.battery_saver_info),
         )
     }

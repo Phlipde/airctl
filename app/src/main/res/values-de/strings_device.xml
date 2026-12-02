@@ -5,8 +5,8 @@
     <string name="device_ui_wear_detect">Trageerkennung</string>
     <string name="device_ui_wear_section">Tragen</string>
     <string name="device_ui_mesh_section">Mikrofongitter</string>
-    <string name="device_ui_mesh_due">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung. Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern.</string>
-    <string name="device_ui_mesh_ok">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung (Erinnerung ab %2$d h).</string>
+    <string name="device_ui_mesh_due">Ca. %1$d h genutzt seit der letzten Reinigung. Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern.</string>
+    <string name="device_ui_mesh_ok">Ca. %1$d h genutzt seit der letzten Reinigung (Erinnerung ab %2$d h).</string>
     <string name="device_ui_mesh_reset">Gereinigt – Zähler zurücksetzen</string>
     <string name="device_ui_mesh_reset_title">Zähler zurücksetzen?</string>
     <string name="device_ui_mesh_reset_text">Nur bestätigen, wenn du das Mikrofongitter gerade gereinigt hast.</string>
