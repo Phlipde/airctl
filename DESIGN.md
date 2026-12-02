@@ -127,7 +127,7 @@ Die Oberfläche hat keine eigene Palette. Alle Rollen kommen zur Laufzeit aus Ma
 
 ### Hierarchy
 - **Headline Small** (400, 24 sp): nur Akkuwerte („96 %“), die größte Zahl auf dem Bildschirm.
-- **Title Large** (400, 22 sp): Titel in Bottom Sheets (Multipoint, Gerätedetails, Aktionsauswahl).
+- **Title Large** (400, 22 sp): Titel in Bottom Sheets (ANC-Stärke, Klang, Gerätedetails, Aktionsauswahl).
 - **Title Medium** (500, 16 sp): Kartentitel, Gerätename in der Kopfzeile.
 - **Body Large** (400, 16 sp): Gerätenamen in Listen und Sheets.
 - **Body Small** (400, 12 sp): Erklärtexte unter Schaltern und in Karten; leise und gedämpft.
@@ -154,7 +154,7 @@ Heute nutzt die App die Standard-Formen von Material 3. Ausdrucksstärkere Mater
 - **Segmentknöpfe und Knöpfe:** vollständig rund (Pill).
 - **Bottom Sheets und Dialoge:** 28 dp oben.
 
-Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund und geht so in die Kopfzeile über, zentriert in einem festen 128-dp-Rahmen; nur das Bild blendet über. Kein Aktualisieren-Knopf (Akku wird automatisch abgefragt). Bild 156 dp hoch, das Case steht immer in der Mitte über der Case-Spalte (Akku-Reihe Links · Case · Rechts); Bilder mit einem Bud draußen werden dafür seitlich verschoben, Wechsel ohne Überblenden. Geräuschsteuerung auf der Übersicht ohne Karte und ohne Überschrift; ANC-Stärke im Bottom Sheet (Min/Max + Regler). Fehler schweben als Karte über der Seite. Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
+Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund und geht so in die Kopfzeile über, Kein Aktualisieren-Knopf (Akku wird automatisch abgefragt). **Übersicht ohne Scrollen** (Nutzerwunsch 2026-12-02): Bildhöhe variabel – das Bild nimmt den Platz, den der Rest lässt; Bild + Akku-Reihe höchstens die obere Hälfte des Inhaltsbereichs; erst wenn selbst ein kleines Bild (72 dp) nicht reicht (große Schrift, viele Geräte), scrollt die Seite statt etwas abzuschneiden. Das Case steht immer in der Mitte über der Case-Spalte (Akku-Reihe Links · Case · Rechts); Bilder mit einem Bud draußen werden dafür seitlich verschoben, Wechsel ohne Überblenden. Geräuschsteuerung auf der Übersicht ohne Karte und ohne Überschrift; ANC-Stärke im Bottom Sheet (Min/Max + Regler). Fehler schweben als Karte über der Seite. Dazu kommen Kreise für LED- und Legendenpunkte. Beim Verbinden zeigt die Kopfzeile den formwechselnden `LoadingIndicator`.
 
 ## Components
 
@@ -179,7 +179,7 @@ Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund 
 
 ### Navigation
 - **Material-Navigationsleiste** unten mit Symbol und Text. Der aktive Tab hat einen Pill-Indikator. Zurück führt aus der Debug-Konsole zu Mehr, aus einer Mehr-Unterseite zur Mehr-Liste, sonst zur Übersicht und dann aus der App. Ein Tipp auf einen Tab öffnet immer dessen Startseite.
-- **Mehr als Liste** (PRD SCR-MORE-01): zwei Gruppen (Earbuds: Geräte, Tragen & Pflege, Automatik · App: App-Einstellungen, Einstellungen sichern, Geräteinfo & Diagnose), je Gruppe eine Karte mit `ListItem`s, Kurzstand als zweite Zeile, Chevron rechts. Unterseite: Zurück-Pfeil + Titel (`titleLarge`, Überschrift für TalkBack), darunter die bisherigen Karten; eine Karte mit gleichem Titel wie die Seite lässt ihren Titel weg (`LocalPageTitle`). Einträge ohne Daten der Earbuds (Geräte, Pflege) fehlen wie zuvor. „Geräte verwalten“ im Multipoint-Sheet öffnet direkt Mehr → Geräte.
+- **Mehr als Liste** (PRD SCR-MORE-01): zwei Gruppen (Earbuds: Geräte, Tragen & Pflege, Automatik · App: App-Einstellungen, Einstellungen sichern, Geräteinfo & Diagnose), je Gruppe eine Karte mit `ListItem`s, Kurzstand als zweite Zeile, Chevron rechts. Unterseite: Zurück-Pfeil + Titel (`titleLarge`, Überschrift für TalkBack), darunter die bisherigen Karten; eine Karte mit gleichem Titel wie die Seite lässt ihren Titel weg (`LocalPageTitle`). Einträge ohne Daten der Earbuds (Geräte, Pflege) fehlen wie zuvor. Multipoint steht auf der Übersicht vollständig als Karte (verbundene und gekoppelte Geräte, „Verbinden“, „Geräte verwalten“ → direkt Mehr → Geräte), kein Sheet mehr.
 
 ### Akku-Balken
 - **Form:** `LinearWavyProgressIndicator` (56 dp breit) unter jedem Akkuwert. **Wellig nur beim Laden** – die Welle bedeutet „lädt“, sonst glatt. `primary`, ≤ 15 % ohne Laden `error`, veraltete Werte `outline`. Gleiche Höhe mit und ohne Wert.

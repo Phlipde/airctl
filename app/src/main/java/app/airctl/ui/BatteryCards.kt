@@ -87,31 +87,36 @@ import app.airctl.protocol.meshHours
 import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
 
+/** Akku tab: the values in a normal card (the picture lives on the overview only). */
 @Composable
-internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, showImage: Boolean = true) {
-    // Overview: no card, the picture sits on the page background and flows on from the header. Akku tab: a normal card
-    if (showImage) Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) { BatteryContent(e, caseReading, enabled, true) }
-    else SectionCard(stringResource(R.string.battery_title)) { BatteryContent(e, caseReading, enabled, false) }
+internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean) =
+    SectionCard(stringResource(R.string.battery_title)) { BatteryRow(e, caseReading, enabled) }
+
+/**
+ * One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed). Its height comes
+ * from [modifier] (the overview gives it whatever space is left); nothing is drawn without vendor pictures.
+ */
+@Composable
+internal fun HeroImage(e: EarbudState, enabled: Boolean, modifier: Modifier) {
+    val hero = vendorImage(e.heroImage(enabled), e.color)
+    if (hero == 0) return
+    // The vendor pictures place the case off-centre when one bud is out; shift each so the case stays in the
+    // middle, above the case column, and the loose bud sits towards its own side
+    val shift = heroShift[e.heroImage(enabled)] ?: 0f
+    // No crossfade: two half-transparent pictures make the moving bud flicker; the case stays put, so a plain swap is calm
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Image(
+            painterResource(hero),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxHeight().aspectRatio(932f / 720f).graphicsLayer { translationX = shift * size.width },
+        )
+    }
 }
 
+/** Left · Case · Right with level, wear state and charging. */
 @Composable
-private fun BatteryContent(e: EarbudState, caseReading: CaseReading?, enabled: Boolean, showImage: Boolean) {
-    // One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed)
-    val hero = if (showImage) vendorImage(e.heroImage(enabled), e.color) else 0
-    if (hero != 0) {
-        // The vendor pictures place the case off-centre when one bud is out; shift each so the case stays in the
-        // middle, above the case column, and the loose bud sits towards its own side
-        val shift = heroShift[e.heroImage(enabled)] ?: 0f
-        // No crossfade: two half-transparent pictures make the moving bud flicker; the case stays put, so a plain swap is calm
-        Box(Modifier.fillMaxWidth().height(156.dp).padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-            Image(
-                painterResource(hero),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxHeight().aspectRatio(932f / 720f).graphicsLayer { translationX = shift * size.width },
-            )
-        }
-    }
+internal fun BatteryRow(e: EarbudState, caseReading: CaseReading?, enabled: Boolean) {
     val res = LocalResources.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Without a connection the buds' values say nothing: "getrennt" instead of a bare dash

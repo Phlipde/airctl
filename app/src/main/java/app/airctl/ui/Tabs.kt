@@ -1,5 +1,13 @@
 package app.airctl.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.Role
 import app.airctl.protocol.Codes
 import app.airctl.setAnc
@@ -76,23 +84,37 @@ internal fun TabColumn(contentPadding: PaddingValues, content: LazyListScope.() 
     content = content,
 )
 
-/** Order fixed by the PRD: connection (header) → battery/status → sound mode → multipoint. */
+/**
+ * Order fixed by the PRD: connection (header) → battery/status → sound mode → multipoint. One screen without scrolling:
+ * the picture takes the space the rest leaves, picture + battery values at most the upper half. Only when even a small
+ * picture does not leave enough room (very large font, many devices) does the page scroll instead of clipping.
+ */
 @Composable
 fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOpenDevices: () -> Unit) {
     val e = state.earbuds
     val on = state.connected
-    var sheet by rememberSaveable { mutableStateOf(false) }
-    TabColumn(contentPadding) {
-        item { BatteryCard(e, state.caseReading, on) }
-        // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
-        if (on) item { AncCard(e, on, vm::setAnc) }
-        if (on && e.eqPreset != null) item { PresetRow(e, on, vm::setEq) }
-        if (on && e.devices.isNotEmpty()) item { MultipointCard(state) { sheet = true } }
-    }
-    if (sheet && e.devices.isNotEmpty()) {
-        MultipointSheet(state, vm::switchDevice, onManage = { sheet = false; onOpenDevices() }, onDismiss = { sheet = false })
+    BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
+        val density = LocalDensity.current
+        var restPx by remember { mutableIntStateOf(0) }
+        var rowPx by remember { mutableIntStateOf(0) }
+        val rest = with(density) { restPx.toDp() }
+        val row = with(density) { rowPx.toDp() }
+        val image = (maxHeight - rest - 16.dp).coerceIn(MIN_HERO, (maxHeight / 2 - row).coerceAtLeast(MIN_HERO))
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            HeroImage(e, on, Modifier.height(image).padding(bottom = 8.dp))
+            Column(Modifier.onSizeChanged { restPx = it.height }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(e, state.caseReading, on) }
+                // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
+                if (on) AncCard(e, on, vm::setAnc)
+                if (on && e.eqPreset != null) PresetRow(e, on, vm::setEq)
+                if (on && e.devices.isNotEmpty()) MultipointPanel(state, vm::switchDevice, onManage = onOpenDevices)
+            }
+        }
     }
 }
+
+/** Smallest picture before the page starts to scroll. */
+private val MIN_HERO = 72.dp
 
 @Composable
 fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
@@ -112,28 +134,10 @@ fun AudioTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
 fun BatteryTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues) {
     val e = state.earbuds
     TabColumn(contentPadding) {
-        item { BatteryCard(e, state.caseReading, state.connected, showImage = false) }
+        item { BatteryCard(e, state.caseReading, state.connected) }
         item { BatteryStatsCard(state, vm::setBatterySaver) }
         e.batteryProtect?.let { item { ProtectCard(it, state.connected, vm::setBatteryProtect) } }
         item { AgingCard(e.left?.charging == true || e.right?.charging == true) }
-    }
-}
-
-/** Short multipoint summary on the overview; the full list lives under Mehr. */
-@Composable
-private fun MultipointCard(state: UiState, onOpen: () -> Unit) {
-    val devices = state.earbuds.devices
-    // state: 01 known, 02 connecting, 03 connected, bit 0x04 = active source
-    val connected = devices.filter { it.state and 0x03 == 0x03 }
-    Card(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.main_show_devices), role = Role.Button, onClick = onOpen)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.main_multipoint_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.main_multipoint_connected, connected.size, devices.size), style = MaterialTheme.typography.labelMedium)
-            }
-            for (d in connected) Text(d.shownName(state.deviceMeta).let { if (d.state and 0x04 != 0) stringResource(R.string.main_multipoint_device_active, it) else it }, style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = onOpen) { Text(stringResource(R.string.main_show_devices)) }
-        }
     }
 }
 
