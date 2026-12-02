@@ -1,5 +1,8 @@
 package app.airctl
 
+import android.content.IntentFilter
+import android.content.Intent
+import android.content.BroadcastReceiver
 import app.airctl.transport.BleScanner
 import app.airctl.protocol.Battery
 import app.airctl.protocol.BleAdvert
@@ -94,6 +97,13 @@ class Earbuds(internal val app: Application) {
                 _state.update { it.copy(link = ls, error = (ls as? LinkState.Failed)?.let { f -> failText(f.error) } ?: it.error) }
             }
         }
+        // Emulator (debug) has no BLE: inject an advertisement for UI tests,
+        // adb shell am broadcast -a app.airctl.FAKE_ADVERT --es hex "06 BC 00 00 00 00 B7 50 28"
+        if (demo) ContextCompat.registerReceiver(app, object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                i.getStringExtra("hex")?.let { runCatching { parseHex(it) }.getOrNull() }?.let(BleAdvert::parse)?.let(::onAdvert)
+            }
+        }, IntentFilter("app.airctl.FAKE_ADVERT"), ContextCompat.RECEIVER_EXPORTED)
     }
 
     private fun failText(e: Exception) = when (e) {
