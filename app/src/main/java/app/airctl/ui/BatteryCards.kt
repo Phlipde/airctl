@@ -213,8 +213,9 @@ private fun CaseValue(e: EarbudState, reading: CaseReading?, connected: Boolean,
     val caseName = stringResource(R.string.case_label)
     when {
         connected && e.caseLive && e.case != null -> BatteryValue(caseName, e.case, modifier, stringResource(R.string.battery_current))
-        // Taken within the last minute (BLE advertisement with the lid open, or a bud in the case): still current
-        reading != null && now - reading.at < 60_000 -> BatteryValue(caseName, reading.battery, modifier, stringResource(R.string.battery_current))
+        // Taken within the last 2 minutes (BLE advertisement with the lid open, or a bud in the case): still current.
+        // Readings are refreshed at least once a minute and this clock ticks once a minute, so 2 min avoids flicker
+        reading != null && now - reading.at < 120_000 -> BatteryValue(caseName, reading.battery, modifier, stringResource(R.string.battery_current))
         // Muted colour already says "old"; the age alone keeps the column on one line
         reading != null -> BatteryValue(caseName, reading.battery, modifier, res.ageText(reading.at, now), stale = true)
         else -> BatteryValue(caseName, null, modifier, stringResource(R.string.battery_unavailable), stale = true)

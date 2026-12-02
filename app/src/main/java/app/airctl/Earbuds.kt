@@ -68,7 +68,7 @@ class Earbuds(internal val app: Application) {
     private val recording = File(app.filesDir, "recording.txt").takeIf { BuildConfig.DEBUG && !demo }
     internal val prefs = Prefs.of(app)
     private var autoConnectTried = false
-    private val scanner = BleScanner(adapter, ::onAdvert)
+    private val scanner = BleScanner(adapter, ::onAdvert, log = ::note)
     private var advertTimeout: Job? = null
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
     /** Mode before "off" (ANC 0), restored by setOff(false). */
@@ -167,7 +167,9 @@ class Earbuds(internal val app: Application) {
 
     /** BLE advertisements (battery + lid without a connection) while the app is visible, like the official app. */
     fun startScan() {
-        if (!demo && ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) scanner.start()
+        if (demo) return
+        if (ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) scanner.start()
+        else note("BLE-Scan: keine Berechtigung")
     }
 
     fun stopScan() {
@@ -178,6 +180,7 @@ class Earbuds(internal val app: Application) {
 
     private fun onAdvert(a: BleAdvert) {
         val address = _state.value.selected?.address ?: return
+        // Other Libratone devices: their raw payload is in the log already (BleScanner), nothing more to do
         if (!a.matches(address)) return
         if (_state.value.advert != a) note("BLE: L ${a.left?.percent} R ${a.right?.percent} Case ${a.case?.percent} Deckel ${a.caseOpen}")
         _state.update { it.copy(advert = a) }

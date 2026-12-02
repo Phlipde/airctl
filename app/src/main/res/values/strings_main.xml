@@ -9,7 +9,7 @@
 
     <string name="perm_title">Access to your earbuds</string>
     <string name="perm_text">Android asks for “Nearby devices”. The app uses it to talk to your paired AIR+ 3 over Bluetooth and to read their batteries as soon as the case is open.</string>
-    <string name="perm_facts">No location, no internet. The app only listens for signals from Libratone earbuds.</string>
+    <string name="perm_facts">No location, no internet. The app only listens for signals from Libratone devices.</string>
     <string name="perm_grant">Allow access</string>
     <string name="perm_blocked">Access was denied. Allow it in the app settings under Permissions → Nearby devices.</string>
     <string name="perm_open_settings">Open app settings</string>

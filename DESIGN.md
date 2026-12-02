@@ -194,7 +194,7 @@ Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund 
 
 ### Klang-Zeile (Übersicht)
 - Karte „Klang · <Preset> ›“ unter der Geräuschsteuerung, öffnet ein Sheet mit den Presets der Earbuds (eigener EQ nur unter Audio).
-- **Berechtigung** (`ui/PermissionScreen.kt`): ohne „Geräte in der Nähe“ ersetzt eine ruhige, zentrierte Seite die Tabs: Symbol, Titel, ein Satz wofür, eine Zeile was nicht (kein Standort, kein Internet, nur Signale von Libratone-Earbuds – laut Manifest/Filter wahr), ein Knopf. Nach endgültiger Ablehnung zeigt Android keinen Dialog mehr; dann Hinweis + „App-Einstellungen öffnen“ statt eines toten Knopfs.
+- **Berechtigung** (`ui/PermissionScreen.kt`): ohne „Geräte in der Nähe“ ersetzt eine ruhige, zentrierte Seite die Tabs: Symbol, Titel, ein Satz wofür, eine Zeile was nicht (kein Standort, kein Internet, nur Signale von Libratone-Geräten – laut Manifest/Filter wahr), ein Knopf. Nach endgültiger Ablehnung zeigt Android keinen Dialog mehr; dann Hinweis + „App-Einstellungen öffnen“ statt eines toten Knopfs.
 - **Jede Steuerung nur an einer Stelle** (Nutzerwunsch 2026-12-02): Geräuschsteuerung und Klang-Presets nur in der Übersicht. Der Audio-Tab zeigt nur, was sonst keinen Platz hat: Touch-Steuerung und – nur wenn die Earbuds `0D` melden – den eigenen EQ (Knopf „Eigenen EQ verwenden“, aktiv: Bass/Höhen). Ohne Verbindung steht dort ein Satz statt einer leeren Seite. Anzeigen (Akku in Übersicht und Akku-Tab) dürfen sich wiederholen, Bedienelemente nicht.
 
 ### Statuszeile (Signatur)

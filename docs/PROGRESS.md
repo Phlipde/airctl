@@ -87,6 +87,12 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 Struktur und Verständlichkeit aus dem UX-Review 2026-12-02: „Mehr“ als Index mit Unterseiten, Status bei Optimiertem Laden, Akku-Kurzfassung, Bestätigung nach Änderungen, einheitliche Begriffe. Checkliste `docs/phase5/README.md`, Abgleich `docs/ux-review/`.
 
 ## Brauche vom Nutzer
+- BLE-Akku (2026-12-02, Format nur aus Code): App öffnen (Berechtigung „Geräte in der Nähe“ ggf. bestätigen), dann
+  1. beide Buds im Case, Deckel öffnen → Case-Wert „aktuell“, Bild offenes Case
+  2. einen Bud herausnehmen → Bild/Status folgen
+  3. mit Verbindung vergleichen: Werte gleich wie über die Steuerverbindung?
+  4. Deckel schließen → nach ca. 15 s fallen die Werte ohne Verbindung weg
+  5. danach Mehr → Geräteinfo → 7× Firmware → Debug → „Log teilen“ (enthält „BLE-Scan gestartet“ und die Rohdaten `BLE <MAC>: …`)
 - Bedienungshilfen am S25 (Code-Prüfung 2026-12-02 erledigt: Akkuwerte als eine TalkBack-Einheit, Akkubalken stumm, Multipoint-Karte mit Rolle/Aktion): TalkBack einmal durch alle Tabs; Schrift auf 200 % (Einstellungen → Anzeige → Schriftgröße) und prüfen, ob ANC-Knöpfe, Akkuzeile L·Case·R, Mehr-Liste und Sheets lesbar bleiben
 - Berechtigungsseite: `adb shell pm revoke app.airctl android.permission.BLUETOOTH_CONNECT`, zweimal ablehnen → „App-Einstellungen öffnen“, dort erlauben, zurück
 - Rückmeldung zu Widget-Größen, Aus-Knopf, Kachel-Fenster
