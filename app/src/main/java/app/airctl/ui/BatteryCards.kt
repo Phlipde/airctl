@@ -1,5 +1,13 @@
 package app.airctl.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.WavyProgressIndicatorDefaults
@@ -143,11 +151,22 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
     // TalkBack: one stop per value ("Links, 96 %, im Ohr") instead of three
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium)
-        Text(
-            b?.let { res.percent(it.percent) } ?: "–",
-            style = MaterialTheme.typography.headlineSmall,
-            color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-        )
+        // A new value rolls in (falling level from above, rising from below), so an update is noticed without a flash
+        AnimatedContent(
+            b?.percent,
+            transitionSpec = {
+                val up = (targetState ?: 0) > (initialState ?: 0)
+                (slideInVertically(tween(150)) { if (up) it / 2 else -it / 2 } + fadeIn(tween(150))) togetherWith
+                    (slideOutVertically(tween(150)) { if (up) -it / 2 else it / 2 } + fadeOut(tween(100)))
+            },
+            label = "percent",
+        ) { p ->
+            Text(
+                p?.let { res.percent(it) } ?: "–",
+                style = MaterialTheme.typography.headlineSmall,
+                color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
+        }
         // Level bar: wavy only while charging (the wave means "lädt", it is not decoration), flat otherwise.
         // Same height with or without a value, so nothing below moves when data arrives
         // The bar repeats the percent above, so it stays silent for TalkBack
@@ -170,11 +189,14 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
             }
         }
         val info = listOfNotNull(where, stringResource(R.string.battery_charging).takeIf { b?.charging == true && !stale }).joinToString(" · ")
-        if (info.isNotEmpty()) Text(
-            info,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-        )
+        // "im Ohr" → "im Case": quick crossfade instead of a jump
+        Crossfade(info, animationSpec = tween(150), label = "where") {
+            if (it.isNotEmpty()) Text(
+                it,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 

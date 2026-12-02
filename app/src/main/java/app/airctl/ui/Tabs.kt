@@ -1,5 +1,8 @@
 package app.airctl.ui
 
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
@@ -119,13 +122,18 @@ fun OverviewTab(state: UiState, vm: Earbuds, contentPadding: PaddingValues, onOp
             Column(Modifier.onSizeChanged { restPx = it.height }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.onSizeChanged { rowPx = it.height }) { BatteryRow(e, state.caseReading, on) }
                 // Only with a connection: disabled controls are dead space; appended below, nothing above moves on connect
-                if (on) AncCard(e, on, vm::setAnc)
-                if (on && e.eqPreset != null) PresetRow(e, on, vm::setEq)
-                if (on && e.devices.isNotEmpty()) MultipointPanel(state, vm::switchDevice, onManage = onOpenDevices)
+                FadeIn(on) { AncCard(e, on, vm::setAnc) }
+                FadeIn(on && e.eqPreset != null) { PresetRow(e, on, vm::setEq) }
+                FadeIn(on && e.devices.isNotEmpty()) { MultipointPanel(state, vm::switchDevice, onManage = onOpenDevices) }
             }
         }
     }
 }
+
+/** Overview parts that arrive with the connection fade in (the picture glides to make room) instead of popping up. */
+@Composable
+private fun FadeIn(visible: Boolean, content: @Composable () -> Unit) =
+    AnimatedVisibility(visible, enter = fadeIn(tween(200)), exit = fadeOut(tween(150))) { content() }
 
 /** Smallest picture before the page starts to scroll. */
 private val MIN_HERO = 72.dp

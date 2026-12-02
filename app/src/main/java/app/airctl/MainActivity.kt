@@ -1,5 +1,10 @@
 package app.airctl
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
@@ -105,9 +110,12 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                 ) { inner ->
-                    when {
-                        !state.hasPermission -> PermissionScreen(inner, onResult = vm::refresh)
-                        debug -> ConsoleScreen(
+                    val screen = when { !state.hasPermission -> SCREEN_PERMISSION; debug -> SCREEN_DEBUG; else -> tab.name }
+                    // Fade through between tabs (Material): the old one goes fast, the new one comes in just after
+                    AnimatedContent(screen, transitionSpec = { fadeIn(tween(150, delayMillis = 60)) togetherWith fadeOut(tween(60)) }, label = "screen") { s ->
+                    when (s) {
+                        SCREEN_PERMISSION -> PermissionScreen(inner, onResult = vm::refresh)
+                        SCREEN_DEBUG -> ConsoleScreen(
                             state = state,
                             vm = vm,
                             contentPadding = inner,
@@ -116,10 +124,11 @@ class MainActivity : ComponentActivity() {
                                 startActivity(Intent.createChooser(send, getString(R.string.main_share_log)))
                             },
                         )
-                        tab == Tab.Overview -> OverviewTab(state, vm, inner, onOpenDevices = { morePage = MorePage.Devices; tab = Tab.More })
-                        tab == Tab.Audio -> AudioTab(state, vm, inner)
-                        tab == Tab.Battery -> BatteryTab(state, vm, inner)
+                        Tab.Overview.name -> OverviewTab(state, vm, inner, onOpenDevices = { morePage = MorePage.Devices; tab = Tab.More })
+                        Tab.Audio.name -> AudioTab(state, vm, inner)
+                        Tab.Battery.name -> BatteryTab(state, vm, inner)
                         else -> MoreTab(state, vm, inner, morePage, { morePage = it }, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })
+                    }
                     }
                 }
                 ErrorOverlay(state, vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())
@@ -128,3 +137,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private const val SCREEN_PERMISSION = "permission"
+private const val SCREEN_DEBUG = "debug"

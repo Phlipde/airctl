@@ -1,5 +1,16 @@
 package app.airctl.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import app.airctl.Earbuds
 import app.airctl.UiState
 import app.airctl.transport.LinkState
@@ -34,11 +45,24 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun ErrorOverlay(state: UiState, vm: Earbuds, modifier: Modifier = Modifier) {
-    val msg = state.error ?: return
+    // Keep the last text while the card fades out after "OK"
+    var last by remember { mutableStateOf<String?>(null) }
+    state.error?.let { last = it }
+    val msg = last ?: return
+    AnimatedVisibility(
+        state.error != null,
+        modifier = modifier,
+        enter = slideInVertically(tween(200)) { -it / 2 } + fadeIn(tween(200)),
+        exit = fadeOut(tween(150)),
+    ) { ErrorCard(msg, state, vm) }
+}
+
+@Composable
+private fun ErrorCard(msg: String, state: UiState, vm: Earbuds) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(msg, color = MaterialTheme.colorScheme.onErrorContainer)
@@ -60,8 +84,8 @@ fun StatusHeader(state: UiState, vm: Earbuds) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(state.selected?.name ?: stringResource(R.string.main_no_device), style = MaterialTheme.typography.titleMedium)
-                if (state.selected != null) Text(
-                    when {
+                if (state.selected != null) {
+                    val status = when {
                         state.connected && state.applying.isNotEmpty() -> stringResource(R.string.main_applying)
                         // Quiet meta line (connected devices) only while connected; firmware lives under Mehr
                         state.connected -> listOfNotNull(
@@ -69,14 +93,18 @@ fun StatusHeader(state: UiState, vm: Earbuds) {
                             state.earbuds.devices.count { it.state and 0x03 == 0x03 }.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.main_devices_count, it, it) },
                         ).joinToString(" · ")
                         else -> res.linkLabel(state.link)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = when (state.link) {
-                        is LinkState.Failed -> MaterialTheme.colorScheme.error
-                        LinkState.Connected -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
+                    }
+                    val color by animateColorAsState(
+                        when (state.link) {
+                            is LinkState.Failed -> MaterialTheme.colorScheme.error
+                            LinkState.Connected -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        tween(150), label = "status",
+                    )
+                    // The line changes often (Verbinde … → Verbunden, Wird angewendet …): a quick crossfade instead of a jump
+                    Crossfade(status, animationSpec = tween(150), label = "status") { Text(it, style = MaterialTheme.typography.labelMedium, color = color) }
+                }
             }
             Spacer(Modifier.width(8.dp))
             when {

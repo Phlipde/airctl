@@ -1,5 +1,12 @@
 package app.airctl.ui
 
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import app.airctl.removeDevice
 import app.airctl.resetMesh
 import app.airctl.setDeviceColor
@@ -61,8 +68,29 @@ enum class MorePage(@StringRes val title: Int) {
     Info(R.string.main_info_title),
 }
 
+/** Subpages slide in a little from the right and back out to the right, so forward and back read as such. */
 @Composable
 fun MoreTab(
+    state: UiState,
+    vm: Earbuds,
+    contentPadding: PaddingValues,
+    page: MorePage?,
+    onPage: (MorePage?) -> Unit,
+    onBackgroundChange: (Boolean) -> Unit,
+    onNotificationChange: (Boolean) -> Unit,
+    onOpenDebug: () -> Unit,
+) = AnimatedContent(
+    page,
+    transitionSpec = {
+        val forward = targetState != null
+        (slideInHorizontally(tween(200)) { if (forward) it / 6 else -it / 6 } + fadeIn(tween(200))) togetherWith
+            (slideOutHorizontally(tween(200)) { if (forward) -it / 6 else it / 6 } + fadeOut(tween(120)))
+    },
+    label = "more",
+) { p -> MorePageContent(state, vm, contentPadding, p, onPage, onBackgroundChange, onNotificationChange, onOpenDebug) }
+
+@Composable
+private fun MorePageContent(
     state: UiState,
     vm: Earbuds,
     contentPadding: PaddingValues,
