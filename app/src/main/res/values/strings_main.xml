@@ -39,8 +39,10 @@
     <string name="main_show_devices">Show devices</string>
 
     <string name="main_protect_title">Optimised charging</string>
-    <string name="main_protect_row">Only charge to 80% day to day</string>
-    <string name="main_protect_hint">A full charge only happens again after a very low battery. Easier on the battery with frequent, short use.</string>
+    <string name="main_protect_row">Charge to 80% only</string>
+    <string name="main_protect_hint">Easier on the battery with frequent, short use. As stated in the official app (which only mentions the earbuds, not the case), not measured.</string>
+    <string name="main_protect_on">On – the earbuds charge to about 80%; a full charge only after a very low battery.</string>
+    <string name="main_protect_off">Off – the earbuds charge to 100% every time.</string>
 
     <string name="main_bg_title">Background &amp; notification</string>
     <string name="main_bg_keep">Stay connected in the background</string>

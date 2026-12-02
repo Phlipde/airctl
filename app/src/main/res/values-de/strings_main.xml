@@ -39,8 +39,10 @@
     <string name="main_show_devices">Geräte anzeigen</string>
 
     <string name="main_protect_title">Optimiertes Laden</string>
-    <string name="main_protect_row">Im Alltag nur bis 80 % laden</string>
-    <string name="main_protect_hint">Voll geladen wird erst wieder nach sehr leerem Akku. Schont den Akku bei häufiger, kurzer Nutzung.</string>
+    <string name="main_protect_row">Nur bis 80 % laden</string>
+    <string name="main_protect_hint">Schont den Akku bei häufiger, kurzer Nutzung. Angaben laut Hersteller-App (nennt nur die Earbuds, nicht das Case), nicht gemessen.</string>
+    <string name="main_protect_on">An – die Earbuds laden bis etwa 80 %, voll erst nach sehr leerem Akku.</string>
+    <string name="main_protect_off">Aus – die Earbuds laden jedes Mal bis 100 %.</string>
 
     <string name="main_bg_title">Hintergrund &amp; Benachrichtigung</string>
     <string name="main_bg_keep">Im Hintergrund verbunden bleiben</string>

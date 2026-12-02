@@ -27,15 +27,22 @@ import app.airctl.R
 /**
  * One-line setting with its explanation folded away (DESIGN.md: explanations stay quiet, shown on demand).
  * Tapping the label or the info icon unfolds the hint; the switch keeps its own touch target.
+ * [status] is the always-visible effect of the current setting (e.g. "On – charges to about 80 %").
  */
 @Composable
-internal fun SettingRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+internal fun SettingRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true, status: String? = null) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             InfoLabel(title, open, Modifier.weight(1f)) { open = !open }
             Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
         }
+        if (status != null) Text(
+            status,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
         HintText(hint, open)
     }
 }

@@ -131,5 +131,6 @@ private fun ProtectCard(protect: Boolean, enabled: Boolean, onSet: (Boolean) -> 
         stringResource(R.string.main_protect_row),
         stringResource(R.string.main_protect_hint),
         protect, onSet, enabled,
+        status = stringResource(if (protect) R.string.main_protect_on else R.string.main_protect_off),
     )
 }

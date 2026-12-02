@@ -23,8 +23,9 @@ Heute: sieben Karten untereinander in `MoreTab` (`ui/Tabs.kt`).
 
 ## 2. Optimiertes Laden mit Status
 
-- [ ] Zeile zeigt den Stand direkt: „An – lädt im Alltag bis 80 %“ / „Aus – lädt bis 100 %“ (Erklärung bleibt hinter „i“)
-- [ ] Wortlaut nur so, wie in `PROTOCOL.md` belegt (80-%-Grenze dort prüfen, sonst vorsichtiger formulieren)
+- [x] Statuszeile unter dem Schalter, immer sichtbar (`SettingRow(status = …)`): „An – die Earbuds laden bis etwa 80 %, voll erst nach sehr leerem Akku.“ / „Aus – die Earbuds laden jedes Mal bis 100 %.“; Zeile heißt jetzt „Nur bis 80 % laden“ (2026-12-02)
+- [x] Wortlaut nach `PROTOCOL.md`: Angabe der Hersteller-App, nicht gemessen; Case dort nicht erwähnt – so steht es im „i“-Text
+- [ ] Am S25 ansehen und einmal umschalten (Nutzer)
 
 ## 3. Kurzfassung über dem Akku-Verlauf
 
