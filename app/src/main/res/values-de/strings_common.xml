@@ -80,4 +80,5 @@
     </plurals>
     <string name="config_wear_detect">Trageerkennung: %1$s</string>
     <string name="config_battery_protect">Optimiertes Laden: %1$s</string>
+    <string name="config_history">Akkuverlauf (%1$d Messwerte, %2$d Entladungen)</string>
 </resources>

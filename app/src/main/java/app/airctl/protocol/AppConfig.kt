@@ -14,6 +14,9 @@ data class AppConfig(
     val gestures: List<Gesture> = emptyList(),
     val wearDetect: Boolean? = null,
     val batteryProtect: Boolean? = null,
+    /** Battery history lines as the app stores them (battery.csv, discharges.csv); only when chosen on export. */
+    val batteryLog: List<String> = emptyList(),
+    val discharges: List<String> = emptyList(),
 ) {
     fun encode(): String = buildList {
         add("$HEADER $VERSION")
@@ -26,6 +29,8 @@ data class AppConfig(
         gestures.forEach { add("earbuds.gesture=${it.side},${it.tap},${it.action}") }
         wearDetect?.let { add("earbuds.wearDetect=$it") }
         batteryProtect?.let { add("earbuds.batteryProtect=$it") }
+        batteryLog.forEach { add("history.battery=$it") }
+        discharges.forEach { add("history.discharge=$it") }
     }.joinToString("\n", postfix = "\n")
 
     companion object {
@@ -52,6 +57,8 @@ data class AppConfig(
                     "earbuds.gesture" -> if (n.size == 3 && n.all { it != null }) c.copy(gestures = c.gestures + Gesture(n[0]!!, n[1]!!, n[2]!!)) else c
                     "earbuds.wearDetect" -> c.copy(wearDetect = value.toBooleanStrictOrNull())
                     "earbuds.batteryProtect" -> c.copy(batteryProtect = value.toBooleanStrictOrNull())
+                    "history.battery" -> c.copy(batteryLog = c.batteryLog + value)
+                    "history.discharge" -> c.copy(discharges = c.discharges + value)
                     else -> c
                 }
             }

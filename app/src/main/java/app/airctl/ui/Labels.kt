@@ -122,4 +122,5 @@ fun Resources.configSummary(c: AppConfig): List<String> = buildList {
     if (c.gestures.isNotEmpty()) add(getQuantityString(R.plurals.config_gestures, c.gestures.size, c.gestures.size))
     c.wearDetect?.let { add(getString(R.string.config_wear_detect, onOff(it))) }
     c.batteryProtect?.let { add(getString(R.string.config_battery_protect, onOff(it))) }
+    if (c.batteryLog.isNotEmpty() || c.discharges.isNotEmpty()) add(getString(R.string.config_history, c.batteryLog.size, c.discharges.size))
 }

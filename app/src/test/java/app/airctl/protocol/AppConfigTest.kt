@@ -11,6 +11,7 @@ class AppConfigTest {
         anc = Anc(Codes.ANC_ON, 60), eqPreset = 0x09,
         gestures = listOf(Gesture(1, 2, 0x02), Gesture(2, 3, 0x14)),
         wearDetect = true, batteryProtect = false,
+        batteryLog = listOf("123,218,,50"), discharges = listOf("0,L,10.000,2.00"),
     )
 
     @Test fun roundTrip() {

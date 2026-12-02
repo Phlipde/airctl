@@ -18,6 +18,15 @@ class BatteryHistoryTest {
         assertNull(BatterySample.decode("garbage"))
     }
 
+    @Test fun importMergesWithoutDuplicates() {
+        val f = File.createTempFile("battery", ".csv").apply { delete() }
+        val hist = BatteryHistory(f)
+        hist.append(s(2 * h, 90))
+        hist.import(listOf(s(h, 95), s(2 * h, 90), s(-40 * 24 * h, 99))) // same time once, older than 30 days dropped
+        assertEquals(listOf(h, 2 * h), hist.load(Long.MIN_VALUE).map { it.time })
+        f.delete()
+    }
+
     @Test fun drainOverLatestDischarge() {
         // charged to 100 at t=0, then 100 -> 90 over 2 h (gaps < 45 min)
         val list = listOf(s(0, 80, lc = true), s(h / 10, 100), s(h / 2, 97), s(h, 95), s(3 * h / 2, 92), s(2 * h, 90))

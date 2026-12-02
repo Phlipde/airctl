@@ -10,6 +10,17 @@ class DischargeLogTest {
     private val h = 3_600_000L
     private val day = 24 * h
 
+    @Test fun importSkipsKnownEntries() {
+        val f = File.createTempFile("discharges", ".csv").apply { delete() }
+        val log = DischargeLog(f)
+        val a = DischargeEntry(0, "L", 10.0, 2.0)
+        val b = DischargeEntry(0, "R", 12.0, 2.0)
+        log.import(listOf(a))
+        log.import(listOf(a, b, b))
+        assertEquals(listOf("L", "R"), log.load().map { it.side })
+        f.delete()
+    }
+
     @Test fun findsEveryDischargeAndLogsEachOnce() {
         fun s(t: Long, p: Int, c: Boolean = false) = BatterySample(t, Battery(p, c), null, null)
         // Two discharges (100 → 80 over 2 h), each followed by charging

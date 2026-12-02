@@ -32,6 +32,15 @@ class BatteryHistory(private val file: File) {
         }
     }
 
+    /** Merges readings from a backup: same time stamp counts once, sorted, the last 30 days kept. */
+    @Synchronized
+    fun import(samples: List<BatterySample>) {
+        if (samples.isEmpty()) return
+        val all = (load(0) + samples).distinctBy { it.time }.sortedBy { it.time }
+        val keep = all.filter { it.time >= all.last().time - KEEP_MS }
+        file.writeText(keep.joinToString("") { it.encode() + "\n" })
+    }
+
     @Synchronized
     fun load(since: Long): List<BatterySample> =
         if (!file.exists()) emptyList() else file.readLines().mapNotNull(BatterySample::decode).filter { it.time >= since }

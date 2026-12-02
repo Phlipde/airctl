@@ -65,6 +65,7 @@
     <string name="config_ui_file_name">airctl-einstellungen.txt</string>
     <string name="config_ui_export">Exportieren …</string>
     <string name="config_ui_import">Importieren …</string>
+    <string name="config_ui_with_history">Akkuverlauf mitsichern</string>
     <string name="config_ui_import_title">Sicherung übernehmen?</string>
     <string name="config_ui_offline">Earbuds nicht verbunden: nur die App-Einstellungen werden übernommen.</string>
     <string name="config_ui_applied">Übernommen.</string>

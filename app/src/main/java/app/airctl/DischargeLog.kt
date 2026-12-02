@@ -29,6 +29,13 @@ class DischargeLog(private val file: File) {
             .map { DischargeEntry(it.since, side, it.perHour, (it.until - it.since) / 3_600_000.0) }
         if (new.isNotEmpty()) file.appendText(new.joinToString("") { it.encode() + "\n" })
     }
+
+    /** Adds entries from a backup that are not logged yet (same side and start). */
+    @Synchronized fun import(entries: List<DischargeEntry>) {
+        val known = load().map { it.side to it.since }.toSet()
+        val new = entries.filter { (it.side to it.since) !in known }.distinctBy { it.side to it.since }
+        if (new.isNotEmpty()) file.appendText(new.joinToString("") { it.encode() + "\n" })
+    }
 }
 
 /** Ageing trend: average full-charge runtime of the first vs the last month, only with enough data. */

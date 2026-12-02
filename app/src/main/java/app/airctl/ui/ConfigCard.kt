@@ -27,6 +27,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import app.airctl.BatterySample
+import app.airctl.DischargeEntry
+import app.airctl.airApp
 import app.airctl.BuildConfig
 import app.airctl.R
 import app.airctl.Earbuds
@@ -46,10 +55,16 @@ internal fun ConfigCard(
     val res = LocalResources.current
     var pending by remember { mutableStateOf<AppConfig?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var withHistory by rememberSaveable { mutableStateOf(false) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         message = runCatching {
-            ctx.contentResolver.openOutputStream(uri)!!.use { it.write(vm.exportConfig().encode().toByteArray()) }
+            val app = ctx.airApp
+            val config = vm.exportConfig().let { c ->
+                if (!withHistory) c
+                else c.copy(batteryLog = app.batteryHistory.load(0).map { it.encode() }, discharges = app.dischargeLog.load().map { it.encode() })
+            }
+            ctx.contentResolver.openOutputStream(uri)!!.use { it.write(config.encode().toByteArray()) }
             ctx.getString(R.string.config_ui_saved)
         }.getOrElse { ctx.getString(R.string.config_ui_save_failed, it.message) }
     }
@@ -65,6 +80,14 @@ internal fun ConfigCard(
         stringResource(R.string.config_ui_export_hint),
         info,
     )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(withHistory, role = Role.Checkbox) { withHistory = it },
+    ) {
+        Checkbox(checked = withHistory, onCheckedChange = null)
+        Text(stringResource(R.string.config_ui_with_history), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+    }
     Row {
         TextButton(onClick = { save.launch(ctx.getString(R.string.config_ui_file_name)) }) { Text(stringResource(R.string.config_ui_export)) }
         TextButton(onClick = { open.launch(arrayOf("text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.config_ui_import)) }
@@ -87,6 +110,8 @@ internal fun ConfigCard(
             confirmButton = {
                 TextButton(onClick = {
                     vm.importConfig(c)
+                    ctx.airApp.batteryHistory.import(c.batteryLog.mapNotNull(BatterySample::decode))
+                    ctx.airApp.dischargeLog.import(c.discharges.mapNotNull(DischargeEntry::decode))
                     c.background?.takeIf { it != state.background }?.let(onBackgroundChange)
                     c.notification?.takeIf { it != state.showNotification }?.let(onNotificationChange)
                     message = ctx.getString(R.string.config_ui_applied)

@@ -81,4 +81,5 @@
     </plurals>
     <string name="config_wear_detect">Wear detection: %1$s</string>
     <string name="config_battery_protect">Optimised charging: %1$s</string>
+    <string name="config_history">Battery history (%1$d readings, %2$d discharges)</string>
 </resources>
