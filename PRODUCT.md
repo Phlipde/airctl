@@ -58,7 +58,7 @@ Unabhängige Alternative zur Hersteller-App, die der Nutzer als unzuverlässig e
 ## Product Principles
 
 1. **Bestätigt vor optimistisch:** Was nicht von den Earbuds kommt, wird als solches gekennzeichnet oder nicht gezeigt.
-2. **Das Häufige in einem Griff:** Klangmodus und Akku auf der Übersicht, in der Kachel und im Widget. Seltenes liegt unter „Mehr“.
+2. **Das Häufige in einem Griff:** Geräuschsteuerung und Akku auf der Übersicht, in der Kachel und im Widget. Seltenes liegt unter „Mehr“.
 3. **Sicher vor vollständig:** Riskante oder unbestätigte Befehle bleiben gesperrt, auch wenn die Hersteller-App sie hat.
 4. **Lokal und privat:** keine Netzwerkzugriffe. Exporte und Diagnoseberichte blenden Seriennummer, Gerätenamen und Adressen aus und werden nur auf Knopfdruck geteilt.
 

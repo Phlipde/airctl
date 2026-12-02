@@ -80,7 +80,7 @@ components:
 
 **Creative North Star: "Die ruhige Fernbedienung"**
 
-AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, einen Blick auf den Akku werfen, den Klangmodus umstellen, wieder weg. Das Design ordnet sich diesem Moment unter. Es gibt keine eigene Markenoptik, die erst gelernt werden muss. Die App spricht Material 3 und trägt die Farben, die das Telefon selbst aus dem Hintergrundbild ableitet (Material You, `dynamicLight/DarkColorScheme`). Dadurch fühlt sie sich auf jedem Gerät wie ein Teil des Systems an, und auf jedem anders.
+AIR+ Control ist ein Werkzeug für den kurzen Griff: aus der Tasche nehmen, einen Blick auf den Akku werfen, die Geräuschsteuerung umstellen, wieder weg. Das Design ordnet sich diesem Moment unter. Es gibt keine eigene Markenoptik, die erst gelernt werden muss. Die App spricht Material 3 und trägt die Farben, die das Telefon selbst aus dem Hintergrundbild ableitet (Material You, `dynamicLight/DarkColorScheme`). Dadurch fühlt sie sich auf jedem Gerät wie ein Teil des Systems an, und auf jedem anders.
 
 Die App darf warm sein, und Material liefert die Mittel dafür. Gefüllte Container, ausdrucksstärkere Formen, Tonflächen, sanfte Bewegung und dezente Dekoration sind willkommen, solange sie aus Material 3 kommen und die Bedienung nicht verdrängen. Die Mitte bildet die Produktansicht der Earbuds in ihrer echten Farbe (nur im lokalen Build, siehe Don'ts). Erklärungen bleiben leise: klein und gedämpft, oder sie erscheinen erst, wenn sie gebraucht werden. Zahlen und Bedienung stehen vorn.
 

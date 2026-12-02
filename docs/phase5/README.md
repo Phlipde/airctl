@@ -35,16 +35,15 @@ Heute: sieben Karten untereinander in `MoreTab` (`ui/Tabs.kt`).
 - [ ] Nicht gemacht: eigene Zeile „zuletzt voll geladen“ – erscheint schon, wenn keine Entladung messbar ist; sonst ist die Restzeit wichtiger
 - [ ] Am S25 ansehen (Nutzer)
 
-## 4. Kurze Bestätigung nach Änderungen
+## 4. Kurze Bestätigung nach Änderungen – entfällt
 
-- [ ] Nach erfolgreichem Zurücklesen kurze Snackbar („Übernommen“), nur bei Änderungen aus Sheets/Slider/Regeln, nicht bei jedem Knopf (sonst zu laut) – vorher mit Nutzer abstimmen
-- [ ] Fehlerfall bleibt die schwebende Fehlerkarte
-- [ ] „Nicht unterstützt“: Funktionen, die die Earbuds nicht melden, bleiben ausgeblendet (heute schon so) – nur prüfen
+Nutzerentscheidung 2026-12-02: keine „Übernommen“-Meldung. Der Knopf springt nach dem Zurücklesen um, Fehler zeigt die schwebende Fehlerkarte; Funktionen, die die Earbuds nicht melden, bleiben ausgeblendet.
 
 ## 5. Begriffe vereinheitlichen
 
-- [ ] Ein Begriff je Sache in beiden Sprachen: Kachel „Klangmodus“, Karte „Geräuschsteuerung“, Benachrichtigung „Modus wechseln“ → auf einen Namen einigen (Vorschlag: „Geräuschsteuerung“ / „Noise control“)
-- [ ] Liste der Fachbegriffe (Multipoint, Trageerkennung, Optimiertes Laden, Akku-Alterung) je mit einem erklärenden Satz prüfen; fehlende „i“-Texte ergänzen
+- [x] Kachel hieß „Klangmodus“ (klang nach Klang/EQ), steuert aber die Geräuschsteuerung → Kachel jetzt „Geräuschsteuerung“ / „Noise control“ wie die Karte; Benachrichtigung „Modus wechseln“ bleibt (Titel zeigt den Modus) (2026-12-02)
+- [x] Fachbegriffe geprüft: Multipoint, Trageerkennung, Optimiertes Laden, Akku-Alterung haben je einen „i“-Text
+- [ ] Am S25: Kachel-Beschriftung ganz lesbar oder abgeschnitten? (Nutzer; sonst kürzer)
 
 ## Vom Nutzer am S25 zu testen (nach Umsetzung)
 
