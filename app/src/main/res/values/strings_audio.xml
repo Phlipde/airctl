@@ -15,7 +15,6 @@
     <string name="audio_touch_left">Left earbud</string>
     <string name="audio_touch_right">Right earbud</string>
     <string name="audio_touch_applying">applying …</string>
-    <string name="audio_touch_note">Changes only apply once the earbuds have confirmed them.</string>
     <string name="audio_tap_double">Double tap</string>
     <string name="audio_tap_triple">Triple tap</string>
     <string name="audio_touch_sheet_title">%1$s · Action for %2$s</string>

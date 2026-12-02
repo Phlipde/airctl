@@ -84,7 +84,7 @@ fun MoreTab(
                 MorePage.App -> {
                     item {
                         SectionCard(stringResource(R.string.main_display_title)) {
-                            SettingRow(stringResource(R.string.main_earbud_colors), stringResource(R.string.main_earbud_colors_hint), state.earbudColors, vm::setEarbudColors)
+                            SettingRow(stringResource(R.string.main_earbud_colors), null, state.earbudColors, vm::setEarbudColors)
                         }
                     }
                     item { BackgroundCard(state, onBackgroundChange, onNotificationChange) }

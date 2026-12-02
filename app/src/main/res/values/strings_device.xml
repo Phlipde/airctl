@@ -3,7 +3,6 @@
     <!-- Care card -->
     <string name="device_ui_care_title">Wearing &amp; care</string>
     <string name="device_ui_wear_detect">Wear detection</string>
-    <string name="device_ui_wear_detect_hint">Music pauses when you take an earbud out and resumes when you put it back in.</string>
     <string name="device_ui_mesh_due">Microphone mesh: about %1$d h of use since the last cleaning. Time to clean: gently brush the mesh with a soft, dry brush.</string>
     <string name="device_ui_mesh_ok">Microphone mesh: about %1$d h of use since the last cleaning (reminder from %2$d h).</string>
     <string name="device_ui_mesh_reset">Cleaned – reset counter</string>
@@ -24,7 +23,6 @@
     <!-- Devices card -->
     <string name="device_ui_title">Devices</string>
     <string name="device_ui_multipoint">Multiple devices at once</string>
-    <string name="device_ui_multipoint_hint">Multipoint: two devices stay connected at the same time. Off: only one device.</string>
     <string name="device_ui_details">Details</string>
     <string name="device_ui_status_connecting">connecting …</string>
     <string name="device_ui_status_paired">paired · not connected</string>

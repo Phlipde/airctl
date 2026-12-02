@@ -27,7 +27,6 @@
 
     <string name="main_display_title">Darstellung</string>
     <string name="main_earbud_colors">Farben der Earbuds</string>
-    <string name="main_earbud_colors_hint">Die App übernimmt die Farbe deiner Earbuds statt der Farben deines Hintergrundbilds. Ist die Farbe noch unbekannt, bleiben die Systemfarben.</string>
     <string name="main_info_title">Geräteinfo &amp; Diagnose</string>
     <string name="main_firmware">Firmware: %1$s</string>
     <string name="main_firmware_unknown">unbekannt</string>

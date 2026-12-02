@@ -3,7 +3,6 @@
     <!-- Care card -->
     <string name="device_ui_care_title">Tragen &amp; Pflege</string>
     <string name="device_ui_wear_detect">Trageerkennung</string>
-    <string name="device_ui_wear_detect_hint">Musik pausiert, wenn du einen Earbud herausnimmst, und läuft beim Einsetzen weiter.</string>
     <string name="device_ui_mesh_due">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung. Zeit zum Reinigen: Gitter vorsichtig mit einer weichen, trockenen Bürste säubern.</string>
     <string name="device_ui_mesh_ok">Mikrofongitter: ca. %1$d h genutzt seit der letzten Reinigung (Erinnerung ab %2$d h).</string>
     <string name="device_ui_mesh_reset">Gereinigt – Zähler zurücksetzen</string>
@@ -24,7 +23,6 @@
     <!-- Devices card -->
     <string name="device_ui_title">Geräte</string>
     <string name="device_ui_multipoint">Mehrere Geräte gleichzeitig</string>
-    <string name="device_ui_multipoint_hint">Multipoint: zwei Geräte bleiben gleichzeitig verbunden. Aus: nur ein Gerät.</string>
     <string name="device_ui_details">Details</string>
     <string name="device_ui_status_connecting">verbindet …</string>
     <string name="device_ui_status_paired">gekoppelt · nicht verbunden</string>

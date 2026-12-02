@@ -83,7 +83,7 @@ internal fun CareCard(e: EarbudState, enabled: Boolean, onWear: (Boolean) -> Uni
     e.wearDetect?.let { wear ->
         SettingRow(
             stringResource(R.string.device_ui_wear_detect),
-            stringResource(R.string.device_ui_wear_detect_hint),
+            null,
             wear, onWear, enabled,
         )
     }
@@ -133,7 +133,7 @@ internal fun DevicesCard(
     e.multipoint?.let { multi ->
         SettingRow(
             stringResource(R.string.device_ui_multipoint),
-            stringResource(R.string.device_ui_multipoint_hint),
+            null,
             multi, onMultipoint, enabled,
         )
     }

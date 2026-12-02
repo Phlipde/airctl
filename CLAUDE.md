@@ -70,6 +70,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Zielgruppe auch andere AIR+ 3-Besitzer, UI Englisch (Standard, `values/`) + Deutsch (`values-de/`), Texte in `strings_<thema>.xml`, Code→Text nur in `ui/Labels.kt` (protocol bleibt Android-frei); Schlüssel-Abgleich `py -I research/scripts/check_strings.py`; Debug-Konsole und Entwickler-Log bleiben Deutsch, Diagnosebericht fest Englisch (2026-12-02); Produktkontext für Design-Arbeit in `PRODUCT.md`
 - Bibliotheken (2026-12-01): Vico für das Diagramm trotz Eigenbau-Teilen (Nutzerwunsch, Zoom/Marke); MaterialKolor als Schalter „Farben der Earbuds“ (Standard aus); FileKit (nur KMP-Nutzen) und Room (11 KB CSV) abgelehnt
 - Debug-Konsole nur nach 7× Tippen auf die Firmware-Zeile (`Prefs.DEV_MODE`); Erklärtexte eingeklappt hinter „i“
+- Nutzer sind fast nur Power-User (2026-12-02): „i“-Erklärung nur, wenn sie Nicht-Offensichtliches sagt (Android-Eigenheit, Quelle/Messung, Datenschutz, Rechenweg); keine Hinweise zu Einleuchtendem (ANC, Multipoint, Trageerkennung, Farben). `SettingRow(hint = null)` = ohne „i“
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
 

@@ -15,7 +15,6 @@
     <string name="audio_touch_left">Linker Earbud</string>
     <string name="audio_touch_right">Rechter Earbud</string>
     <string name="audio_touch_applying">wird angewendet …</string>
-    <string name="audio_touch_note">Änderungen gelten erst, wenn die Earbuds sie bestätigt haben.</string>
     <string name="audio_tap_double">Doppeltippen</string>
     <string name="audio_tap_triple">Dreifachtippen</string>
     <string name="audio_touch_sheet_title">%1$s · Aktion für %2$s</string>

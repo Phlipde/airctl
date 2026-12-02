@@ -26,15 +26,17 @@ import app.airctl.R
 
 /**
  * One-line setting with its explanation folded away (DESIGN.md: explanations stay quiet, shown on demand).
+ * No [hint] for self-explanatory settings: plain label, no info icon (users are mostly power users).
  * Tapping the label or the info icon unfolds the hint; the switch keeps its own touch target.
  * [status] is the always-visible effect of the current setting (e.g. "On – charges to about 80 %").
  */
 @Composable
-internal fun SettingRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true, status: String? = null) {
+internal fun SettingRow(title: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true, status: String? = null) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            InfoLabel(title, open, Modifier.weight(1f)) { open = !open }
+            if (hint != null) InfoLabel(title, open, Modifier.weight(1f)) { open = !open }
+            else Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
             Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
         }
         if (status != null) Text(
@@ -43,7 +45,7 @@ internal fun SettingRow(title: String, hint: String, checked: Boolean, onChange:
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp),
         )
-        HintText(hint, open)
+        if (hint != null) HintText(hint, open)
     }
 }
 

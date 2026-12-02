@@ -58,12 +58,6 @@ internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSe
             }
         }
     }
-    Text(
-        stringResource(R.string.audio_touch_note),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp),
-    )
     editing?.let { g -> ActionSheet(g, Codes.actionsFor(e.gestureCaps[g.side to g.tap]), onDismiss = { editing = null }) { onSet(it); editing = null } }
 }
 

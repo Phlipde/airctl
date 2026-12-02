@@ -27,7 +27,6 @@
 
     <string name="main_display_title">Appearance</string>
     <string name="main_earbud_colors">Earbud colours</string>
-    <string name="main_earbud_colors_hint">The app takes on the colour of your earbuds instead of the colours of your wallpaper. If the colour is still unknown, the system colours stay.</string>
     <string name="main_info_title">Device info &amp; diagnostics</string>
     <string name="main_firmware">Firmware: %1$s</string>
     <string name="main_firmware_unknown">unknown</string>
