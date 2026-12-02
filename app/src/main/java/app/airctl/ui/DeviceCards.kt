@@ -147,7 +147,7 @@ internal fun DevicesCard(
             multi, onMultipoint, enabled,
         )
     }
-    SwitchHint(e.devices, meta, switching, Modifier.padding(vertical = 4.dp))
+    // No switch hint here (user): the row's own "connecting …" is enough in the full list
     for (d in e.devices) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
