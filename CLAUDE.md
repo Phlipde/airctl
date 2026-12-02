@@ -6,7 +6,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 ### Architecture
 
 - `protocol/` -- reines Kotlin, testbar: `Gaia.kt` (Frames, `BLOCKED`), `EarbudState.kt` (Parser `apply`, `Codes`, `Setters`), `Commands.kt` (Debug-Presets, `Decoder`)
-- `Earbuds.kt` -- eine RFCOMM-Verbindung für die ganze App (Activity, Service, Kachel, Widget); `UiState` als StateFlow
+- `Earbuds.kt` -- eine RFCOMM-Verbindung für die ganze App (Activity, Service, Kachel, Widget): Verbinden, Pakete, `write` mit Zurücklesen, Log; `UiState.kt` (StateFlow-Zustand); Einstellungen als Erweiterungsfunktionen in `EarbudsSettings.kt` (ANC, EQ, Gesten, App-Schalter) und `EarbudsDevices.kt` (Geräte, Regeln, Export/Import) -- in `ui/` brauchen sie `import app.airctl.setAnc` usw.
 - `AirApp.kt` -- Collector: Widget-Update, Akku-Verlauf (`files/battery.csv`), Earbud-Farbe in Prefs; `vendorImage()` Helfer
 - `transport/Link.kt` -- Verbindungs-Zustandsmaschine ohne Android (Disconnected/Connecting/Checking/Connected/Failed, Retries, 8-s-Prüfung), getestet in `LinkTest`
 - UI: `MainActivity` (Scaffold, `StatusHeader` + 4 Tabs in `ui/Tabs.kt`), Karten nach Thema in `ui/AudioCards.kt`, `BatteryCards.kt`, `DeviceCards.kt`, `MultipointSheet.kt`, `ui/BatteryStatsCard.kt`, `AncLevelActivity` (Kachel-Langdruck, Bottom Sheet), `BatteryWidget` (RemoteViews je Größe)

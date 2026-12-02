@@ -9,19 +9,14 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
-import app.airctl.ui.ruleLabel
-import app.airctl.protocol.AppConfig
 import app.airctl.protocol.AutoRule
-import app.airctl.protocol.RuleAction
 import app.airctl.protocol.Command
 import app.airctl.protocol.CaseReading
 import app.airctl.protocol.Codes
-import app.airctl.protocol.Commands
 import app.airctl.protocol.Decoder
 import app.airctl.protocol.DeviceMeta
 import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gaia
-import app.airctl.protocol.Gesture
 import app.airctl.protocol.Packet
 import app.airctl.protocol.Setters
 import app.airctl.protocol.hex
@@ -45,50 +40,10 @@ import java.io.IOException
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-data class Device(val name: String, val address: String)
-
-data class LogEntry(val time: String, val outgoing: Boolean, val hex: String, val text: String)
-
-data class UiState(
-    val hasPermission: Boolean = false,
-    val devices: List<Device> = emptyList(),
-    val selected: Device? = null,
-    val link: LinkState = LinkState.Disconnected,
-    // shortcut: error text is resolved when set, so it keeps the old language after a language switch until dismissed
-    val error: String? = null,
-    /** GET numbers of settings sent but not yet read back. */
-    val applying: Set<Int> = emptySet(),
-    val writesEnabled: Boolean = false,
-    val log: List<LogEntry> = emptyList(),
-    val earbuds: EarbudState = EarbudState(),
-    /** Keep the link in a foreground service with a battery notification. */
-    val background: Boolean = false,
-    /** Visible battery notification; when off the service's notification goes to a silent channel. */
-    val showNotification: Boolean = false,
-    /** On: only the values the earbuds push themselves; off: also ask every minute. */
-    val batterySaver: Boolean = true,
-    /** MAC of the device a switch (0x0345) was sent for, until 0x0346 answers. */
-    val switching: String? = null,
-    /** Last case battery value taken with a bud in the case (kept across connections). */
-    val caseReading: CaseReading? = null,
-    /** Local alias/type per device MAC (never sent to the earbuds). */
-    val deviceMeta: Map<String, DeviceMeta> = emptyMap(),
-    /** Automatic profiles and the last one that ran (shown on the card, so nothing happens unseen). */
-    val rules: List<AutoRule> = emptyList(),
-    val lastRule: String? = null,
-    /** Theme from the earbuds' colour (MaterialKolor) instead of the wallpaper. */
-    val earbudColors: Boolean = false,
-) {
-    /** The earbuds answered on the control connection (PRD: CONNECTED). */
-    val connected get() = link == LinkState.Connected
-    /** Connecting or waiting for the earbuds' first answer; connect actions are disabled. */
-    val busy get() = link is LinkState.Connecting || link == LinkState.Checking
-}
-
 /** One RFCOMM connection for the whole app: activity, service, tile and widget all share it. */
 @SuppressLint("MissingPermission") // every Bluetooth call is behind the permission check in refresh()
-class Earbuds(private val app: Application) {
-    private val _state = MutableStateFlow(
+class Earbuds(internal val app: Application) {
+    internal val _state = MutableStateFlow(
         UiState(
             background = Prefs.of(app).getBoolean(Prefs.BACKGROUND, false),
             showNotification = Prefs.of(app).getBoolean(Prefs.SHOW_NOTIFICATION, false),
@@ -101,18 +56,22 @@ class Earbuds(private val app: Application) {
     )
     val state: StateFlow<UiState> = _state
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
 
     /** Debug build on the emulator (no earbuds there): play back frames recorded on a phone (assets/recording.txt). */
     private val demo = BuildConfig.DEBUG && Build.HARDWARE == "ranchu"
     /** Debug build on a phone: every received frame of the current connection, pulled with `adb run-as`. */
     private val recording = File(app.filesDir, "recording.txt").takeIf { BuildConfig.DEBUG && !demo }
-    private val prefs = Prefs.of(app)
+    internal val prefs = Prefs.of(app)
     private var autoConnectTried = false
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
+    /** Mode before "off" (ANC 0), restored by setOff(false). */
+    internal var lastOn: Anc? = null
+    internal var connectRulesPending = false
+    internal var firedRules = emptySet<Int>()
 
-    private val link = Link(
+    internal val link = Link(
         scope,
         open = {
             if (demo) ReplayTransport(app.assets.open("recording.txt").bufferedReader().readLines())
@@ -187,26 +146,6 @@ class Earbuds(private val app: Application) {
         if (!_state.value.connected && canConnect()) link.reconnect(listOf(300L, 3_000L, 8_000L, 15_000L), force = true)
     }
 
-    fun setBackground(on: Boolean) {
-        prefs.edit().putBoolean(Prefs.BACKGROUND, on).apply()
-        _state.update { it.copy(background = on) }
-    }
-
-    fun setShowNotification(on: Boolean) {
-        prefs.edit().putBoolean(Prefs.SHOW_NOTIFICATION, on).apply()
-        _state.update { it.copy(showNotification = on) }
-    }
-
-    fun setEarbudColors(on: Boolean) {
-        prefs.edit().putBoolean(Prefs.EARBUD_COLORS, on).apply()
-        _state.update { it.copy(earbudColors = on) }
-    }
-
-    fun setBatterySaver(on: Boolean) {
-        prefs.edit().putBoolean(Prefs.BATTERY_SAVER, on).apply()
-        _state.update { it.copy(batterySaver = on) }
-    }
-
     fun onLinkDown(address: String) {
         if (address != _state.value.selected?.address) return
         if (link.isOpen) note("Earbuds getrennt.")
@@ -274,157 +213,6 @@ class Earbuds(private val app: Application) {
         }
     }
 
-    fun refreshBattery() = sendFrame(0x0303, Commands.unixTime(), "Akku")
-
-    /** On a mode change the earbuds keep their own stored strength (S25 2026-12-01), so then only the mode is checked. */
-    fun setAnc(mode: Int, level: Int) {
-        val modeChange = _state.value.earbuds.anc?.mode != mode
-        write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, if (modeChange) it.anc?.level ?: level else level)) }
-    }
-
-    private var lastOn: Anc? = null
-
-    /** Off = ANC at strength 0; on again restores the mode used before. */
-    fun setOff(off: Boolean) {
-        val anc = _state.value.earbuds.anc
-        if (off) {
-            if (anc != null && !anc.off) lastOn = anc
-            setAnc(Codes.ANC_ON, 0)
-        } else {
-            val back = lastOn ?: Anc(Codes.ANC_TRANSPARENT, 100)
-            setAnc(back.mode, back.level)
-        }
-    }
-
-    /** Transparenz -> ANC -> Sport -> Transparenz (from Aus: Transparenz); used by the tile and notification. */
-    fun cycleAncMode() {
-        val modes = Codes.ancModes
-        val anc = _state.value.earbuds.anc
-        val next = if (anc == null || anc.off) 0 else (modes.indexOf(anc.mode) + 1) % modes.size
-        setAnc(modes[next], 100)
-    }
-
-    /** The custom EQ is always sent with its levels, so choosing it restores the stored bass/treble. */
-    fun setEq(preset: Int) {
-        if (preset == Codes.EQ_CUSTOM) {
-            val (b, t) = _state.value.earbuds.eqCustom ?: (0 to 0)
-            setEqCustom(b, t)
-        } else {
-            write(Setters.eq(preset)) { it.copy(eqPreset = preset) }
-        }
-    }
-
-    fun setEqCustom(bass: Int, treble: Int) =
-        write(Setters.eqCustom(bass, treble)) { it.copy(eqPreset = Codes.EQ_CUSTOM, eqCustom = bass to treble) }
-
-    fun setGesture(g: Gesture) = write(Setters.gesture(g)) { s ->
-        s.copy(gestures = s.gestures.map { if (it.side == g.side && it.tap == g.tap) g else it })
-    }
-
-    /** No optimistic update: the earbuds report the new state via 0x0344/0x0346. */
-    fun switchDevice(mac: String) {
-        if (!link.isOpen) return
-        val (v2, payload) = Setters.switchDevice(mac)
-        _state.update { it.copy(switching = mac) }
-        sendFrame(v2, payload, "UI")
-        scope.launch {
-            delay(60_000)
-            _state.update { s ->
-                if (s.switching != mac) return@update s
-                val name = s.earbuds.devices.firstOrNull { it.mac == mac }?.name ?: mac
-                // Seen with a Windows laptop: the earbuds page it, it does not answer (connect from the laptop instead)
-                s.copy(switching = null, error = app.getString(R.string.err_switch_refused, name))
-            }
-        }
-    }
-
-    fun setRules(rules: List<AutoRule>) {
-        prefs.edit().putString(Prefs.RULES, AutoRule.encodeAll(rules)).apply()
-        firedRules = emptySet()
-        _state.update { it.copy(rules = rules) }
-    }
-
-    private var connectRulesPending = false
-    private var firedRules = emptySet<Int>()
-
-    /** Connect rules wait until mode and preset are known, so they only send what differs. */
-    private fun runRules(e: EarbudState) {
-        val rules = _state.value.rules
-        if (rules.isEmpty()) return
-        val justConnected = connectRulesPending && e.anc != null && e.eqPreset != null
-        if (justConnected) connectRulesPending = false
-        val (due, fired) = AutoRule.due(rules, justConnected, e.left, e.right, firedRules)
-        firedRules = fired
-        for (r in due) {
-            when (val a = r.action) {
-                is RuleAction.SetAnc -> if (e.anc?.let { it.mode == a.mode && (a.mode != Codes.ANC_ON || it.level == a.level) } != true) setAnc(a.mode, a.level)
-                is RuleAction.SetEq -> if (e.eqPreset != a.preset && (e.eqPresets.isEmpty() || a.preset in e.eqPresets)) setEq(a.preset)
-            }
-            note("Regel: ${app.resources.ruleLabel(r.trigger, r.action)}")
-            _state.update { it.copy(lastRule = "${app.resources.ruleLabel(r.trigger, r.action)} · ${java.time.LocalTime.now().withNano(0).withSecond(0)}") }
-        }
-    }
-
-    fun setDeviceMeta(mac: String, meta: DeviceMeta) = saveMeta(_state.value.deviceMeta + (mac to meta))
-
-    private fun saveMeta(all: Map<String, DeviceMeta>) {
-        prefs.edit().putString(Prefs.DEVICE_META, DeviceMeta.encode(all)).apply()
-        _state.update { it.copy(deviceMeta = all) }
-    }
-
-    fun exportConfig() = _state.value.let { s ->
-        AppConfig(
-            s.background, s.showNotification, s.batterySaver, s.deviceMeta,
-            s.earbuds.anc, s.earbuds.eqPreset, s.earbuds.gestures, s.earbuds.wearDetect, s.earbuds.batteryProtect,
-        )
-    }
-
-    /**
-     * Applies saver switch, device names and, when connected, the earbud settings (only values these earbuds offer;
-     * the unreliable custom EQ is skipped). Background/notification need the activity (service, permission).
-     */
-    fun importConfig(c: AppConfig) {
-        c.batterySaver?.let(::setBatterySaver)
-        if (c.devices.isNotEmpty()) saveMeta(_state.value.deviceMeta + c.devices)
-        if (!_state.value.connected) return
-        val e = _state.value.earbuds
-        c.anc?.takeIf { it != e.anc && it.mode in Codes.ancModes }?.let { setAnc(it.mode, it.level) }
-        c.eqPreset?.takeIf { it != e.eqPreset && it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }?.let(::setEq)
-        c.gestures.filter { it !in e.gestures && it.action in Codes.actionsFor(e.gestureCaps[it.side to it.tap]) }.forEach(::setGesture)
-        c.wearDetect?.takeIf { e.wearDetect != null && it != e.wearDetect }?.let(::setWearDetect)
-        c.batteryProtect?.takeIf { e.batteryProtect != null && it != e.batteryProtect }?.let(::setBatteryProtect)
-    }
-
-    /** Colours are unique per device: taking one that is in use swaps the two. */
-    fun setDeviceColor(mac: String, color: Int) {
-        val devs = _state.value.earbuds.devices
-        val old = devs.firstOrNull { it.mac == mac }?.color ?: return
-        val updated = devs.map {
-            when {
-                it.mac == mac -> it.copy(color = color)
-                it.color == color -> it.copy(color = old)
-                else -> it
-            }
-        }
-        write(Setters.deviceColors(updated)) { it.copy(devices = updated) }
-    }
-
-    fun removeDevice(mac: String) {
-        write(Setters.removeDevice(mac)) { s -> s.copy(devices = s.devices.filter { it.mac != mac }) }
-        scope.launch {
-            delay(1_500)
-            if (link.isOpen) sendFrame(0x0344, parseHex("001F"), "Entfernt")
-        }
-    }
-
-    fun setWearDetect(on: Boolean) = write(Setters.wearDetect(on)) { it.copy(wearDetect = on) }
-
-    fun resetMesh() = write(Setters.meshReset()) { it.copy(meshUnits = 0) }
-
-    fun setMultipoint(on: Boolean) = write(Setters.multipoint(on)) { it.copy(multipoint = on) }
-
-    fun setBatteryProtect(on: Boolean) = write(Setters.batteryProtect(on)) { it.copy(batteryProtect = on) }
-
     /** Pending read-backs by GET number; a newer write of the same setting replaces the older wait. */
     private val readBacks = ConcurrentHashMap<Int, Pair<Job, (EarbudState) -> EarbudState>>()
 
@@ -435,7 +223,7 @@ class Earbuds(private val app: Application) {
      * Earbuds ack even values they ignore, so a setting with a known GET is shown only once read back
      * ("Wird angewendet" meanwhile); [update] is the optimistic fallback for writes without one.
      */
-    private fun write(cmd: Pair<Int, ByteArray>, update: (EarbudState) -> EarbudState) {
+    internal fun write(cmd: Pair<Int, ByteArray>, update: (EarbudState) -> EarbudState) {
         if (!link.isOpen) return
         val back = Setters.readBack(cmd.first)
         if (back == null) {
@@ -494,7 +282,7 @@ class Earbuds(private val app: Application) {
         sendFrame(v2, payload, "Roh")
     }
 
-    private fun sendFrame(v2: Int, payload: ByteArray, label: String) {
+    internal fun sendFrame(v2: Int, payload: ByteArray, label: String) {
         if (Gaia.isBlocked(v2)) {
             _state.update { it.copy(error = app.getString(R.string.err_blocked, v2)) }
             return
@@ -514,7 +302,7 @@ class Earbuds(private val app: Application) {
         "${it.time} ${if (it.outgoing) ">" else "<"} ${it.hex}  | ${it.text}"
     }
 
-    private fun note(text: String) = add(LogEntry(now(), false, "", text))
+    internal fun note(text: String) = add(LogEntry(now(), false, "", text))
 
     // Capped: the connection may live for days in the background service
     private fun add(entry: LogEntry) = _state.update { it.copy(log = (it.log + entry).takeLast(500)) }

@@ -1,5 +1,14 @@
 package app.airctl.ui
 
+import app.airctl.removeDevice
+import app.airctl.resetMesh
+import app.airctl.setDeviceColor
+import app.airctl.setDeviceMeta
+import app.airctl.setEarbudColors
+import app.airctl.setMultipoint
+import app.airctl.setRules
+import app.airctl.setWearDetect
+import app.airctl.switchDevice
 import android.content.Intent
 import android.provider.Settings
 import androidx.annotation.StringRes

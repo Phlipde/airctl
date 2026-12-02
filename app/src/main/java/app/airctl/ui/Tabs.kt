@@ -1,5 +1,12 @@
 package app.airctl.ui
 
+import app.airctl.setAnc
+import app.airctl.setBatteryProtect
+import app.airctl.setBatterySaver
+import app.airctl.setEq
+import app.airctl.setEqCustom
+import app.airctl.setGesture
+import app.airctl.switchDevice
 import android.content.Intent
 import android.provider.Settings
 import androidx.annotation.StringRes
