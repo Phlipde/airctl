@@ -87,6 +87,7 @@ Reihenfolge laut Nutzer: Vorschlag (Akku → ANC → EQ → Tippen → Opt. Lade
 Struktur und Verständlichkeit aus dem UX-Review 2026-12-02: „Mehr“ als Index mit Unterseiten, Status bei Optimiertem Laden, Akku-Kurzfassung, Bestätigung nach Änderungen, einheitliche Begriffe. Checkliste `docs/phase5/README.md`, Abgleich `docs/ux-review/`.
 
 ## Brauche vom Nutzer
+- Eigener Klang (2026-12-02): Audio → „Eigener“ wählen, an den Bögen links (Bass) / rechts (Höhen) ziehen; prüfen: Knopf rastet in 7 Stufen, Kurvenenden auf Knopfhöhe, Seite scrollt in der Kreismitte weiter, nach Loslassen hörbar anders? Bleibt „Eigener“ oder springt auf „Natürlich“ (= Earbuds ignorieren es)? Danach zurück auf das alte Preset.
 - BLE-Akku (2026-12-02, Format nur aus Code): App öffnen (Berechtigung „Geräte in der Nähe“ ggf. bestätigen), dann
   1. beide Buds im Case, Deckel öffnen → Case-Wert „aktuell“, Bild offenes Case
   2. einen Bud herausnehmen → Bild/Status folgen

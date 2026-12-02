@@ -28,4 +28,5 @@
     <string name="eq_desc_bass">Mehr Druck im Bass</string>
     <string name="eq_desc_vocal">Mehr Höhen für klare Stimmen</string>
     <string name="eq_desc_custom">Bass und Höhen selbst einstellen</string>
+    <string name="eq_custom_unlisted">Experimentell: Diese Earbuds melden keinen eigenen Klang und übernehmen ihn evtl. nicht</string>
 </resources>

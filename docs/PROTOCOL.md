@@ -114,7 +114,7 @@ Aktionen per Bildschirmvideo zeitlich zugeordnet (±2 s). Nur Bytes, keine perso
 
 **Eigener EQ (Bass/Höhen)** – **unzuverlässig / vermutlich nicht unterstützt** (S25, 2026-11-30). Herkunft: `LSSDPNode.setVoicing4Custom`; für Bluetooth-Geräte (`isSupportLbtMsgNew`) schickt die Hersteller-App aber nur 1 Byte (Preset), Bass/Höhen nur an WLAN-Lautsprecher.
 - Test: Beim App-Start meldete `0x0184` einmal `0D FE 01 …` (eigener EQ −2/+1); `0104 0D FF 01` wurde übernommen (nach Neuverbindung `0D FF 01`). Kurz danach meldeten die Earbuds von selbst `00 00 00 00 00`; seitdem werden `0104 0D FE 01` und `0104 0D` mit OK quittiert, aber ignoriert (Preset bleibt `00`). Die EQ-Liste enthält `0D` nicht (`00 09 0A`).
-- App: „Eigener EQ“ erscheint nur, wenn die Earbuds `0D` in der Liste oder als aktuelles Preset melden.
+- App: „Eigener“ immer wählbar (Nutzerwunsch 2026-12-02), Bogenregler wie Hersteller-App (`EffectViewNewProgress`: 2 × 100°-Bogen, 7 Rasten à 16,7°, links Bass, rechts Höhen, +3 oben); ohne `0D` in der Liste Hinweis „experimentell“. Hersteller-App sendet bei `isSupportLbtMsgNew` (AIR+ 3) auch mit Reglern nur `0104 0D`, Bass/Höhen nur an WLAN-Lautsprecher (`set(518, …)`).
 - Setzen: `SET 0x0104` mit 3 Byte `0D BB HH`: Bass, Höhen als vorzeichenbehaftete Bytes, Stufen −3 … +3 (`FD`…`03`)
 - Lesen: `GET 0x0184` → bei AIR+ 3 ≥ 5 Byte `Preset Bass Höhen ?? ??`; Byte 1/2 = gespeicherte Bass/Höhen-Stufe (gesehen bisher nur `09 00 00 00 00`)
 - Die „Custom EQ“-Debugseite der App (`DeviceDebugCustomEqActivity`) ist etwas anderes: Werkzeug, das Filterkoeffizienten aus einer Server-Konfiguration über `SET 0x0122` (DEVICE_TEST, Sub-IDs 8/12) schreibt – bleibt gesperrt.

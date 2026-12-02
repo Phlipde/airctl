@@ -51,8 +51,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,7 +76,6 @@ import app.airctl.vendorImage
 import app.airctl.protocol.color
 import app.airctl.protocol.meshHours
 import app.airctl.protocol.MESH_REMIND_HOURS
-import kotlin.math.roundToInt
 
 @Composable
 // Only on the overview (one place per control); the mode buttons explain themselves, so no card or heading
@@ -126,21 +123,3 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
     if (sheet && ancOn && enabled) AncSheet(anc.level, onSet = { onSet(Codes.ANC_ON, it) }, onDismiss = { sheet = false })
 }
 
-/** One custom EQ band, 7 steps from -3 to +3; sends once on release. */
-@Composable
-internal fun LevelSlider(label: String, value: Int, enabled: Boolean, onSet: (Int) -> Unit) {
-    val slider = remember(value) { SliderState(value.toFloat(), steps = 5, trackRange = -3f..3f) }
-    val shown = slider.value.roundToInt()
-    Text(
-        "$label ${if (shown > 0) "+$shown" else "$shown"}",
-        style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    Slider(
-        state = slider,
-        onValueChange = { slider.value = it },
-        onValueChangeFinished = { slider.value.roundToInt().let { if (it != value) onSet(it) } },
-        enabled = enabled,
-        modifier = Modifier.semantics { contentDescription = label },
-    )
-}
