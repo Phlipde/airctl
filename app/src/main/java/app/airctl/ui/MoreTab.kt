@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -97,6 +98,7 @@ fun MoreTab(
 }
 
 /** Two short groups instead of seven cards in a row; each entry says where it stands. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MoreIndex(state: UiState, onPage: (MorePage) -> Unit) {
     val e = state.earbuds
@@ -123,12 +125,11 @@ private fun MoreIndex(state: UiState, onPage: (MorePage) -> Unit) {
         )
         Card(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             for ((page, summary) in entries) ListItem(
-                headlineContent = { Text(stringResource(page.title)) },
+                onClick = { onPage(page) },
                 supportingContent = summary?.let { { Text(it) } },
                 trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable { onPage(page) },
-            )
+            ) { Text(stringResource(page.title)) }
         }
     }
 }

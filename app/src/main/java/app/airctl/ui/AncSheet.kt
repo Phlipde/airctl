@@ -11,12 +11,12 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,7 +40,9 @@ import kotlin.math.roundToInt
 internal fun AncSheet(level: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) = ModalBottomSheet(onDismissRequest = onDismiss) {
     val res = LocalResources.current
     val strengthDesc = stringResource(R.string.audio_anc_strength_desc)
-    var v by remember(level) { mutableFloatStateOf(level.toFloat()) }
+    // Follows the confirmed level; between drag and read-back it shows the dragged value
+    val slider = remember(level) { SliderState(level.toFloat(), trackRange = 0f..100f) }
+    val v = slider.value
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -67,10 +69,9 @@ internal fun AncSheet(level: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) =
             }
         }
         Slider(
-            value = v,
-            onValueChange = { v = it },
-            onValueChangeFinished = { if (v.roundToInt() != level) onSet(v.roundToInt()) },
-            valueRange = 0f..100f,
+            state = slider,
+            onValueChange = { slider.value = it },
+            onValueChangeFinished = { slider.value.roundToInt().let { if (it != level) onSet(it) } },
             modifier = Modifier.padding(top = 16.dp).semantics { contentDescription = strengthDesc },
         )
     }

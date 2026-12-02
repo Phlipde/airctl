@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -114,7 +115,7 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
             ) {
                 // Shrink the text instead of clipping "Transparenz"
                 BasicText(
-                    if (code == Codes.ANC_ON && ancOn) stringResource(R.string.audio_anc_level, res.ancLevel(anc!!.level)) else label,
+                    if (code == Codes.ANC_ON && ancOn) stringResource(R.string.audio_anc_level, res.ancLevel(anc.level)) else label,
                     maxLines = 1,
                     style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
                     autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
@@ -122,7 +123,7 @@ internal fun AncControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> 
             }
         }
     }
-    if (sheet && ancOn && enabled) AncSheet(anc!!.level, onSet = { onSet(Codes.ANC_ON, it) }, onDismiss = { sheet = false })
+    if (sheet && ancOn && enabled) AncSheet(anc.level, onSet = { onSet(Codes.ANC_ON, it) }, onDismiss = { sheet = false })
 }
 
 @Composable
@@ -152,19 +153,17 @@ internal fun EqCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, onCu
 /** One custom EQ band, 7 steps from -3 to +3; sends once on release. */
 @Composable
 internal fun LevelSlider(label: String, value: Int, enabled: Boolean, onSet: (Int) -> Unit) {
-    var v by remember(value) { mutableFloatStateOf(value.toFloat()) }
-    val shown = v.roundToInt()
+    val slider = remember(value) { SliderState(value.toFloat(), steps = 5, trackRange = -3f..3f) }
+    val shown = slider.value.roundToInt()
     Text(
         "$label ${if (shown > 0) "+$shown" else "$shown"}",
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier.padding(top = 8.dp),
     )
     Slider(
-        value = v,
-        onValueChange = { v = it },
-        onValueChangeFinished = { if (v.roundToInt() != value) onSet(v.roundToInt()) },
-        valueRange = -3f..3f,
-        steps = 5,
+        state = slider,
+        onValueChange = { slider.value = it },
+        onValueChangeFinished = { slider.value.roundToInt().let { if (it != value) onSet(it) } },
         enabled = enabled,
         modifier = Modifier.semantics { contentDescription = label },
     )
