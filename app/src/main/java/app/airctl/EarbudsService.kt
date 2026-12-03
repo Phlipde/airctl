@@ -10,7 +10,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.os.Build
 import android.os.IBinder
 import app.airctl.ui.ancLabel
 import app.airctl.ui.percent
@@ -85,16 +84,6 @@ class EarbudsService : Service() {
                 if (img != 0) setLargeIcon(Icon.createWithResource(this@EarbudsService, img))
             }
             .apply { if (s.connected) addAction(Notification.Action.Builder(null, getString(R.string.notif_action_cycle), cycle).build()) }
-            .apply {
-                // Live Update (Android 16+): Samsung shows it as a pill in the lock screen's Now Bar and as a status-bar
-                // chip with the short text. Only with the visible battery notification and while connected
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && s.showNotification && s.connected) {
-                    setRequestPromotedOngoing(true)
-                    // Battery levels are not private: show them on the lock screen instead of "content hidden"
-                    setVisibility(Notification.VISIBILITY_PUBLIC)
-                    listOfNotNull(e.left, e.right).minByOrNull { it.percent }?.let { setShortCriticalText(resources.percent(it.percent)) }
-                }
-            }
             .build()
     }
 
