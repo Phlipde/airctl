@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tile_label">Geräuschsteuerung</string>
+    <string name="tile_label">Redesign: Geräusche</string>
 
     <string name="tab_overview">Übersicht</string>
     <string name="tab_audio">Audio</string>

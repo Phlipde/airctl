@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_label">AIR+ 3 Battery</string>
+    <string name="widget_label">AIR+ Redesign Battery</string>
 
     <!-- Battery cards -->
     <string name="battery_title">Battery</string>

@@ -11,7 +11,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.airctl"
+        // Redesign branch: own id, so it installs next to the main app (docs/redesign/ENTSCHEIDUNGEN.md)
+        applicationId = "app.airctl.redesign"
         // Android 12+: one permission model (BLUETOOTH_CONNECT), the target phone runs Android 17
         minSdk = 31
         targetSdk = 37

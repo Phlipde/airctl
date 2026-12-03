@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Shared labels for protocol codes (ui/Labels.kt). English is the default; German in values-de. -->
 <resources>
-    <string name="app_name">AIR+ Control</string>
+    <string name="app_name">AIR+ Redesign</string>
     <string name="percent">%1$d%%</string>
     <string name="on">on</string>
     <string name="off">off</string>
