@@ -1,5 +1,6 @@
 package app.airctl.ui
 
+import androidx.annotation.DrawableRes
 import android.content.res.Resources
 import app.airctl.R
 import app.airctl.protocol.AgeUnit
@@ -67,6 +68,24 @@ fun Resources.actionName(action: Int): String = when (action) {
     0x13 -> getString(R.string.action_all_modes)
     0x01 -> getString(R.string.action_none)
     else -> getString(R.string.action_unknown, action)
+}
+
+/** Icon of a gesture's action; a switch between two modes shows the one named first. */
+@DrawableRes
+fun actionIcon(action: Int): Int = when (action) {
+    0x02 -> R.drawable.ic_touch_play_pause
+    0x05 -> R.drawable.ic_touch_previous
+    0x06 -> R.drawable.ic_touch_next
+    0x03 -> R.drawable.ic_touch_volume_up
+    0x04 -> R.drawable.ic_touch_volume_down
+    0x07 -> R.drawable.ic_touch_assistant
+    0x0D -> R.drawable.ic_touch_devices
+    0x11 -> R.drawable.ic_mode_transparent
+    0x14 -> R.drawable.ic_mode_anc
+    0x10 -> R.drawable.ic_mode_sport
+    0x13 -> R.drawable.ic_touch_cycle
+    0x01 -> R.drawable.ic_touch_off
+    else -> R.drawable.ic_touch_touch
 }
 
 fun Resources.budStatus(s: BudStatus): String = getString(

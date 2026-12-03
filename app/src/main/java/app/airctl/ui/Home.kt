@@ -71,23 +71,25 @@ fun HomeScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, scrol
     if (on || !state.busy) shown = on
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         val image = (maxHeight * 0.22f).coerceIn(72.dp, 200.dp)
-        Column(
-            Modifier.fillMaxSize().verticalScroll(scroll)
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Header(state) { onPage(Page.Settings) }
-            HeroImage(state.shown, state.live, Modifier.height(image).alpha(if (state.live || shown) 1f else 0.55f))
-            if (state.live || shown) BatteryRow(state.shown, state.caseReading)
-            if (shown) {
-                if (e.anc != null) SectionCard(stringResource(R.string.home_noise)) { NoiseControls(e, on, vm::setAnc) }
-                if (e.eqPreset != null) SoundCard(e, on, vm::setEq) { onPage(Page.Equalizer) }
-                if (e.devices.isNotEmpty()) HomeDevicesCard(state, vm::switchDevice) { onPage(Page.Devices) }
-            } else {
-                Connect(state, vm)
-                LastSeenCard()
-                if (!state.live) LastBatteryCard()
+        val bottom = contentPadding.calculateBottomPadding() + 16.dp
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (shown) bottom else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Header(state) { onPage(Page.Settings) }
+                HeroImage(state.shown, state.live, Modifier.height(image).alpha(if (state.live || shown) 1f else 0.55f))
+                if (state.live || shown) BatteryRow(state.shown, state.caseReading)
+                if (shown) {
+                    if (e.anc != null) SectionCard(stringResource(R.string.home_noise)) { NoiseControls(e, on, vm::setAnc) }
+                    if (e.eqPreset != null) SoundCard(e, on, vm::setEq) { onPage(Page.Equalizer) }
+                    if (e.devices.isNotEmpty()) HomeDevicesCard(state, vm::switchDevice) { onPage(Page.Devices) }
+                } else {
+                    LastSeenCard()
+                    if (!state.live) LastBatteryCard()
+                }
             }
+            if (!shown) Connect(state, vm, Modifier.padding(start = 16.dp, end = 16.dp, bottom = bottom))
         }
     }
 }
@@ -123,7 +125,7 @@ private fun Header(state: UiState, onSettings: () -> Unit) = Row(verticalAlignme
 /** The one thing to do while disconnected: connect, or first remove what is in the way of it. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Connect(state: UiState, vm: Earbuds) {
+private fun Connect(state: UiState, vm: Earbuds, modifier: Modifier) {
     val ctx = LocalContext.current
     val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { vm.refresh() }
     val failed = state.link is LinkState.Failed
@@ -133,8 +135,14 @@ private fun Connect(state: UiState, vm: Earbuds) {
         failed -> R.string.main_retry to R.string.home_failed
         else -> R.string.main_connect to R.string.home_connect_hint
     }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Same size while connecting, so nothing below jumps
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(if (state.busy) R.string.home_connect_hint else hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = if (failed) TextAlign.Start else TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
         Button(
             onClick = {
                 when {
@@ -149,13 +157,6 @@ private fun Connect(state: UiState, vm: Earbuds) {
             if (state.busy) LoadingIndicator(Modifier.padding(end = 12.dp).size(32.dp), color = MaterialTheme.colorScheme.onPrimary)
             Text(stringResource(if (state.busy) R.string.link_connecting else label), style = MaterialTheme.typography.titleMedium)
         }
-        Text(
-            stringResource(if (state.busy) R.string.home_connect_hint else hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = if (failed) TextAlign.Start else TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
     }
 }
 

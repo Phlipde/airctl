@@ -2,21 +2,22 @@ package app.airctl.ui
 
 import android.content.res.Resources
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -76,11 +77,14 @@ internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSe
                             .clickable(enabled = enabled && !applying, role = Role.Button) { editing = g }
                             .padding(vertical = 8.dp),
                     ) {
-                        Text(tapLabel(res, g.tap), modifier = Modifier.weight(1f))
-                        Text(
-                            res.actionName(shown.action),
-                            color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        val color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Box(Modifier.size(44.dp).background(color.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(painterResource(actionIcon(shown.action)), null, Modifier.size(24.dp), tint = color)
+                        }
+                        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                            Text(tapLabel(res, g.tap), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(res.actionName(shown.action), style = MaterialTheme.typography.titleMedium)
+                        }
                         Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -146,9 +150,9 @@ private fun ActionSheet(g: Gesture, actions: List<Int>, onDismiss: () -> Unit, o
                             .selectable(selected = g.action == code, role = Role.RadioButton) { onApply(g.copy(action = code)) }
                             .padding(horizontal = 24.dp),
                     ) {
+                        Icon(painterResource(actionIcon(code)), null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(res.actionName(code), Modifier.weight(1f).padding(horizontal = 16.dp))
                         RadioButton(selected = g.action == code, onClick = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(res.actionName(code))
                     }
                 }
             }

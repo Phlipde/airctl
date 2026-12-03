@@ -72,7 +72,7 @@ fun SettingsPages(
                 item { SettingsIndex(state, onPage) }
                 if (on) item { OutlinedButton(onClick = { vm.disconnect(); onPage(Page.Home) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_disconnect)) } }
             }
-            Page.Equalizer -> item { EqualizerCard(e, on, vm::setEqCustom) }
+            Page.Equalizer -> item { EqualizerDial(e, on, vm::setEqCustom) }
             Page.Devices -> item {
                 DevicesCard(e, state.deviceMeta, on, state.switching, vm::switchDevice, vm::setMultipoint, vm::setDeviceColor, vm::removeDevice, vm::setDeviceMeta)
             }

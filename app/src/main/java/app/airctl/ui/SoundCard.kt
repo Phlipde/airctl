@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import app.airctl.R
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
-import kotlin.math.roundToInt
 
 /**
  * Bass/treble of the fixed presets as the official app's sound screen shows them (display only; the earbuds get
@@ -75,33 +73,32 @@ internal fun SoundCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, o
     )
 }
 
-/** Bass and treble by hand; moving one of them switches the earbuds to the custom sound. */
+/** Bass and treble by hand on the wave dial (no card around it: user's wish); moving a knob switches to the custom sound. */
 @Composable
-internal fun EqualizerCard(e: EarbudState, enabled: Boolean, onCustom: (Int, Int) -> Unit) = SectionCard(null) {
+internal fun EqualizerDial(e: EarbudState, enabled: Boolean, onCustom: (Int, Int) -> Unit) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     val levels = e.levels
     var draft by remember(levels) { mutableStateOf(levels) }
-    SoundCurve(draft.first, draft.second, 160.dp)
-    LevelSlider(stringResource(R.string.audio_eq_bass), draft.first, levels, enabled, { draft = it to draft.second }) { if (draft != levels) onCustom(draft.first, draft.second) }
-    LevelSlider(stringResource(R.string.audio_eq_treble), draft.second, levels, enabled, { draft = draft.first to it }) { if (draft != levels) onCustom(draft.first, draft.second) }
-    if (e.eqPreset != Codes.EQ_CUSTOM) HintText(stringResource(R.string.home_eq_switches))
-    if (e.eqPresets.isNotEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) HintText(stringResource(R.string.eq_custom_unlisted))
+    Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Level(stringResource(R.string.audio_eq_bass), draft.first)
+        Level(stringResource(R.string.audio_eq_treble), draft.second)
+    }
+    SoundDial(
+        draft.first, draft.second,
+        editable = enabled,
+        onChange = { left, v -> draft = if (left) v to draft.second else draft.first to v },
+        onDone = { if (draft != levels) onCustom(draft.first, draft.second) },
+        modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(0.85f).padding(vertical = 16.dp),
+    )
+    Column(Modifier.fillMaxWidth()) {
+        if (e.eqPreset != Codes.EQ_CUSTOM) HintText(stringResource(R.string.home_eq_switches))
+        if (e.eqPresets.isNotEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) HintText(stringResource(R.string.eq_custom_unlisted))
+    }
 }
 
 @Composable
-private fun LevelSlider(label: String, value: Int, confirmed: Any, enabled: Boolean, onChange: (Int) -> Unit, onDone: () -> Unit) = Column(Modifier.padding(top = 16.dp)) {
-    // Not keyed by the value: a new state per step would end the drag
-    val slider = remember(confirmed) { SliderState(value.toFloat(), steps = 5, trackRange = -3f..3f) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
-        Text(signed(value), style = MaterialTheme.typography.titleMedium)
-    }
-    Slider(
-        state = slider,
-        onValueChange = { slider.value = it; onChange(it.roundToInt()) },
-        onValueChangeFinished = onDone,
-        enabled = enabled,
-        modifier = Modifier.semantics { contentDescription = label },
-    )
+private fun Level(label: String, value: Int) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(signed(value), style = MaterialTheme.typography.headlineSmall)
 }
 
 /** Bass on the left, treble on the right, the middle stays: that is all these earbuds can change. */

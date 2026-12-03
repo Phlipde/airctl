@@ -19,12 +19,14 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 | Nr. | Entscheidung | Grund |
 |---|---|---|
 | 5 | Eine Startseite, alles andere hinter dem Zahnrad | Vorgabe im Plan. Ersetzt die vier Tabs und frühere Entscheidungen dazu (Multipoint-Sheet, Kopfzeile nur auf der Übersicht) |
-| 6 | Klang: beschriftete Kurve und zwei Regler statt Kreis mit Bogenreglern | Steht so im Plan. Der Kreis war dein Wunsch aus früheren Runden: er liegt weiter auf `main` (`ui/SoundDial.kt`) und lässt sich zurückholen |
+| 6 | Equalizer-Seite: Kreis mit Wellen und Bogenreglern aus v0.2 – **Nutzer**; auf der Startseite bleibt die kleine Kurve | Dein Wunsch. Die zwei Regler, die zwischendurch dort standen, sind weg |
 | 7 | Presets nur auf der Startseite, Regler nur auf der Equalizer-Seite | Jede Steuerung an einer Stelle |
 | 8 | Seiten gleiten kurz zur Seite (200 ms) | Beim Wechsel der alten Tabs störte dich die Überblendung. Hier zeigt die Richtung vor oder zurück, wie schon bei den Unterseiten von „Mehr“ |
 | 9 | Keine Text-Popouts hinter „i“ | Dein früherer Wunsch, gilt weiter |
 | 10 | „Trennen“ steht ganz unten in den Einstellungen | Plan: weg vom Kopfbereich |
 | 34 | Auswahl als runde Symbole mit Text darunter (Geräusche) oder als schmale Balken (Klang, Links/Rechts, Zeitraum) statt M3E-Knopfblock – **Nutzer**, Vorlagen: Nothing und Sony | Der Knopfblock gefiel nicht, die Symbole schon |
+| 35 | „Verbinden“ steht unten am Bildschirmrand – **Nutzer** | Mit dem Daumen erreichbar |
+| 36 | Symbole bei den Touch-Gesten – **Nutzer**; einzelne Dateien von fonts.google.com/icons (Apache 2.0) statt der Compose-Bibliothek | Nur zehn kleine Dateien, keine neue Abhängigkeit. Beim Wechsel zwischen zwei Modi steht das Symbol des zuerst genannten |
 | 11 | Diagnose nur nach 7× Tippen auf die **Version** (früher: auf die Firmware) | Plan |
 
 ## Verhalten
@@ -61,6 +63,5 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 
 ## Offene Fragen an dich
 
-1. Klang: Kreis (alt) oder Kurve mit Reglern (neu)?
-2. Was macht der Sport-Modus hörbar anders als ANC? Dann schreibe ich einen richtigen Erklärtext.
-3. Hörst du bei „Auto“ einen Unterschied? Wenn nicht, kann der Knopf weg.
+1. Was macht der Sport-Modus hörbar anders als ANC? Dann schreibe ich einen richtigen Erklärtext.
+2. Hörst du bei „Auto“ einen Unterschied? Wenn nicht, kann der Knopf weg.
