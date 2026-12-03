@@ -36,7 +36,7 @@ import app.airctl.ui.percent
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.airctl.protocol.Battery
-import app.airctl.ui.AncControls
+import app.airctl.ui.NoiseControls
 
 /** Opened by long-pressing the Quick Settings tile: sound mode, Aus and ANC strength in a bottom sheet. */
 class AncLevelActivity : ComponentActivity() {
@@ -80,7 +80,7 @@ class AncLevelActivity : ComponentActivity() {
                         }
                         Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
                             if (state.connected) {
-                                AncControls(e, true, earbuds::setAnc)
+                                NoiseControls(state.wanted, true, earbuds::setAnc)
                             } else {
                                 Button(onClick = ::openApp) { Text(stringResource(R.string.main_open_app)) }
                             }

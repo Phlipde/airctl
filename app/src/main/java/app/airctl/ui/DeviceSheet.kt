@@ -51,7 +51,6 @@ internal fun DeviceSheet(
     onMeta: (DeviceMeta) -> Unit,
     onDismiss: () -> Unit,
 ) = ModalBottomSheet(onDismissRequest = onDismiss) {
-    var alias by remember(d.mac) { mutableStateOf(meta.alias.orEmpty()) }
     var removing by remember { mutableStateOf(false) }
     val res = LocalResources.current
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
@@ -59,12 +58,7 @@ internal fun DeviceSheet(
         Text(stringResource(R.string.device_ui_bt_name, d.name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Label(stringResource(R.string.device_ui_alias))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(alias, { alias = it.take(40) }, singleLine = true, placeholder = { Text(d.name) }, modifier = Modifier.weight(1f))
-            TextButton(onClick = { onMeta(meta.copy(alias = alias.trim().ifEmpty { null })) }, enabled = alias.trim() != meta.alias.orEmpty()) {
-                Text(stringResource(R.string.device_ui_save))
-            }
-        }
+        AliasField(d.mac, meta, d.name, onMeta)
 
         Label(stringResource(R.string.device_ui_type))
         FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
@@ -106,6 +100,18 @@ internal fun DeviceSheet(
             confirmButton = { TextButton(onClick = { removing = false; onRemove() }) { Text(stringResource(R.string.device_ui_remove_confirm)) } },
             dismissButton = { TextButton(onClick = { removing = false }) { Text(stringResource(R.string.device_ui_cancel)) } },
         )
+    }
+}
+
+/** Name shown in this app only; empty = the Bluetooth name. */
+@Composable
+internal fun AliasField(mac: String, meta: DeviceMeta, placeholder: String, onMeta: (DeviceMeta) -> Unit) {
+    var alias by remember(mac) { mutableStateOf(meta.alias.orEmpty()) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(alias, { alias = it.take(40) }, singleLine = true, placeholder = { Text(placeholder) }, modifier = Modifier.weight(1f))
+        TextButton(onClick = { onMeta(meta.copy(alias = alias.trim().ifEmpty { null })) }, enabled = alias.trim() != meta.alias.orEmpty()) {
+            Text(stringResource(R.string.device_ui_save))
+        }
     }
 }
 

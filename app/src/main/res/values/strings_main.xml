@@ -2,19 +2,13 @@
 <resources>
     <string name="tile_label">Redesign: Noise</string>
 
-    <string name="tab_overview">Overview</string>
-    <string name="tab_audio">Audio</string>
-    <string name="tab_battery">Battery</string>
-    <string name="tab_more">More</string>
 
     <string name="perm_title">Access to your earbuds</string>
     <string name="perm_text">Android asks for “Nearby devices”. The app uses it to talk to your paired AIR+ 3 over Bluetooth and to read their batteries as soon as the case is open.</string>
-    <string name="perm_facts">No location, no internet. The app only listens for signals from Libratone devices.</string>
+    <string name="perm_facts">No internet. Location is only used if you turn on “last seen” with a place.</string>
     <string name="perm_grant">Allow access</string>
     <string name="perm_blocked">Access was denied. Allow it in the app settings under Permissions → Nearby devices.</string>
     <string name="perm_open_settings">Open app settings</string>
-    <string name="main_no_device">No device selected</string>
-    <string name="main_applying">Applying …</string>
     <plurals name="main_devices_count">
         <item quantity="one">%1$d device</item>
         <item quantity="other">%1$d devices</item>
@@ -31,15 +25,10 @@
 
     <string name="main_display_title">Appearance</string>
     <string name="main_earbud_colors">Earbud colours</string>
-    <string name="main_info_title">Device info &amp; diagnostics</string>
     <string name="main_firmware">Firmware: %1$s</string>
     <string name="main_firmware_unknown">unknown</string>
     <string name="main_open_debug">Open debug console</string>
 
-    <string name="main_multipoint_title">Multipoint</string>
-    <string name="main_multipoint_connected">%1$d/%2$d connected</string>
-    <string name="main_multipoint_device_active">%1$s · active</string>
-    <string name="main_show_devices">Show devices</string>
 
     <string name="main_protect_title">Optimised charging</string>
     <string name="main_protect_row">Charge to 80% only</string>

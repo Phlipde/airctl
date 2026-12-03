@@ -11,41 +11,36 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.SnackbarHost
+import app.airctl.ui.HomeScreen
+import app.airctl.ui.LocalSnackbar
+import app.airctl.ui.Page
+import app.airctl.ui.SettingsPages
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.airctl.ui.ConsoleScreen
-import app.airctl.ui.AudioTab
-import app.airctl.ui.BatteryTab
-import app.airctl.ui.MorePage
 import app.airctl.ui.PermissionScreen
-import app.airctl.ui.MoreTab
-import app.airctl.ui.OverviewTab
 import app.airctl.ui.ErrorOverlay
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
-import app.airctl.ui.Tab
 
 class MainActivity : ComponentActivity() {
     private val vm by lazy { earbuds }
@@ -88,68 +83,40 @@ class MainActivity : ComponentActivity() {
                 }
             }
             app.airctl.ui.AirTheme {
-                var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
-                var debug by rememberSaveable { mutableStateOf(false) }
-                var morePage by rememberSaveable { mutableStateOf<MorePage?>(null) }
-                // Back leaves the debug console first, then a Mehr subpage, then goes to the overview, then out of the app
-                BackHandler(enabled = debug || morePage != null || tab != Tab.Overview) {
-                    when {
-                        debug -> debug = false
-                        morePage != null && tab == Tab.More -> morePage = null
-                        else -> { morePage = null; tab = Tab.Overview }
-                    }
-                }
+                var page by rememberSaveable { mutableStateOf(Page.Home) }
+                val homeScroll = rememberScrollState()
+                BackHandler(enabled = page != Page.Home) { page = page.parent ?: Page.Home }
                 Box(Modifier.fillMaxSize()) {
-                Scaffold(
-                    Modifier.fillMaxSize(),
-                    topBar = {
-                        Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
-                            // The connection line lives in the overview page itself (not here): as part of the top bar
-                            // its height changed a few frames after a tab switch and the new page jumped up
-                        }
-                    },
-                    bottomBar = {
-                        NavigationBar {
-                            for (t in Tab.entries) {
-                                NavigationBarItem(
-                                    selected = tab == t,
-                                    onClick = { tab = t; debug = false; morePage = null },
-                                    icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                                    label = { Text(stringResource(t.label)) },
+                    Scaffold(Modifier.fillMaxSize(), snackbarHost = { SnackbarHost(LocalSnackbar.current) }) { inner ->
+                        if (!state.hasPermission) PermissionScreen(inner, onResult = vm::refresh)
+                        // Subpages slide in from the right and back out to the right, so forward and back read as such
+                        else AnimatedContent(
+                            page,
+                            transitionSpec = {
+                                val dir = if (targetState.depth >= initialState.depth) 1 else -1
+                                (slideInHorizontally(tween(200)) { dir * it / 6 } + fadeIn(tween(200))) togetherWith
+                                    (slideOutHorizontally(tween(200)) { -dir * it / 6 } + fadeOut(tween(120)))
+                            },
+                            label = "page",
+                        ) { p ->
+                            when (p) {
+                                Page.Home -> HomeScreen(state, vm, inner, homeScroll) { page = it }
+                                Page.Debug -> ConsoleScreen(
+                                    state = state,
+                                    vm = vm,
+                                    contentPadding = inner,
+                                    onShareLog = {
+                                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, vm.logText())
+                                        startActivity(Intent.createChooser(send, getString(R.string.main_share_log)))
+                                    },
                                 )
+                                else -> SettingsPages(p, state, vm, inner, { page = it }, onBackgroundChange, onNotificationChange)
                             }
                         }
-                    },
-                ) { inner ->
-                    val screen = when { !state.hasPermission -> SCREEN_PERMISSION; debug -> SCREEN_DEBUG; else -> tab.name }
-                    // Tabs switch instantly like the system apps (user: the fade-through looked like a flicker); no
-                    // AnimatedContent at all: even without a transition it kept the old page a few frames (overview
-                    // picture showing through, new page placed lower and then jumping up)
-                    screen.let { s ->
-                    when (s) {
-                        SCREEN_PERMISSION -> PermissionScreen(inner, onResult = vm::refresh)
-                        SCREEN_DEBUG -> ConsoleScreen(
-                            state = state,
-                            vm = vm,
-                            contentPadding = inner,
-                            onShareLog = {
-                                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, vm.logText())
-                                startActivity(Intent.createChooser(send, getString(R.string.main_share_log)))
-                            },
-                        )
-                        Tab.Overview.name -> OverviewTab(state, vm, inner, onOpenAudio = { tab = Tab.Audio })
-                        Tab.Audio.name -> AudioTab(state, vm, inner)
-                        Tab.Battery.name -> BatteryTab(state, vm, inner)
-                        else -> MoreTab(state, vm, inner, morePage, { morePage = it }, onBackgroundChange, onNotificationChange, onOpenDebug = { debug = true })
                     }
-                    }
-                }
-                ErrorOverlay(state, vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())
+                    ErrorOverlay(state, vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())
                 }
             }
         }
     }
 }
-
-private const val SCREEN_PERMISSION = "permission"
-private const val SCREEN_DEBUG = "debug"

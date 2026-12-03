@@ -18,8 +18,12 @@ data class UiState(
     val link: LinkState = LinkState.Disconnected,
     // shortcut: error text is resolved when set, so it keeps the old language after a language switch until dismissed
     val error: String? = null,
-    /** GET numbers of settings sent but not yet read back. */
-    val applying: Set<Int> = emptySet(),
+    /** Settings sent but not yet read back, by GET number: what the user chose, see [wanted]. */
+    val pending: Map<Int, (EarbudState) -> EarbudState> = emptyMap(),
+    /** Bluetooth is switched off on the phone. */
+    val bluetoothOff: Boolean = false,
+    /** This phone's Bluetooth name, to mark it in the earbuds' device list. */
+    val phoneName: String? = null,
     val writesEnabled: Boolean = false,
     val log: List<LogEntry> = emptyList(),
     val earbuds: EarbudState = EarbudState(),
@@ -43,6 +47,8 @@ data class UiState(
     /** Last BLE advertisement of the selected earbuds (cleared 15 s after the last one, e.g. lid closed). */
     val advert: BleAdvert? = null,
 ) {
+    /** Controls show the choice at once; a refused one falls back by itself because [earbuds] only holds confirmed values. */
+    val wanted: EarbudState get() = pending.values.fold(earbuds) { e, change -> change(e) }
     /** What the battery views show: the control connection, else the BLE advertisement (lid open, no connection). */
     val shown: EarbudState get() = if (connected) earbuds else advert?.toState() ?: earbuds
     /** Battery values are current: connected, or an advertisement just arrived. */

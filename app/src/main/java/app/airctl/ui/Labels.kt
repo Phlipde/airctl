@@ -5,6 +5,7 @@ import app.airctl.R
 import app.airctl.protocol.AgeUnit
 import app.airctl.protocol.Anc
 import app.airctl.protocol.AppConfig
+import app.airctl.protocol.Battery
 import app.airctl.protocol.BudStatus
 import app.airctl.protocol.Codes
 import app.airctl.protocol.DeviceType
@@ -71,6 +72,16 @@ fun Resources.actionName(action: Int): String = when (action) {
 fun Resources.budStatus(s: BudStatus): String = getString(
     when { s.inEar -> R.string.bud_in_ear; s.inCase -> R.string.bud_in_case; else -> R.string.bud_out }
 )
+
+/** Where a bud is and what its battery does there, for the home page. */
+fun Resources.budInfo(s: BudStatus?, b: Battery?): String = when {
+    s == null -> ""
+    s.inEar -> getString(R.string.home_bud_in_ear)
+    !s.inCase -> getString(R.string.home_bud_out)
+    b?.percent == 100 -> getString(R.string.home_bud_full)
+    b?.charging == true -> getString(R.string.home_bud_charging)
+    else -> getString(R.string.home_bud_in_case)
+}
 
 /** Short status line under the device name; stays visible after the error card is dismissed. */
 fun Resources.linkLabel(s: LinkState): String = when (s) {

@@ -18,7 +18,7 @@ android {
         targetSdk = 37
         // Release pipeline: tag v1.2.3 → versionName 1.2.3, versionCode = workflow run number
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "0.1.0"
+        versionName = System.getenv("VERSION_NAME") ?: "0.3.0-redesign"
     }
 
     // Release key only from the environment (GitHub secrets, see .github/workflows/release.yml); without it the

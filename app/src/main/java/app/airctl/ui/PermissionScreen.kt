@@ -58,7 +58,7 @@ fun PermissionScreen(contentPadding: PaddingValues, onResult: () -> Unit) {
         Icon(painterResource(R.drawable.ic_headset), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
         Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.perm_text), style = MaterialTheme.typography.bodyLarge)
-        // True by the manifest: no INTERNET, no location; BLUETOOTH_SCAN is neverForLocation and filtered to Libratone
+        // True by the manifest: no INTERNET; location only for the "last seen" switch; BLUETOOTH_SCAN is neverForLocation and filtered to Libratone
         Text(stringResource(R.string.perm_facts), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (blocked) {
             Text(stringResource(R.string.perm_blocked), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

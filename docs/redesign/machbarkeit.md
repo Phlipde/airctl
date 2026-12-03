@@ -32,8 +32,8 @@ Urteile: übernehmen / gibt es schon / angepasst / gestrichen / erst nach S25-Te
 | Feste Breiten | übernehmen | UI |
 | Stärke inline statt Sheet | übernehmen | `ui/AncSheet.kt` umbauen |
 | Slider sendet nur beim Loslassen | gibt es schon | `ui/AncSheet.kt` |
-| Slider nur wo wirksam (Auto/Sport) | erst nach S25-Test | wird nachgeschlagen; PROTOCOL.md: Transparenz meldet 0, Auto 100 |
-| Erklärsatz je Modus | übernehmen | Sport-Text: wird nachgeschlagen |
+| Slider nur wo wirksam (Auto/Sport) | übernehmen | nur Modus ANC: Hersteller-App blendet den Regler in anderen Modi aus (aus Code) |
+| Erklärsatz je Modus | übernehmen | Sport-Text: für AIR+ 3 nicht beschrieben, vorsichtiger Text |
 | Klang-Karte, Mini-Kurve, Preset-Raster | übernehmen | `EqCard.kt`, `PresetRow.kt` |
 | Ein Name pro Preset | übernehmen | `Labels.kt` |
 | EQ-Seite: Eigene = zwei Regler | gibt es schon | `ui/SoundDial.kt`; unzuverlässig bei AIR+ 3, „experimentell“ (Entscheidung 2026-12-02) |
@@ -65,7 +65,7 @@ Urteile: übernehmen / gibt es schon / angepasst / gestrichen / erst nach S25-Te
 | Punkt | Urteil | Grund |
 |---|---|---|
 | Touch: Pager, Liste | übernehmen | `TouchCard.kt` |
-| „Fest belegt“ zeigen | erst nach S25-Test | welche Gesten fest sind: wird nachgeschlagen |
+| „Fest belegt“ zeigen | gestrichen | keine festen Gesten in den Hersteller-Texten gefunden, nur Doppel- und Dreifachtippen |
 | Sheet gruppiert | übernehmen | Aktions-IDs in PROTOCOL.md |
 | Sofort übernehmen + „Rückgängig“ | übernehmen | Gegen PRD (Snackbar verworfen) neu entschieden |
 | „Aus“ überall | angepasst | nur Dreifachtippen erlaubt (Maske `0x001B20FC`/`FE`) |
@@ -142,9 +142,9 @@ Urteile: übernehmen / gibt es schon / angepasst / gestrichen / erst nach S25-Te
 ## 10 Offene Fragen
 | Frage | Antwort |
 |---|---|
-| Sport-Modus | wird nachgeschlagen (Modus `06`, Gesten `10`/`14` schalten dorthin) |
-| ANC-Stärke in Auto/Sport | wird nachgeschlagen |
+| Sport-Modus | Hersteller beschreibt ihn nur für ein anderes Modell (Modus `06`, Gesten `10`/`14` schalten dorthin) |
+| ANC-Stärke in Auto/Sport | nein, nur im Modus ANC (aus Code) |
 | Farbpunkte = LED-Farben? | ja: LED-Farbe am Case je Gerät (`0x0351`, PROTOCOL.md) |
-| Fest belegte Gesten | wird nachgeschlagen |
+| Fest belegte Gesten | keine gefunden |
 | BLE oder RFCOMM | RFCOMM (PROTOCOL.md Transport) |
 | Firmware-Update-Funktion | nur Versionsnummer; Update bleibt ausgeschlossen |

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_find">Earbuds finden</string>
+    <string name="settings_find_summary">Ton abspielen, zuletzt gesehen</string>
+    <string name="settings_care_summary">Trageerkennung, Laden, Mikrofongitter</string>
+    <string name="settings_battery">Akku &amp; Analyse</string>
+    <string name="settings_battery_summary">Verlauf, Laufzeit, Alterung</string>
+    <string name="settings_battery_gaps">Der Verlauf enthält nur Werte aus Zeiten, in denen die App mit den Earbuds verbunden war.</string>
+    <string name="settings_about">Über</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_model">Modell: %1$s</string>
+    <string name="settings_earbuds_name">Name in dieser App</string>
+    <string name="settings_needs_connection">Verbinde die Earbuds, um diese Einstellungen zu sehen.</string>
+    <string name="settings_led_hint">Der Punkt zeigt die Farbe, in der das Case für das Gerät leuchtet.</string>
+</resources>

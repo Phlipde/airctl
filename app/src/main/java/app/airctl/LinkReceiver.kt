@@ -20,6 +20,7 @@ class LinkReceiver : BroadcastReceiver() {
                 ctx.airApp.earbudsCreated -> ctx.earbuds.onLinkUp(device.address)
             }
             BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                recordLastSeen(ctx)
                 if (ctx.airApp.earbudsCreated) ctx.earbuds.onLinkDown(device.address)
                 if (background) EarbudsService.stop(ctx)
             }

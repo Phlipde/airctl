@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lastseen_title">Last seen</string>
+    <!-- %1$s: age, e.g. "5 min ago" -->
+    <string name="lastseen_with_place">%1$s, within about %2$d m</string>
+    <string name="lastseen_open_maps">Open in maps</string>
+    <string name="lastseen_no_maps">No map app installed</string>
+    <string name="lastseen_setting">Save the place</string>
+    <string name="lastseen_setting_hint">Where the phone was when the earbuds disconnected. Stays on this phone; switching off deletes it.</string>
+    <string name="lastseen_denied">Location is not allowed, so only the time is saved.</string>
+    <!-- %1$s: Android's own name for the option, e.g. "Allow all the time" -->
+    <string name="lastseen_background">The earbuds usually disconnect while the app is closed. To save the place then too, choose “%1$s” for location.</string>
+</resources>

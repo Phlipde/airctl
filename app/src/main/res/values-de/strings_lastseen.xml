@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lastseen_title">Zuletzt gesehen</string>
+    <!-- %1$s: Alter, z. B. „vor 5 Min.“ -->
+    <string name="lastseen_with_place">%1$s, auf etwa %2$d m genau</string>
+    <string name="lastseen_open_maps">In Karten-App öffnen</string>
+    <string name="lastseen_no_maps">Keine Karten-App installiert</string>
+    <string name="lastseen_setting">Ort speichern</string>
+    <string name="lastseen_setting_hint">Wo das Handy war, als die Earbuds getrennt wurden. Bleibt auf diesem Handy; Ausschalten löscht den Ort.</string>
+    <string name="lastseen_denied">Standort ist nicht erlaubt, darum wird nur die Zeit gespeichert.</string>
+    <!-- %1$s: Androids eigener Name der Option, z. B. „Immer zulassen“ -->
+    <string name="lastseen_background">Die Earbuds trennen sich meist, während die App geschlossen ist. Damit der Ort auch dann gespeichert wird, beim Standort „%1$s“ wählen.</string>
+</resources>

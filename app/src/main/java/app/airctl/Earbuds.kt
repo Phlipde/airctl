@@ -126,7 +126,6 @@ class Earbuds(internal val app: Application) {
         val error = when {
             !granted || demo -> null
             adapter == null -> app.getString(R.string.err_no_bluetooth)
-            !adapter.isEnabled -> app.getString(R.string.err_bt_off)
             else -> null
         }
         val devices = if (demo) listOf(Device("AIR+ 3 (Aufnahme)", "00:00:00:00:00:00")) else if (granted && adapter?.isEnabled == true) {
@@ -140,10 +139,11 @@ class Earbuds(internal val app: Application) {
                 ?: devices.firstOrNull { it.name.contains("AIR+ 3", true) }
             s.copy(
                 hasPermission = granted,
+                bluetoothOff = !demo && adapter?.isEnabled == false,
+                phoneName = if (granted && !demo) adapter?.name else null,
                 devices = devices,
                 selected = selected,
-                error = error ?: if (granted && devices.isNotEmpty() && selected == null)
-                    app.getString(R.string.err_no_air3) else s.error,
+                error = error ?: s.error,
             )
         }
         // Connect once on start; later reconnects come from link drops or the earbuds reappearing
@@ -235,7 +235,7 @@ class Earbuds(internal val app: Application) {
         val device = _state.value.selected ?: return
         prefs.edit().putString(Prefs.ADDRESS, device.address).apply()
         note("Verbunden mit ${device.name}")
-        _state.update { it.copy(earbuds = EarbudState(), error = null, applying = emptySet()) }
+        _state.update { it.copy(earbuds = EarbudState(), error = null, pending = emptyMap()) }
         recording?.writeText("")
         connectRulesPending = true
         // Battery, ANC and firmware arrive unasked right after connecting; the rest must be read
@@ -245,7 +245,7 @@ class Earbuds(internal val app: Application) {
     }
 
     private fun onPacket(p: Packet) {
-        _state.update { it.copy(earbuds = it.earbuds.apply(p), applying = it.applying - p.v2) }
+        _state.update { it.copy(earbuds = it.earbuds.apply(p), pending = it.pending - p.v2) }
         val e = _state.value.earbuds
         readBacks.remove(p.v2)?.let { (job, expect) ->
             job.cancel()
@@ -278,8 +278,8 @@ class Earbuds(internal val app: Application) {
     private fun EarbudState.forCompare() = copy(anc = anc?.let { if (it.mode == Codes.ANC_ON) it else it.copy(level = 0) })
 
     /**
-     * Earbuds ack even values they ignore, so a setting with a known GET is shown only once read back
-     * ("Wird angewendet" meanwhile); [update] is the optimistic fallback for writes without one.
+     * Earbuds ack even values they ignore, so a setting with a known GET is pending until read back ([UiState.wanted]
+     * shows it meanwhile); writes without a GET are taken as done.
      */
     internal fun write(cmd: Pair<Int, ByteArray>, update: (EarbudState) -> EarbudState) {
         if (!link.isOpen) return
@@ -289,7 +289,6 @@ class Earbuds(internal val app: Application) {
             sendFrame(cmd.first, cmd.second, "UI")
             return
         }
-        _state.update { it.copy(applying = it.applying + back) }
         sendFrame(cmd.first, cmd.second, "UI")
         retried.remove(back)
         awaitReadBack(back, update, 200)
@@ -300,7 +299,7 @@ class Earbuds(internal val app: Application) {
 
     private fun awaitReadBack(back: Int, expect: (EarbudState) -> EarbudState, after: Long) {
         readBacks.remove(back)?.first?.cancel()
-        _state.update { it.copy(applying = it.applying + back) }
+        _state.update { it.copy(pending = it.pending + (back to expect)) }
         readBacks[back] = scope.launch {
             delay(after)
             sendFrame(back, ByteArray(0), "Zurücklesen")
@@ -308,7 +307,7 @@ class Earbuds(internal val app: Application) {
             readBacks.remove(back)
             retried.remove(back)
             _state.update {
-                it.copy(applying = it.applying - back, error = if (link.isOpen) app.getString(R.string.err_not_confirmed) else it.error)
+                it.copy(pending = it.pending - back, error = if (link.isOpen) app.getString(R.string.err_not_confirmed) else it.error)
             }
         } to expect
     }

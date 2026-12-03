@@ -6,6 +6,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -53,6 +55,11 @@ fun AirTheme(content: @Composable () -> Unit) {
         motionScheme = MotionScheme.expressive(),
         // Softer cards than the 12 dp default; sheets and dialogs keep their 28 dp
         shapes = Shapes(medium = RoundedCornerShape(20.dp)),
+        // Nothing below 12 sp
+        typography = Typography().let { it.copy(labelSmall = it.labelSmall.copy(fontSize = 12.sp)) },
         content = content,
     )
 }
+
+/** Short notes with an action ("Undo"), shown at the bottom of every page. */
+val LocalSnackbar = androidx.compose.runtime.staticCompositionLocalOf { androidx.compose.material3.SnackbarHostState() }

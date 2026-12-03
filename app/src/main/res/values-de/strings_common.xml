@@ -18,9 +18,9 @@
     <string name="anc_max">Max</string>
 
     <string name="eq_natural">Natürlich</string>
-    <string name="eq_bass">Kräftiger Bass</string>
-    <string name="eq_vocal">Klarer Gesang</string>
-    <string name="eq_custom">Eigener EQ</string>
+    <string name="eq_bass">Bass</string>
+    <string name="eq_vocal">Gesang</string>
+    <string name="eq_custom">Eigene</string>
     <string name="eq_unknown">Preset 0x%1$02X</string>
 
     <string name="action_play_pause">Play/Pause</string>
@@ -30,10 +30,10 @@
     <string name="action_volume_down">Lautstärke −</string>
     <string name="action_assistant">Sprachassistent</string>
     <string name="action_switch_device">Gerät wechseln</string>
-    <string name="action_transparent_anc">Modus Transparenz ↔︎ ANC</string>
-    <string name="action_anc_sport">Modus ANC ↔︎ Sport</string>
-    <string name="action_sport_transparent">Modus Sport ↔︎ Transparenz</string>
-    <string name="action_all_modes">Modus Transparenz ↔︎ ANC ↔︎ Sport</string>
+    <string name="action_transparent_anc">Wechsel Transparenz / ANC</string>
+    <string name="action_anc_sport">Wechsel ANC / Sport</string>
+    <string name="action_sport_transparent">Wechsel Sport / Transparenz</string>
+    <string name="action_all_modes">Wechsel Transparenz / ANC / Sport</string>
     <string name="action_none">Aus</string>
     <string name="action_unknown">Aktion 0x%1$02X</string>
 

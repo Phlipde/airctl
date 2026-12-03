@@ -9,7 +9,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `Earbuds.kt` -- eine RFCOMM-Verbindung für die ganze App (Activity, Service, Kachel, Widget): Verbinden, Pakete, `write` mit Zurücklesen, Log; `UiState.kt` (StateFlow-Zustand); Einstellungen als Erweiterungsfunktionen in `EarbudsSettings.kt` (ANC, EQ, Gesten, App-Schalter) und `EarbudsDevices.kt` (Geräte, Regeln, Export/Import) -- in `ui/` brauchen sie `import app.airctl.setAnc` usw.
 - `AirApp.kt` -- Collector: Widget-Update, Akku-Verlauf (`files/battery.csv`), Earbud-Farbe in Prefs; `vendorImage()` Helfer
 - `transport/Link.kt` -- Verbindungs-Zustandsmaschine ohne Android (Disconnected/Connecting/Checking/Connected/Failed, Retries, 8-s-Prüfung), getestet in `LinkTest`
-- UI: `MainActivity` (Scaffold, `StatusHeader`, `ErrorOverlay`, 4 Tabs mit Fade-through; `morePage` für Mehr-Unterseiten), `ui/Tabs.kt` (Übersicht ohne Scrollen, Audio, Akku), `ui/MoreTab.kt` (Mehr-Liste + Unterseiten), `ui/EqCard.kt` (Klang-Karte mit Kurve), `ui/MultipointPanel.kt`, `ui/PermissionScreen.kt`, Karten nach Thema in `AudioCards.kt`, `BatteryCards.kt` (`HeroImage`, `BatteryRow`), `DeviceCards.kt`, `BatteryStatsCard.kt`; `AncLevelActivity` (Kachel-Langdruck), `BatteryWidget` (RemoteViews je Größe)
+- UI (Branch `redesign`): `MainActivity` (Navigation über `ui/Page.kt` `Page`-Enum mit `parent`), `ui/Home.kt` (Startseite: Akku, `NoiseCard`, `SoundCard`, `HomeDevices`; getrennt: Verbinden + zuletzt gesehen), `ui/SettingsPages.kt` (Zahnrad-Liste + alle Unterseiten), `ui/ErrorOverlay.kt`, `FindTone.kt` (Ton auf einem Earbud), `LastSeen.kt` (Zeit/Ort beim Trennen); Plan und Entscheidungen in `docs/redesign/`
 - Texte: `res/values*/strings_<thema>.xml` (Englisch Standard, Deutsch `values-de`); Codes → Text nur in `ui/Labels.kt` (`Resources`-Erweiterungen), `protocol/` bleibt Android-frei
 - BLE-Werbung: `protocol/BleAdvert.kt` (Parser, getestet) + `transport/BleScanner.kt` (Scan nur bei sichtbarer App); `UiState.shown`/`live` = Steuerverbindung, sonst Werbung
 - Design: `PRODUCT.md` + `DESIGN.md` (+ `.impeccable/design.json`, Kritiken in `.impeccable/critique/`) über `/impeccable`; `ui/Theme.kt` `AirTheme` = Material 3 Expressive + Dynamic Color bzw. MaterialKolor (Earbud-Farbe)
@@ -19,14 +19,14 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 ### Commands
 
 - `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"; ./gradlew -q assembleDebug testDebugUnitTest` -- Build + Unit-Tests (Git Bash)
-- `adb -s RFCY3005MWE install -r --user 0 app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25; immer `--user 0`, sonst landet die App auch im Dual-App-Profil (Nutzerwunsch 2026-12-02)
+- `adb -s RFCY3005MWE install -r --user 0 app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25; immer `--user 0`, sonst landet die App auch im Dual-App-Profil (Nutzerwunsch 2026-12-02). Redesign-App: `am start -n app.airctl.redesign/app.airctl.MainActivity`, `run-as app.airctl.redesign`; vorher die alte App `app.airctl` stoppen (nur eine kann verbunden sein)
 - `git tag vX.Y.Z && git push origin vX.Y.Z` -- Release: GitHub Actions baut signierte R8-APK + Release (Repo `Phlipde/airctl`, privat; Schlüssel außerhalb des Repos, siehe `docs/RELEASE.md`); nie lokal gebaute Release-APK weitergeben (enthält Herstellerbilder)
 - `adb shell uiautomator dump //sdcard/ui.xml; adb exec-out cat //sdcard/ui.xml` -- UI per adb lesen (doppelter Slash in Git Bash)
 - `"$SDK/build-tools/*/aapt2.exe" dump xmltree <apk> --file res/...` -- prüfen, welche Ressource im APK gelandet ist
-- `adb exec-out run-as app.airctl cat files/recording.txt > app/src/vendor/assets/recording.txt` -- Earbud-Frames der letzten Verbindung (Debug-Build am Handy) holen; im Emulator (Debug, `ranchu`) spielt `ReplayTransport` sie als Fake-Earbuds ab (gitignored, enthält Namen/MACs/Seriennummer)
+- `adb exec-out run-as app.airctl.redesign cat files/recording.txt > app/src/vendor/assets/recording.txt` -- Earbud-Frames der letzten Verbindung (Debug-Build am Handy) holen; im Emulator (Debug, `ranchu`) spielt `ReplayTransport` sie als Fake-Earbuds ab (gitignored, enthält Namen/MACs/Seriennummer)
 - `"/c/Program Files/kdenlive/bin/ffmpeg.exe"` -- Bilder/WebP ansehen, Kontaktbögen, Icon-Vorschau (kein PIL installiert)
 - `SDK=~/Documents/Projects/android-sdk; "$SDK/emulator/emulator.exe" -avd airctl_test -no-snapshot-save -no-boot-anim &` -- Emulator starten (AVD `airctl_test`, API 37 google_apis x86_64, WHPX, Boot ~55 s)
-- `until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done` -- warten bis gebootet; danach `adb -s emulator-5554 install -r <apk>` + `shell am start -n app.airctl/.MainActivity`; beenden: `adb -s emulator-5554 emu kill`
+- `until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done` -- warten bis gebootet; danach `adb -s emulator-5554 install -r <apk>` + `shell am start -n app.airctl.redesign/app.airctl.MainActivity`; beenden: `adb -s emulator-5554 emu kill`
 - `curl -s https://repo1.maven.org/maven2/<group/path>/<artifact>/maven-metadata.xml` -- aktuelle Bibliotheksversion; API per `-sources.jar` (Maven) bzw. `javap` auf `classes.jar` im Gradle-Cache-AAR prüfen statt raten
 
 ### Gotchas
@@ -50,13 +50,13 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Python per Bash-Heredoc: Skript in Datei schreiben statt inline; `\r` im Heredoc-Python-String wird echtes CR
 - Earbuds senden gelegentlich einen Akku-Frame `00 64 00` (ein Bud 0 %, Case 0 %) zwischen echten Werten → verworfen (Parser `0x0303` + `ChartData`); Trage-Status hinkt dem „lädt“-Flag Sekunden hinterher („draußen · lädt“)
 - Vico kennt keine Lücken in einer Serie und keine x-Bereich-Bänder → je Linienstück eine Serie (eindeutiger `key`), Laden als eigene `Decoration`; Expressive-APIs brauchen `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`
-- adb-Tap per Text trifft oft das Falsche (Kartentitel „Akku“ statt Tab) → Bottom-Nav am S25 per Koordinate: x 126/402/675/954, y 2223
+- adb-Tap per Text trifft oft das Falsche (Kartentitel statt Knopf) → vorher `uiautomator dump` und Bounds lesen
 
 - Compose: `stringResource` nicht in `semantics {}`-Lambdas (kein @Composable-Kontext) → vorher in `val` holen; `firmwareShort` usw. sind Erweiterungen → `import app.airctl.protocol.firmwareShort`
 - Kotlin-KDoc: `*/` im Kommentartext (z. B. `values*/`) beendet den Kommentar → Pfade anders schreiben
 - `adb shell "…; screencap -p /sdcard/x"` in Git Bash: Pfad wird zu `C:/…` umgeschrieben → `//sdcard`; überlasteter Emulator braucht für `exec-out screencap` > 15 s → kurzlebige Zustände (BLE-Werbung 15 s) per `adb shell "aktion; sleep 0.7; screencap -p //sdcard/s.png"` am Gerät festhalten
 - Emulator-Wiedergabe (`demo`): Berechtigung gilt immer als erteilt (Berechtigungsseite nur am Handy testbar), kein BLE-Scan, Schreibbefehle ohne Zurücklesen → Preset-/ANC-Wechsel dort nicht prüfbar
-- Overview-Höhe hängt von gemessenem Rest ab (`onSizeChanged`, 1 Frame später) → Bild erst nach Messung einblenden, sonst springt es
+- Startseite scrollt, Bild mit fester Höhe: Teile, die mit der Verbindung kommen und gehen, dürfen nichts darüber verschieben
 - `aapt`: einfacher Text mit `%` (ohne Format-Argumente) geht, mit Argumenten `%%`; Deutsch „48 %“, Englisch „48%“ → `Resources.percent()`
 
 ### Patterns
@@ -68,7 +68,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Herstellercode nur in `research/decompiled/` (gitignored) lesen, nie kopieren; Farbwerte/IDs als eigene Werte notieren
 
 - Ausgabe-Texte nur über `strings_<thema>.xml` mit Themen-Präfix (`audio_`, `battery_`, `err_` …); Schlüssel-Abgleich `py -I research/scripts/check_strings.py` vor jedem Commit mit Textänderung
-- Jede Steuerung nur an einer Stelle (Übersicht: ANC; Audio: Klang + Multipoint; Mehr: Touch, Pflege, Regeln, App); Anzeigen dürfen sich wiederholen, Übersicht verlinkt sonst nur
+- Jede Steuerung nur an einer Stelle (Startseite: ANC, Presets, Gerät verbinden; Equalizer-Seite: Bass/Höhen; Einstellungen: der Rest)
 - Bewegung 100–300 ms (`tween`), nichts pulsiert; Compose beachtet „Animationen entfernen“ selbst (`ANIMATOR_DURATION_SCALE`)
 - BLE-UI im Emulator testen: `adb -s emulator-5554 shell am broadcast -a app.airctl.FAKE_ADVERT --es hex "'06 BC 00 00 00 00 B7 50 28'"` (nur Debug + Wiedergabe; MAC-Ende `00:00:00` = Demo-Gerät)
 - Emulator nur auf Nutzerwunsch und mit Zeitlimit; sonst Testliste in `docs/PROGRESS.md` „Brauche vom Nutzer“
@@ -82,10 +82,10 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ (`0x0104 0D bass treble`) ist bei AIR+ 3 unzuverlässig (Hersteller-App schickt BT-Geräten nur 1 Byte) → auf Nutzerwunsch (2026-12-02) trotzdem immer angeboten, mit Bogenreglern wie Hersteller-App (`ui/SoundDial.kt`) und Hinweis „experimentell“, wenn `0D` nicht in der Liste; Zurücklesen zeigt, ob übernommen
 - ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
 - Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
-- Anzeige nach Zurücklesen statt optimistisch (PRD 6.2): Abweichung → „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
+- Anzeige (Redesign): Auswahl sofort zeigen (`UiState.wanted`), Zurücklesen bestätigt, sonst springt sie zurück + Hinweis „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
 - Zielgruppe auch andere AIR+ 3-Besitzer, UI Englisch (Standard, `values/`) + Deutsch (`values-de/`), Texte in `strings_<thema>.xml`, Code→Text nur in `ui/Labels.kt` (protocol bleibt Android-frei); Schlüssel-Abgleich `py -I research/scripts/check_strings.py`; Debug-Konsole und Entwickler-Log bleiben Deutsch, Diagnosebericht fest Englisch (2026-12-02); Produktkontext für Design-Arbeit in `PRODUCT.md`
 - Bibliotheken (2026-12-01): Vico für das Diagramm trotz Eigenbau-Teilen (Nutzerwunsch, Zoom/Marke); MaterialKolor als Schalter „Farben der Earbuds“ (Standard aus); FileKit (nur KMP-Nutzen) und Room (11 KB CSV) abgelehnt
-- Debug-Konsole nur nach 7× Tippen auf die Firmware-Zeile (`Prefs.DEV_MODE`); Erklärtexte eingeklappt hinter „i“
+- Diagnose und Debug-Konsole nur nach 7× Tippen auf die Version (Einstellungen › Über, `Prefs.DEV_MODE`); Erklärtexte immer sichtbar, kein „i“
 - Nutzer sind fast nur Power-User (2026-12-02): „i“-Erklärung nur, wenn sie Nicht-Offensichtliches sagt (Android-Eigenheit, Quelle/Messung, Datenschutz, Rechenweg); keine Hinweise zu Einleuchtendem (ANC, Multipoint, Trageerkennung, Farben). `SettingRow(hint = null)` = ohne „i“
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
@@ -106,3 +106,4 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-12-02: [Architecture] Englisch/Deutsch (`strings_*.xml`, `Labels.kt`), `Earbuds.kt` in `UiState`/`EarbudsSettings`/`EarbudsDevices` geteilt, Mehr als Liste mit Unterseiten, Berechtigungsseite, Übersicht ohne Scrollen, Audio-Tab mit Klang-Karte + Multipoint
 - 2026-12-02: [Decisions] UX-Review (`docs/ux-review/`) → Phase 5 (`docs/phase5/`); Bestätigungs-Snackbar verworfen; „i“-Hinweise nur für Nicht-Offensichtliches (Power-User)
 - 2026-12-02: [Architecture] Hersteller-App liest Akku/Deckel per BLE-Werbung (Firma `0x034B`, Typ `04`/`06`, Flags LE) → nachgebaut, Format in `PROTOCOL.md` „BLE-Werbung“, S25-Bestätigung offen (Rohdaten im Log)
+- 2026-12-03: [Architecture] Branch `redesign`: eigene App-ID `app.airctl.redesign`, eine Startseite statt vier Tabs, Earbuds finden, zuletzt gesehen; Entscheidungen in `docs/redesign/ENTSCHEIDUNGEN.md`; `main` = alte App

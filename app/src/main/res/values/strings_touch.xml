@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="touch_group_playback">Playback</string>
+    <string name="touch_group_volume">Volume</string>
+    <string name="touch_group_modes">Sound modes</string>
+    <string name="touch_group_other">Other</string>
+    <string name="touch_group_off">Off</string>
+    <string name="touch_changed">%1$s: %2$s</string>
+    <string name="touch_undo">Undo</string>
+</resources>

@@ -36,7 +36,6 @@
     <string name="device_ui_bt_name">Bluetooth name: %1$s</string>
     <string name="device_ui_alias">Display name</string>
     <string name="device_ui_save">Save</string>
-    <string name="device_ui_alias_hint">Only in this app. The name on the device and in Bluetooth stays the same.</string>
     <string name="device_ui_type">Device type</string>
     <string name="device_ui_case_color_label">Case colour</string>
     <string name="device_ui_case_color_hint">The earbuds store one of these five colours per device, as in the Libratone app. Each colour is used only once: if you pick one that is taken, the two devices swap.</string>
@@ -47,15 +46,6 @@
     <string name="device_ui_remove_confirm">Remove</string>
 
     <!-- Multipoint sheet -->
-    <string name="multipoint_title">Multipoint</string>
-    <plurals name="multipoint_connected">
-        <item quantity="one">%1$d device connected</item>
-        <item quantity="other">%1$d devices connected</item>
-    </plurals>
-    <string name="multipoint_close">Close</string>
-    <string name="multipoint_active_connections">Active connections</string>
-    <string name="multipoint_paired_devices">Paired devices</string>
-    <string name="multipoint_manage">Manage all devices ›</string>
     <string name="multipoint_switching">Connecting to %1$s …</string>
     <string name="multipoint_switching_drop">Connecting to %1$s … the earbuds disconnect another device for it</string>
 
@@ -102,6 +92,4 @@
     <string name="rules_cancel">Cancel</string>
 
     <!-- Setting row -->
-    <string name="setting_hide_hint">Hide explanation</string>
-    <string name="setting_show_hint">Show explanation</string>
 </resources>

@@ -1,29 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_empty">Klang und Multipoint erscheinen, sobald die Earbuds verbunden sind.</string>
     <string name="audio_anc_short">ANC</string>
-    <string name="audio_anc_level">ANC %1$s</string>
     <string name="audio_eq_title">Klang</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Höhen</string>
-    <string name="audio_anc_sheet_title">Geräuschreduzierung</string>
-    <string name="audio_anc_sheet_strength">Stärke %1$s</string>
     <string name="audio_anc_strength_desc">ANC-Stärke</string>
-    <string name="audio_close">Schließen</string>
-    <string name="audio_preset_choose">Klang wählen</string>
     <string name="audio_touch_title">Touch-Steuerung</string>
-    <string name="audio_touch_left">Linker Earbud</string>
-    <string name="audio_touch_right">Rechter Earbud</string>
-    <string name="audio_touch_applying">wird angewendet …</string>
     <string name="audio_tap_double">Doppeltippen</string>
     <string name="audio_tap_triple">Dreifachtippen</string>
     <string name="audio_touch_sheet_title">%1$s · Aktion für %2$s</string>
-    <string name="audio_cancel">Abbrechen</string>
-    <string name="audio_apply">Übernehmen</string>
-    <string name="eq_short_natural">Natürlich</string>
-    <string name="eq_short_bass">Bass</string>
-    <string name="eq_short_vocal">Gesang</string>
-    <string name="eq_short_custom">Eigener</string>
     <string name="eq_desc_natural">Ausgewogen, neutrale Grundeinstellung</string>
     <string name="eq_desc_bass">Mehr Druck im Bass</string>
     <string name="eq_desc_vocal">Mehr Höhen für klare Stimmen</string>

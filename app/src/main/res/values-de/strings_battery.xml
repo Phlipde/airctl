@@ -3,10 +3,7 @@
     <string name="widget_label">AIR+ Redesign Akku</string>
 
     <!-- Battery cards -->
-    <string name="battery_title">Akku</string>
-    <string name="battery_disconnected">getrennt</string>
     <string name="battery_charging">lädt</string>
-    <string name="battery_current">aktuell</string>
     <string name="battery_unavailable">nicht verfügbar</string>
 
     <!-- History card -->

@@ -78,6 +78,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.airctl.protocol.Battery
 import app.airctl.protocol.CaseReading
@@ -94,11 +96,6 @@ import app.airctl.protocol.color
 import app.airctl.protocol.meshHours
 import app.airctl.protocol.MESH_REMIND_HOURS
 import kotlin.math.roundToInt
-
-/** Akku tab: the values in a normal card (the picture lives on the overview only). */
-@Composable
-internal fun BatteryCard(e: EarbudState, caseReading: CaseReading?, enabled: Boolean) =
-    SectionCard(null) { BatteryRow(e, caseReading, enabled) } // no "Battery" title on the Battery tab
 
 /**
  * One picture of the whole set that follows the wear state (bud in case, out, missing, lid closed). Its height comes
@@ -122,15 +119,14 @@ internal fun HeroImage(e: EarbudState, enabled: Boolean, modifier: Modifier) {
     }
 }
 
-/** Left · Case · Right with level, wear state and charging. */
+/** Left · Case · Right with level and state; only shown with current values (connection or BLE advertisement). */
 @Composable
-internal fun BatteryRow(e: EarbudState, caseReading: CaseReading?, enabled: Boolean) {
+internal fun BatteryRow(e: EarbudState, caseReading: CaseReading?) {
     val res = LocalResources.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        // Without a connection the buds' values say nothing: "getrennt" instead of a bare dash
-        BatteryValue(res.side("L"), e.left.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.leftStatus?.let { res.budStatus(it) } else stringResource(R.string.battery_disconnected), stale = !enabled)
-        CaseValue(e, caseReading, enabled, Modifier.weight(1f))
-        BatteryValue(res.side("R"), e.right.takeIf { enabled }, Modifier.weight(1f), if (enabled) e.rightStatus?.let { res.budStatus(it) } else stringResource(R.string.battery_disconnected), stale = !enabled)
+    Row {
+        BatteryValue(res.side("L"), e.left, Modifier.weight(1f), res.budInfo(e.leftStatus, e.left))
+        CaseValue(e, caseReading, Modifier.weight(1f))
+        BatteryValue(res.side("R"), e.right, Modifier.weight(1f), res.budInfo(e.rightStatus, e.right))
     }
 }
 
@@ -150,7 +146,7 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
     val res = LocalResources.current
     // TalkBack: one stop per value ("Links, 96 %, im Ohr") instead of three
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // A new value rolls in (falling level from above, rising from below), so an update is noticed without a flash
         AnimatedContent(
             b?.percent,
@@ -163,14 +159,15 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
         ) { p ->
             Text(
                 p?.let { res.percent(it) } ?: "–",
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
         }
         // Level bar: wavy only while charging (the wave means "lädt", it is not decoration), flat otherwise.
         // Same height with or without a value, so nothing below moves when data arrives
         // The bar repeats the percent above, so it stays silent for TalkBack
-        Box(Modifier.padding(vertical = 4.dp).width(56.dp).height(WavyProgressIndicatorDefaults.LinearContainerHeight).clearAndSetSemantics {}) {
+        Box(Modifier.padding(vertical = 4.dp).width(72.dp).height(WavyProgressIndicatorDefaults.LinearContainerHeight).clearAndSetSemantics {}) {
             if (b != null) {
                 val level by animateFloatAsState(b.percent / 100f, label = "level")
                 val charging = b.charging && !stale
@@ -188,12 +185,12 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
                 )
             }
         }
-        val info = listOfNotNull(where, stringResource(R.string.battery_charging).takeIf { b?.charging == true && !stale }).joinToString(" · ")
         // "im Ohr" → "im Case": quick crossfade instead of a jump
-        Crossfade(info, animationSpec = tween(150), label = "where") {
+        Crossfade(where.orEmpty(), animationSpec = tween(150), label = "where") {
             if (it.isNotEmpty()) Text(
                 it,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
                 color = if (stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
             )
         }
@@ -202,7 +199,7 @@ internal fun BatteryValue(label: String, b: Battery?, modifier: Modifier, where:
 
 /** Case: current only with a bud inside; otherwise the last such value with its age, never a made-up 0 % (PRD 6.4). */
 @Composable
-private fun CaseValue(e: EarbudState, reading: CaseReading?, connected: Boolean, modifier: Modifier) {
+private fun CaseValue(e: EarbudState, reading: CaseReading?, modifier: Modifier) {
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
             delay(60_000)
@@ -210,12 +207,13 @@ private fun CaseValue(e: EarbudState, reading: CaseReading?, connected: Boolean,
         }
     }
     val res = LocalResources.current
+    val caseState = stringResource(if ((if (e.caseLive) e.case else reading?.battery)?.charging == true) R.string.battery_charging else R.string.age_now)
     val caseName = stringResource(R.string.case_label)
     when {
-        connected && e.caseLive && e.case != null -> BatteryValue(caseName, e.case, modifier, stringResource(R.string.battery_current))
+        e.caseLive && e.case != null -> BatteryValue(caseName, e.case, modifier, caseState)
         // Taken within the last 2 minutes (BLE advertisement with the lid open, or a bud in the case): still current.
         // Readings are refreshed at least once a minute and this clock ticks once a minute, so 2 min avoids flicker
-        reading != null && now - reading.at < 120_000 -> BatteryValue(caseName, reading.battery, modifier, stringResource(R.string.battery_current))
+        reading != null && now - reading.at < 120_000 -> BatteryValue(caseName, reading.battery, modifier, caseState)
         // Muted colour already says "old"; the age alone keeps the column on one line
         reading != null -> BatteryValue(caseName, reading.battery, modifier, res.ageText(reading.at, now), stale = true)
         else -> BatteryValue(caseName, null, modifier, stringResource(R.string.battery_unavailable), stale = true)

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_title">Play a sound</string>
+    <string name="find_limit">Works only while the earbuds are connected, not in the closed case.</string>
+    <string name="find_stop">Stop</string>
+    <string name="find_left_desc">Play a sound on the left earbud</string>
+    <string name="find_right_desc">Play a sound on the right earbud</string>
+    <string name="find_stop_desc">Stop the sound</string>
+
+    <!-- Below a disabled button -->
+    <string name="find_not_connected">Not connected</string>
+    <string name="find_wear_off">Turn on wear detection first</string>
+    <string name="find_unknown">Wear status unknown</string>
+    <string name="find_in_ear">In the ear</string>
+    <string name="find_other_in_ear">Take the other earbud out of your ear first</string>
+    <string name="find_in_case">In the case</string>
+
+    <string name="find_no_route">The sound does not reach the earbuds. Select them as the audio output of this phone.</string>
+    <string name="find_no_focus">Another app is using the sound, for example a call. Try again afterwards.</string>
+
+    <string name="find_warn_title">Nobody wearing the earbuds?</string>
+    <string name="find_warn_text">The sound gets loud and can damage hearing. Make sure that nobody has an earbud in their ear. If another device is playing on the earbuds, pause it first.</string>
+    <string name="find_warn_play">Play</string>
+    <string name="find_warn_cancel">Cancel</string>
+</resources>

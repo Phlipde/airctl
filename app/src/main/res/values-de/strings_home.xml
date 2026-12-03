@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_equalizer">Equalizer</string>
+    <string name="home_noise">Geräuschsteuerung</string>
+    <string name="home_strength">Stärke</string>
+    <string name="home_noise_transparent">Lässt die Umgebung durch: Durchsagen, Verkehr und Gespräche.</string>
+    <string name="home_noise_anc">Blendet Geräusche um dich herum aus.</string>
+    <string name="home_noise_auto">Soll die Geräuschunterdrückung selbst an die Umgebung anpassen.</string>
+    <string name="home_noise_sport">Für Sport gedacht. Genauer beschreibt Libratone den Modus nicht.</string>
+    <string name="home_eq_levels">Bass %1$s, Höhen %2$s</string>
+    <string name="home_eq_mids">Mitten</string>
+    <string name="home_eq_switches">Sobald du einen Regler bewegst, wechselt der Klang auf „Eigene“.</string>
+    <string name="home_devices_count">%1$d verbunden · %2$d gekoppelt</string>
+    <string name="home_devices_this">Dieses Handy</string>
+    <string name="home_devices_manage">Geräte verwalten</string>
+    <string name="home_bud_in_ear">Im Ohr</string>
+    <string name="home_bud_out">Nicht im Case</string>
+    <string name="home_bud_full">Voll</string>
+    <string name="home_bud_charging">Lädt im Case</string>
+    <string name="home_bud_in_case">Im Case</string>
+    <string name="home_connect_hint">Öffne das Case in der Nähe deines Handys.</string>
+    <string name="home_bt_on">Bluetooth einschalten</string>
+    <string name="home_bt_off">Bluetooth ist auf diesem Handy aus.</string>
+    <string name="home_bt_settings">Bluetooth-Einstellungen öffnen</string>
+    <string name="home_not_paired">Noch keine AIR+ 3 gekoppelt. Koppel sie in den Bluetooth-Einstellungen und komm dann zurück.</string>
+    <string name="home_failed">Die Earbuds haben nicht geantwortet.\n• Nimm sie aus dem Case.\n• Beende andere Apps, die sie steuern: Libratone oder das ältere AIR+ Control.</string>
+    <string name="home_last_battery">Letzter bekannter Akkustand</string>
+</resources>

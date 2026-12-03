@@ -3,8 +3,6 @@
     <string name="err_bt_permission">Bluetooth-Berechtigung fehlt.</string>
     <string name="err_connect_failed">Verbindung fehlgeschlagen. Ist die Libratone-App noch aktiv? Bitte unter Einstellungen → Apps → Libratone „Beenden erzwingen“ und erneut versuchen. Sind die Earbuds verbunden (aus dem Case genommen)?\n(%1$s)</string>
     <string name="err_no_bluetooth">Dieses Gerät hat kein Bluetooth.</string>
-    <string name="err_bt_off">Bluetooth ist aus. Bitte einschalten.</string>
-    <string name="err_no_air3">Keine „AIR+ 3“ gekoppelt. Bitte in den Bluetooth-Einstellungen koppeln oder im Debug-Tab auswählen.</string>
     <string name="err_not_applied">Die Earbuds haben den Wert nicht übernommen.</string>
     <string name="err_switch_refused">„%1$s“ hat die Verbindung nicht angenommen. Ist es in der Nähe und Bluetooth an? Notfalls am Gerät selbst verbinden.</string>
     <string name="err_not_confirmed">Die Earbuds haben die Änderung nicht bestätigt.</string>

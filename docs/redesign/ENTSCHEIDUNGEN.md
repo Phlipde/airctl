@@ -1,0 +1,65 @@
+# Entscheidungen zum Redesign
+
+Jede Entscheidung mit Grund und Weg zurück. „Nutzer“ = von dir entschieden, alles andere habe ich entschieden.
+Was technisch geht und was nicht, steht mit Belegen in [machbarkeit.md](machbarkeit.md).
+
+## Alte Version und Branch
+
+| Nr. | Entscheidung | Grund | Zurück |
+|---|---|---|---|
+| 1 | Ein Repo, zwei Branches: `main` = alte App (v0.2.0), `redesign` = neue App | Ein zweites Repo müsste man doppelt pflegen | Redesign gefällt nicht: auf `main` weiterarbeiten, Branch liegen lassen |
+| 2 | Redesign ist eine eigene App (`app.airctl.redesign`, orangefarbenes Symbol) neben der alten – **Nutzer** | Direkt vergleichen, nichts geht verloren | Beim Übernehmen in `app/build.gradle.kts` wieder `app.airctl` eintragen; Namen und Symbolfarbe ebenso |
+| 3 | Kein Release-Tag auf `redesign` | Ein Tag `vX.Y.Z` würde ein offizielles Release bauen | – |
+| 4 | Arbeitsordner `.claude/worktrees/redesign` | Der Hauptordner mit der alten App bleibt unberührt, auch wenn dort eine andere Sitzung arbeitet | `git worktree remove` |
+
+Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder den passenden Commit per `git cherry-pick`.
+
+## Aufbau
+
+| Nr. | Entscheidung | Grund |
+|---|---|---|
+| 5 | Eine Startseite, alles andere hinter dem Zahnrad | Vorgabe im Plan. Ersetzt die vier Tabs und frühere Entscheidungen dazu (Multipoint-Sheet, Kopfzeile nur auf der Übersicht) |
+| 6 | Klang: beschriftete Kurve und zwei Regler statt Kreis mit Bogenreglern | Steht so im Plan. Der Kreis war dein Wunsch aus früheren Runden: er liegt weiter auf `main` (`ui/SoundDial.kt`) und lässt sich zurückholen |
+| 7 | Presets nur auf der Startseite, Regler nur auf der Equalizer-Seite | Jede Steuerung an einer Stelle |
+| 8 | Seiten gleiten kurz zur Seite (200 ms) | Beim Wechsel der alten Tabs störte dich die Überblendung. Hier zeigt die Richtung vor oder zurück, wie schon bei den Unterseiten von „Mehr“ |
+| 9 | Keine Text-Popouts hinter „i“ | Dein früherer Wunsch, gilt weiter |
+| 10 | „Trennen“ steht ganz unten in den Einstellungen | Plan: weg vom Kopfbereich |
+| 11 | Diagnose nur nach 7× Tippen auf die **Version** (früher: auf die Firmware) | Plan |
+
+## Verhalten
+
+| Nr. | Entscheidung | Grund |
+|---|---|---|
+| 12 | Eine Änderung erscheint sofort; lehnen die Earbuds sie ab, springt sie zurück und ein Hinweis kommt | Der Plan will sofortiges Umschalten. Die Earbuds bestätigen aber auch Werte, die sie ignorieren, deshalb liest die App weiter nach |
+| 13 | ANC-Regler nur im Modus ANC | Die Hersteller-App zeigt ihn auch nur dort; in anderen Moden melden die Earbuds eigene Werte |
+| 14 | Sport und Auto werden vorsichtig beschrieben | Libratone erklärt Sport für die AIR+ 3 nicht (nur für ein anderes Modell). „Auto“ bietet die Hersteller-App für die AIR+ 3 gar nicht an. Die Wirkung ist nicht geprüft |
+| 15 | Fest belegte Gesten werden nicht aufgelistet | In den Texten der Hersteller-App stehen nur Doppel- und Dreifachtippen, beide einstellbar |
+| 16 | „Aus“ nur bei Gesten, die es erlauben | Die Earbuds lassen „Aus“ nur beim Dreifachtippen zu |
+| 17 | Nach einer Gesten-Änderung kommt „Rückgängig“ | Plan. Früher verworfen war eine reine Bestätigungsmeldung, das hier ist eine Funktion |
+| 18 | Kein „Wechseln“ für schon verbundene Geräte, keine Frage, welches Gerät getrennt wird | Dafür ist kein Befehl bekannt. `0x0343` würde das Gerät entkoppeln |
+| 19 | Umbenennen nur in der App, für Geräte und die Earbuds selbst | Echtes Umbenennen ist gesperrt (feste Regel) |
+| 20 | Unlesbare Gerätenamen: kein eigener Hinweis, Umbenennen über „Geräte verwalten“ | Ein zusätzlicher Knopf je Zeile macht die Startseite voll |
+| 21 | Verbindungsfehler stehen auf der Startseite am Knopf, nicht mehr als schwebende Meldung | Plan: klarer Fehlerzustand mit konkretem Tipp |
+
+## Neue Funktionen
+
+| Nr. | Entscheidung | Grund |
+|---|---|---|
+| 22 | Ton zum Finden: eigener Ton über die normale Bluetooth-Wiedergabe, nur auf einem Kanal | Einen Hersteller-Befehl dafür habe ich in der Hersteller-App nicht gefunden |
+| 23 | Zuletzt gesehen: Schalter, standardmäßig aus, nur auf dem Handy gespeichert, Knopf öffnet die Karten-App – **Nutzer** | Datenschutz; ohne Schalter merkt sich die App nur die Uhrzeit |
+| 24 | Heiß-Kalt-Suche nicht gebaut | Die Steuerverbindung läuft über RFCOMM; BLE-Signale kommen vermutlich nur bei offenem Case |
+| 25 | Nicht gebaut: eigene Absturzberichte, Datenbank, eingebaute Karte, neues Widget-Framework | Vorhandenes reicht, jede Bibliothek macht die App größer |
+| 26 | Nicht gebaut: Profile pro Gerät, Automationen nach WLAN, Ort oder Uhrzeit | Im Plan erst für später; Regeln bei Verbindung und Akkustand gibt es schon |
+| 27 | Der Ton spielt nur, wenn kein Earbud im Ohr und der gesuchte nicht im Case ist; bei ausgeschalteter Trageerkennung gar nicht | Schutz fürs Gehör |
+| 28 | Medienlautstärke 60 %, langsam lauter, Ende nach 20 s, danach alte Lautstärke | Hörbar, ohne dass etwas laut stehen bleibt. Wird die App mitten im Ton beendet, bleibt die Lautstärke bei 60 % |
+| 29 | Uhrzeit des letzten Trennens wird immer gespeichert, der Ort nur mit Schalter | Die Uhrzeit verrät keinen Ort |
+| 30 | Ort wird nicht auf ein neues Handy übertragen und steht nicht in Exporten oder Protokollen | Bleibt wirklich nur auf diesem Handy |
+| 31 | Mit Schalter kann ein Wiederverbinden bis zu 7 s später kommen | Android stellt die nächste Bluetooth-Meldung zurück, bis der Ort gefunden ist |
+| 32 | Nicht gebaut: abgelehnte Befehle automatisch noch einmal senden | Die App liest nach und meldet „nicht übernommen“; ein zweites Senden würde ignorierte Werte nicht ändern |
+| 33 | Nicht gebaut: eigener Hinweis, wenn die Libratone-App installiert ist, und mehrseitige Einführung | Die Fehlermeldung beim Verbinden nennt die App schon, die Berechtigungsseite erklärt den Start |
+
+## Offene Fragen an dich
+
+1. Klang: Kreis (alt) oder Kurve mit Reglern (neu)?
+2. Was macht der Sport-Modus hörbar anders als ANC? Dann schreibe ich einen richtigen Erklärtext.
+3. Hörst du bei „Auto“ einen Unterschied? Wenn nicht, kann der Knopf weg.

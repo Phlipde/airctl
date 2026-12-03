@@ -12,7 +12,7 @@ Betrifft: `ui/MoreTab.kt`, `ui/TouchCard.kt`, `ui/BatteryStatsCard.kt`, `ui/Agin
 ## Touch Controls
 - [ ] Earbud-Bild oben, links/rechts per Wischen (`HorizontalPager`) (`ui/TouchCard.kt`)
 - [ ] Liste je Seite: Doppel-, Dreifachtippen, Wert rechts
-- [ ] Abschnitt „Fest belegt“ mit nicht änderbaren Gesten (welche es gibt: wird nachgeschlagen)
+- Gestrichen: Abschnitt „Fest belegt“ (keine festen Gesten in den Hersteller-Texten gefunden)
 - [ ] Auswahl-Sheet gruppiert: Wiedergabe · Lautstärke · Modi · Sonstiges · Aus (Aktions-IDs: `docs/PROTOCOL.md` Tipp-Belegung, erlaubte Aktionen aus `GET 0x033B`)
 - [ ] Sofort übernehmen + Snackbar „Rückgängig“ (PRD hatte Snackbar verworfen; hier neu entschieden, Entscheidung für `ENTSCHEIDUNGEN.md` vormerken)
 - [ ] „Aus“ nur, wo die Maske es erlaubt: laut `PROTOCOL.md` nur Dreifachtippen (`GET 0x033B`), Doppeltippen nicht; „bei jeder Geste“ der Spezifikation daher angepasst

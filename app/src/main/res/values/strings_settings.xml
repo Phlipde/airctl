@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_find">Find my earbuds</string>
+    <string name="settings_find_summary">Play a sound, last seen</string>
+    <string name="settings_care_summary">Wear detection, charging, microphone mesh</string>
+    <string name="settings_battery">Battery &amp; analysis</string>
+    <string name="settings_battery_summary">History, runtime, ageing</string>
+    <string name="settings_battery_gaps">The history only has readings from times when the app was connected to the earbuds.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_model">Model: %1$s</string>
+    <string name="settings_earbuds_name">Name in this app</string>
+    <string name="settings_needs_connection">Connect the earbuds to see these settings.</string>
+    <string name="settings_led_hint">The dot is the colour the case light shows for that device.</string>
+</resources>

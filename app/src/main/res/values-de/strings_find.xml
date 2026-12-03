@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_title">Ton abspielen</string>
+    <string name="find_limit">Geht nur, solange die Earbuds verbunden sind, nicht im geschlossenen Case.</string>
+    <string name="find_stop">Stopp</string>
+    <string name="find_left_desc">Ton auf dem linken Earbud abspielen</string>
+    <string name="find_right_desc">Ton auf dem rechten Earbud abspielen</string>
+    <string name="find_stop_desc">Ton stoppen</string>
+
+    <!-- Below a disabled button -->
+    <string name="find_not_connected">Nicht verbunden</string>
+    <string name="find_wear_off">Erst Trageerkennung einschalten</string>
+    <string name="find_unknown">Tragestatus unbekannt</string>
+    <string name="find_in_ear">Im Ohr</string>
+    <string name="find_other_in_ear">Erst den anderen Earbud aus dem Ohr nehmen</string>
+    <string name="find_in_case">Im Case</string>
+
+    <string name="find_no_route">Der Ton kommt nicht bei den Earbuds an. Wähle sie als Audioausgabe dieses Handys.</string>
+    <string name="find_no_focus">Eine andere App nutzt gerade den Ton, zum Beispiel ein Anruf. Versuch es danach noch einmal.</string>
+
+    <string name="find_warn_title">Trägt niemand die Earbuds?</string>
+    <string name="find_warn_text">Der Ton wird laut und kann das Gehör schädigen. Stell sicher, dass niemand einen Earbud im Ohr hat. Spielt ein anderes Gerät auf den Earbuds, halte es vorher an.</string>
+    <string name="find_warn_play">Abspielen</string>
+    <string name="find_warn_cancel">Abbrechen</string>
+</resources>

@@ -3,10 +3,7 @@
     <string name="widget_label">AIR+ Redesign Battery</string>
 
     <!-- Battery cards -->
-    <string name="battery_title">Battery</string>
-    <string name="battery_disconnected">disconnected</string>
     <string name="battery_charging">charging</string>
-    <string name="battery_current">current</string>
     <string name="battery_unavailable">not available</string>
 
     <!-- History card -->

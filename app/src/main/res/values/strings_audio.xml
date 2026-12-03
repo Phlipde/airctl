@@ -1,29 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_empty">Sound and multipoint appear once the earbuds are connected.</string>
     <string name="audio_anc_short">ANC</string>
-    <string name="audio_anc_level">ANC %1$s</string>
     <string name="audio_eq_title">Sound</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Treble</string>
-    <string name="audio_anc_sheet_title">Noise reduction</string>
-    <string name="audio_anc_sheet_strength">Strength %1$s</string>
     <string name="audio_anc_strength_desc">ANC strength</string>
-    <string name="audio_close">Close</string>
-    <string name="audio_preset_choose">Choose sound</string>
     <string name="audio_touch_title">Touch controls</string>
-    <string name="audio_touch_left">Left earbud</string>
-    <string name="audio_touch_right">Right earbud</string>
-    <string name="audio_touch_applying">applying …</string>
     <string name="audio_tap_double">Double tap</string>
     <string name="audio_tap_triple">Triple tap</string>
     <string name="audio_touch_sheet_title">%1$s · Action for %2$s</string>
-    <string name="audio_cancel">Cancel</string>
-    <string name="audio_apply">Apply</string>
-    <string name="eq_short_natural">Natural</string>
-    <string name="eq_short_bass">Bass</string>
-    <string name="eq_short_vocal">Vocals</string>
-    <string name="eq_short_custom">Custom</string>
     <string name="eq_desc_natural">Balanced, neutral setting</string>
     <string name="eq_desc_bass">More punch in the bass</string>
     <string name="eq_desc_vocal">More treble for clear vocals</string>

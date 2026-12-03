@@ -147,6 +147,7 @@ internal fun DevicesCard(
             multi, onMultipoint, enabled,
         )
     }
+    HintText(stringResource(R.string.settings_led_hint))
     // No switch hint here (user): the row's own "connecting …" is enough in the full list
     for (d in e.devices) {
         Row(
@@ -158,13 +159,7 @@ internal fun DevicesCard(
             Column(Modifier.weight(1f)) {
                 Text(d.shownName(meta), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Colour alone says nothing to a screen reader: name it
-                    val colorName = stringResource(ledColors[d.color]?.first ?: R.string.device_ui_led_unknown)
-                    val colorDesc = stringResource(R.string.device_ui_case_color, colorName)
-                    Box(
-                        Modifier.size(8.dp).background(ledColors[d.color]?.second ?: Color.Gray, CircleShape)
-                            .semantics { contentDescription = colorDesc },
-                    )
+                    CaseColorDot(d.color)
                     Spacer(Modifier.width(6.dp))
                     DeviceStatus(d, switching)
                 }
@@ -173,7 +168,7 @@ internal fun DevicesCard(
             if (!d.isConnected && switching == null && d.state != 0x02) {
                 TextButton(onClick = { onConnect(d.mac) }, enabled = enabled) { Text(stringResource(R.string.device_ui_connect)) }
             } else {
-                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
             }
         }
     }
