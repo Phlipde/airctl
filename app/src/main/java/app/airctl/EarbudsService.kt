@@ -90,6 +90,8 @@ class EarbudsService : Service() {
                 // chip with the short text. Only with the visible battery notification and while connected
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && s.showNotification && s.connected) {
                     setRequestPromotedOngoing(true)
+                    // Battery levels are not private: show them on the lock screen instead of "content hidden"
+                    setVisibility(Notification.VISIBILITY_PUBLIC)
                     listOfNotNull(e.left, e.right).minByOrNull { it.percent }?.let { setShortCriticalText(resources.percent(it.percent)) }
                 }
             }
