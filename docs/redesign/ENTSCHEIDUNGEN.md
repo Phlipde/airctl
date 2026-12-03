@@ -55,8 +55,8 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 | 29 | Uhrzeit des letzten Trennens wird immer gespeichert, der Ort nur mit Schalter | Die Uhrzeit verrät keinen Ort |
 | 30 | Ort wird nicht auf ein neues Handy übertragen und steht nicht in Exporten oder Protokollen | Bleibt wirklich nur auf diesem Handy |
 | 31 | Mit Schalter kann ein Wiederverbinden bis zu 7 s später kommen | Android stellt die nächste Bluetooth-Meldung zurück, bis der Ort gefunden ist |
-| 32 | Nicht gebaut: abgelehnte Befehle automatisch noch einmal senden | Die App liest nach und meldet „nicht übernommen“; ein zweites Senden würde ignorierte Werte nicht ändern |
-| 33 | Nicht gebaut: eigener Hinweis, wenn die Libratone-App installiert ist, und mehrseitige Einführung | Die Fehlermeldung beim Verbinden nennt die App schon, die Berechtigungsseite erklärt den Start |
+| 32 | Verschoben (machbar): abgelehnte Befehle automatisch noch einmal senden | Die App liest nach und meldet „nicht übernommen“; ein zweites Senden würde ignorierte Werte nicht ändern |
+| 33 | Verschoben (machbar): eigener Hinweis, wenn die Libratone-App installiert ist, und mehrseitige Einführung | Die Fehlermeldung beim Verbinden nennt die App schon, die Berechtigungsseite erklärt den Start |
 
 ## Offene Fragen an dich
 

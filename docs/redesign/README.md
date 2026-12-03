@@ -36,6 +36,7 @@ Abgehakt wird nur hier. Die Listen in `01`–`05` sind die Planung; Abweichungen
 - [x] 6. Expressive-Feinschliff: Formen, Bewegung, Haptik, Kontrast (`05`)
 - [x] 7. Earbuds finden: Zuletzt gesehen, dann Ton (`04`)
 - [x] 8. Extras: Geräte-Umbenennen (`02`, `03`)
+- [ ] Verschoben: Befehl noch einmal senden, Hinweis auf installierte Libratone-App, Einführung (Entscheidungen 32, 33)
 - [ ] 9. S25-Test aller Punkte mit Status „erst nach S25-Test“
 
 Regeln: Code-Texte nur über `strings_<thema>.xml` (EN + DE); Steuerungen nur an einer Stelle; Protokoll-Aussagen vor Einbau in `docs/PROTOCOL.md` bestätigen.
