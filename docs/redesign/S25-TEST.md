@@ -6,7 +6,7 @@ Ohne Handy nicht prüfbar waren alle Befehle an die Earbuds, der Ton, der Stando
 
 ## Startseite
 
-- [ ] Nach dem Emulator-Test geändert, noch nicht angesehen: „Transparenz“ passt in den Knopf, Bildgröße, „Trennen“ führt zur Startseite
+- [ ] Nach dem Emulator-Test geändert, noch nicht angesehen: sanfter Symbolwechsel bei den Geräuschmodi, „Trennen“ führt zur Startseite
 - [ ] Verbindet beim Öffnen einmal, die Seite springt nicht
 - [ ] Alle vier Geräuschmodi umschalten: Knopf wechselt sofort und bleibt
 - [ ] ANC-Stärke ziehen: hörbar anders, Wert bleibt stehen

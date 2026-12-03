@@ -24,6 +24,7 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 | 8 | Seiten gleiten kurz zur Seite (200 ms) | Beim Wechsel der alten Tabs störte dich die Überblendung. Hier zeigt die Richtung vor oder zurück, wie schon bei den Unterseiten von „Mehr“ |
 | 9 | Keine Text-Popouts hinter „i“ | Dein früherer Wunsch, gilt weiter |
 | 10 | „Trennen“ steht ganz unten in den Einstellungen | Plan: weg vom Kopfbereich |
+| 34 | Auswahl als runde Symbole mit Text darunter (Geräusche) oder als schmale Balken (Klang, Links/Rechts, Zeitraum) statt M3E-Knopfblock – **Nutzer**, Vorlagen: Nothing und Sony | Der Knopfblock gefiel nicht, die Symbole schon |
 | 11 | Diagnose nur nach 7× Tippen auf die **Version** (früher: auf die Firmware) | Plan |
 
 ## Verhalten

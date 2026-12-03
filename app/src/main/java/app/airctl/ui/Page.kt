@@ -1,38 +1,49 @@
 package app.airctl.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.airctl.R
 
 /** Every screen of the app; back goes to [parent]. */
@@ -92,30 +103,40 @@ internal fun SectionCard(title: String?, content: @Composable () -> Unit) {
     }
 }
 
-/** One choice of a few as an expressive connected button group; the chosen button rounds out to a pill. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** One choice of a few: round icons with the name below, or slim bars when there are no icons. */
 @Composable
-internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, minHeight: Dp, onSelect: (Int) -> Unit, firstWeight: Float = 1f, label: @Composable (Int) -> Unit) {
+internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, onSelect: (Int) -> Unit, icon: ((Int) -> Int)? = null, label: (Int) -> String) {
     val haptic = LocalHapticFeedback.current
-    Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween), modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, option ->
-            ToggleButton(
-                checked = selected == option,
-                onCheckedChange = {
-                    if (selected != option) {
-                        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(option)
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().selectableGroup().alpha(if (enabled) 1f else 0.5f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (option in options) {
+            val on = option == selected
+            val fill by animateColorAsState(if (on) colors.primary else colors.onSurface.copy(alpha = 0.1f), tween(150), label = "fill")
+            val tint by animateColorAsState(if (on) colors.onPrimary else colors.onSurface, tween(150), label = "tint")
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                    .selectable(on, enabled = enabled, role = Role.RadioButton) {
+                        if (!on) {
+                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            onSelect(option)
+                        }
                     }
-                },
-                enabled = enabled,
-                shapes = when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                contentPadding = PaddingValues(horizontal = 4.dp),
-                modifier = Modifier.weight(if (i == 0) firstWeight else 1f).heightIn(min = minHeight).semantics { role = Role.RadioButton },
-            ) { label(option) }
+                    .heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
+            ) {
+                if (icon != null) Box(Modifier.size(60.dp).background(fill, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(icon(option)), contentDescription = null, Modifier.size(26.dp), tint = tint)
+                } else Box(Modifier.padding(horizontal = 4.dp).fillMaxWidth().height(8.dp).background(fill, CircleShape))
+                // Shrinks only with a large system font, instead of clipping "Transparenz"
+                val style = MaterialTheme.typography.labelMedium
+                BasicText(
+                    label(option),
+                    maxLines = 1,
+                    style = style.copy(color = if (on) colors.onSurface else colors.onSurfaceVariant),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize),
+                )
+            }
         }
     }
 }

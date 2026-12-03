@@ -160,6 +160,8 @@ Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund 
 
 ## Components
 
+**Redesign (Branch `redesign`):** Statt der Knopfgruppe unten `ChoiceRow` (`ui/Page.kt`): runde 60-dp-Symbole mit Text darunter, ohne Symbole schmale Balken.
+
 ### Verbundene Knopfgruppe (Geräuschsteuerung)
 - **Charakter:** die zentrale Bedienung, ein Tipp pro Wechsel.
 - **Form:** Expressive-`ToggleButton`s mit verbundenen Formen (`ButtonGroupDefaults.connected*ButtonShapes`), 5 Knöpfe („0 %“, Transparenz, ANC, Auto, Sport); der gewählte wird zur gefüllten Pille, der gedrückte federt. Der Text schrumpft bis 9 sp, statt abgeschnitten zu werden, „Transparenz“ bekommt das 1,6-fache Gewicht.

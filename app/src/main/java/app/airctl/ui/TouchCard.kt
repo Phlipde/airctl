@@ -3,14 +3,13 @@ package app.airctl.ui
 import android.content.res.Resources
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,9 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -28,7 +25,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,18 +37,15 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.airctl.R
 import app.airctl.protocol.Codes
-import app.airctl.protocol.color
 import app.airctl.protocol.EarbudState
 import app.airctl.protocol.Gesture
+import app.airctl.protocol.color
 import kotlinx.coroutines.launch
 
 /** Touch controls: Left | Right switch over a pager; each page shows the bud and its gesture rows. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSet: (Gesture) -> Unit) = SectionCard(stringResource(R.string.audio_touch_title)) {
     val res = LocalResources.current
@@ -64,18 +57,8 @@ internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSe
         var editing by remember { mutableStateOf<Gesture?>(null) }
         var changed by remember { mutableStateOf<Gesture?>(null) } // last gesture sent, to show the new value while applying
 
-        if (sides.size > 1) Row(
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            sides.forEachIndexed { i, s ->
-                ToggleButton(
-                    checked = pager.currentPage == i,
-                    onCheckedChange = { scope.launch { pager.animateScrollToPage(i) } },
-                    shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                    modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
-                ) { Text(res.side(if (s == 1) "L" else "R")) }
-            }
+        if (sides.size > 1) ChoiceRow(sides, sides[pager.currentPage], true, { scope.launch { pager.animateScrollToPage(sides.indexOf(it)) } }) {
+            res.side(if (it == 1) "L" else "R")
         }
         HorizontalPager(pager, Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
             val side = sides[page]

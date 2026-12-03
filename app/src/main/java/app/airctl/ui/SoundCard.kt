@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -64,7 +65,8 @@ internal fun SoundCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, o
         }
     }
     SoundCurve(bass, treble, 72.dp)
-    ChoiceRow(presets, e.eqPreset, enabled, 48.dp, onSet) { Text(res.eqName(it), style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+    Spacer(Modifier.height(8.dp))
+    ChoiceRow(presets, e.eqPreset, enabled, onSet) { res.eqName(it) }
     Text(
         listOfNotNull(DESC[e.eqPreset]?.let { stringResource(it) }, stringResource(R.string.home_eq_levels, signed(bass), signed(treble))).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,

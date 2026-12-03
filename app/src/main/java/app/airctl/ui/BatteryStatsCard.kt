@@ -22,9 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,16 +95,7 @@ internal fun BatteryStatsCard(state: UiState) = SectionCard(stringResource(R.str
     if (all.size >= 2) for (line in res.summary(all, e.left, e.right)) {
         Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp))
     }
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        RANGES.forEachIndexed { i, (labelRes, _) ->
-            SegmentedButton(
-                selected = range == i,
-                onClick = { range = i },
-                shape = SegmentedButtonDefaults.itemShape(i, RANGES.size),
-                icon = {},
-            ) { Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium) }
-        }
-    }
+    ChoiceRow(RANGES.indices.toList(), range, true, { range = it }) { res.getString(RANGES[it].first) }
     if (samples.size < 2) {
         // Older data outside the chosen range: say so instead of "too little data" (PRD: gaps stay visible)
         val last = all.lastOrNull()?.takeIf { all.size >= 2 && samples.size < 2 }
