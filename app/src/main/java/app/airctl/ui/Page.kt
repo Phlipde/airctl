@@ -2,8 +2,8 @@ package app.airctl.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -35,6 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -103,19 +107,34 @@ internal fun SectionCard(title: String?, content: @Composable () -> Unit) {
     }
 }
 
-/** One choice of a few: round icons with the name below, or slim bars when there are no icons. */
+/** One choice of a few: round icons with the name below, or slim bars when there are no icons. The mark glides to the new choice. */
 @Composable
 internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, onSelect: (Int) -> Unit, icon: ((Int) -> Int)? = null, label: (Int) -> String) {
     val haptic = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().selectableGroup().alpha(if (enabled) 1f else 0.5f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    val index = options.indexOf(selected)
+    // Two speeds: the mark stretches to an oval on its way and rounds up again at the end
+    val head by animateFloatAsState(index.coerceAtLeast(0).toFloat(), tween(180), label = "head")
+    val tail by animateFloatAsState(index.coerceAtLeast(0).toFloat(), tween(300), label = "tail")
+    val gap = 4.dp
+    Row(
+        Modifier.fillMaxWidth().selectableGroup().alpha(if (enabled) 1f else 0.5f).drawBehind {
+            val cell = (size.width - gap.toPx() * (options.size - 1)) / options.size
+            val mark = if (icon != null) Size(60.dp.toPx(), 60.dp.toPx()) else Size(cell - 12.dp.toPx(), 8.dp.toPx())
+            fun left(i: Float) = i * (cell + gap.toPx()) + (cell - mark.width) / 2
+            fun pill(color: Color, from: Float, to: Float) =
+                drawRoundRect(color, Offset(left(from), 8.dp.toPx()), Size(left(to) - left(from) + mark.width, mark.height), CornerRadius(mark.height / 2))
+            for (i in options.indices) pill(colors.onSurface.copy(alpha = 0.1f), i.toFloat(), i.toFloat())
+            if (index >= 0) pill(colors.primary, minOf(head, tail), maxOf(head, tail))
+        },
+        horizontalArrangement = Arrangement.spacedBy(gap),
+    ) {
         for (option in options) {
             val on = option == selected
-            val fill by animateColorAsState(if (on) colors.primary else colors.onSurface.copy(alpha = 0.1f), tween(150), label = "fill")
-            val tint by animateColorAsState(if (on) colors.onPrimary else colors.onSurface, tween(150), label = "tint")
+            val tint by animateColorAsState(if (on) colors.onPrimary else colors.onSurface, tween(180), label = "tint")
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                     .selectable(on, enabled = enabled, role = Role.RadioButton) {
                         if (!on) {
@@ -125,9 +144,10 @@ internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, onS
                     }
                     .heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
             ) {
-                if (icon != null) Box(Modifier.size(60.dp).background(fill, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(icon(option)), contentDescription = null, Modifier.size(26.dp), tint = tint)
-                } else Box(Modifier.padding(horizontal = 4.dp).fillMaxWidth().height(8.dp).background(fill, CircleShape))
+                // Same size as the mark drawn behind
+                Box(Modifier.height(if (icon != null) 60.dp else 8.dp), contentAlignment = Alignment.Center) {
+                    if (icon != null) Icon(painterResource(icon(option)), contentDescription = null, Modifier.size(26.dp), tint = tint)
+                }
                 // Shrinks only with a large system font, instead of clipping "Transparenz"
                 val style = MaterialTheme.typography.labelMedium
                 BasicText(

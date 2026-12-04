@@ -30,6 +30,7 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 | 37 | Beim Öffnen verbindet sich die App nur selbst, wenn das Handy schon Ton an die Earbuds schickt; sonst Knopf „Verbinden“ und Hinweis „Kein Ton von diesem Handy“ | S25-Test: Öffnet die App die Verbindung zuerst, fehlt der Ton. Aufbauen darf ihn nur Android |
 | 38 | Touch-Seite zeigt beide Earbuds groß, der nicht gewählte ist grau – **Nutzer** | – |
 | 39 | Kein aufklappender Text beim Gerätewechsel; Klangbeschreibung unter dem Titel – **Nutzer** | – |
+| 40 | Startseite: Bild beginnt größer und schrumpft beim Scrollen, danach scrollt der Kopf mit; die Auswahl gleitet als Oval zum nächsten Knopf – **Nutzer** | – |
 | 11 | Diagnose nur nach 7× Tippen auf die **Version** (früher: auf die Firmware) | Plan |
 
 ## Verhalten

@@ -42,6 +42,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -65,7 +68,7 @@ import app.airctl.switchDevice
 import app.airctl.transport.LinkState
 
 /**
- * Everything used daily on one page; the rest is behind the gear. The picture has a fixed height and the page
+ * Everything used daily on one page; the rest is behind the gear. The picture keeps its space and the page
  * scrolls, so parts that come and go with the connection never move what is above them.
  */
 @Composable
@@ -76,15 +79,25 @@ fun HomeScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, scrol
     var shown by remember { mutableStateOf(on) }
     if (on || !state.busy) shown = on
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
-        val image = (maxHeight * 0.22f).coerceIn(72.dp, 200.dp)
+        val small = (maxHeight * 0.22f).coerceIn(72.dp, 200.dp)
+        val large = small * 1.35f // more would cut off a loose bud at the edge
+        // Scrolling first shrinks the picture with the title held in place, then everything scrolls
+        fun GraphicsLayerScope.shrunk() = minOf(scroll.value.toFloat(), (large - small).toPx())
         val bottom = contentPadding.calculateBottomPadding() + 16.dp
         Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier.weight(1f).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (shown) bottom else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Header(state) { onPage(Page.Settings) }
-                HeroImage(state.shown, state.live, Modifier.height(image).alpha(if (state.live || shown) 1f else 0.55f))
+                Box(Modifier.graphicsLayer { translationY = shrunk() }) { Header(state) { onPage(Page.Settings) } }
+                HeroImage(
+                    state.shown, state.live,
+                    Modifier.height(large).graphicsLayer {
+                        scaleX = 1 - shrunk() / large.toPx()
+                        scaleY = scaleX
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                    }.alpha(if (state.live || shown) 1f else 0.55f),
+                )
                 if (state.live || shown) BatteryRow(state.shown, state.caseReading)
                 if (shown) {
                     if (on && !vm.demo) NoAudioCard(state)
