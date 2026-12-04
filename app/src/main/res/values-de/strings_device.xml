@@ -46,8 +46,6 @@
     <string name="device_ui_remove_confirm">Entfernen</string>
 
     <!-- Multipoint sheet -->
-    <string name="multipoint_switching">Verbinde mit %1$s …</string>
-    <string name="multipoint_switching_drop">Verbinde mit %1$s … dafür trennen die Earbuds ein anderes Gerät</string>
 
     <!-- Config card -->
     <string name="config_ui_title">Einstellungen sichern</string>

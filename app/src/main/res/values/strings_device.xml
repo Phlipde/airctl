@@ -46,8 +46,6 @@
     <string name="device_ui_remove_confirm">Remove</string>
 
     <!-- Multipoint sheet -->
-    <string name="multipoint_switching">Connecting to %1$s …</string>
-    <string name="multipoint_switching_drop">Connecting to %1$s … the earbuds disconnect another device for it</string>
 
     <!-- Config card -->
     <string name="config_ui_title">Back up settings</string>

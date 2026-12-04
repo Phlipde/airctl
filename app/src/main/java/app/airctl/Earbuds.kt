@@ -1,51 +1,52 @@
 package app.airctl
 
-import app.airctl.protocol.FrameParser
-import android.content.IntentFilter
-import android.content.Intent
-import android.content.BroadcastReceiver
-import app.airctl.transport.BleScanner
-import app.airctl.protocol.Battery
-import app.airctl.protocol.BleAdvert
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
 import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import app.airctl.protocol.Anc
 import app.airctl.protocol.AutoRule
-import app.airctl.protocol.Command
+import app.airctl.protocol.Battery
+import app.airctl.protocol.BleAdvert
 import app.airctl.protocol.CaseReading
 import app.airctl.protocol.Codes
+import app.airctl.protocol.Command
 import app.airctl.protocol.Decoder
 import app.airctl.protocol.DeviceMeta
 import app.airctl.protocol.EarbudState
+import app.airctl.protocol.FrameParser
 import app.airctl.protocol.Gaia
 import app.airctl.protocol.Packet
 import app.airctl.protocol.Setters
 import app.airctl.protocol.hex
 import app.airctl.protocol.parseHex
+import app.airctl.transport.BleScanner
 import app.airctl.transport.Link
 import app.airctl.transport.LinkState
-import app.airctl.transport.RfcommTransport
 import app.airctl.transport.ReplayTransport
+import app.airctl.transport.RfcommTransport
 import java.io.File
+import java.io.IOException
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 private const val FAKE_FRAME = "app.airctl.FAKE_FRAME"
 
@@ -69,7 +70,7 @@ class Earbuds(internal val app: Application) {
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
 
     /** Debug build on the emulator (no earbuds there): play back frames recorded on a phone (assets/recording.txt). */
-    private val demo = BuildConfig.DEBUG && Build.HARDWARE == "ranchu"
+    internal val demo = BuildConfig.DEBUG && Build.HARDWARE == "ranchu"
     /** Debug build on a phone: every received frame of the current connection, pulled with `adb run-as`. */
     private val recording = File(app.filesDir, "recording.txt").takeIf { BuildConfig.DEBUG && !demo }
     internal val prefs = Prefs.of(app)
@@ -146,13 +147,18 @@ class Earbuds(internal val app: Application) {
                 error = error ?: s.error,
             )
         }
-        // Connect once on start; later reconnects come from link drops or the earbuds reappearing
+        // Connect once on start; later reconnects come from link drops or the earbuds reappearing. Only with audio on this
+        // phone: our socket alone opens the Bluetooth link without audio, and the earbuds then do not add it (S25, 2026-12-04)
         val s = _state.value
-        if (!autoConnectTried && s.selected != null && s.link == LinkState.Disconnected) {
+        if (!autoConnectTried && s.selected != null && s.link == LinkState.Disconnected && (demo || (granted && audioConnected()))) {
             autoConnectTried = true
             connect()
         }
     }
+
+    /** shortcut: true for any Bluetooth audio device; ask the A2DP profile proxy if a second one gets in the way. */
+    @SuppressLint("MissingPermission") // callers check it
+    private fun audioConnected() = adapter?.getProfileConnectionState(BluetoothProfile.A2DP) == BluetoothProfile.STATE_CONNECTED
 
     /** Called when Android reports a Bluetooth link to [address] (earbuds taken out of the case). */
     fun onLinkUp(address: String) {

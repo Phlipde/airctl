@@ -46,6 +46,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Emulator: immer `adb -s <serial>` (Handy evtl. parallel); `sdkmanager.bat` in Git Bash trennt Paketnamen am `;` → `--package_file=<datei>`; „System UI reagiert nicht“ nach Boot → Warten, App neu starten; Aufnahme spielt Multipoint-Zurücklesen (`0x0362`) nicht ab; Emulator belegt fast alle 7,9 GB RAM → vor Gradle-Build stoppen (`emu kill`), sonst hängt der Build (Daemon/`packageDebug`)
 - Case-Akku: Earbuds melden alten Case-Wert weiter, solange beide Buds draußen sind → nur „aktuell“ mit Bud im Case oder bei Deckel-Frame `0x030A`/`0x03D4` (`EarbudState.caseLive`, `CaseReading`)
 - Coroutine-Tests ohne coroutines-test: Zustands-Collector in `runBlocking` endet nie → `coroutineContext.cancelChildren()` am Ende; StateFlow verschluckt Zwischenzustände (Checking) → nicht auf jeden Zwischenschritt asserten
+- RFCOMM aus der App öffnet die Bluetooth-Verbindung ohne Ton (A2DP kommt nicht nach, S25 2026-12-04) → Auto-Verbinden beim Start nur bei verbundenem A2DP
 - Kurze UI-Zustände (< 0,5 s, z. B. „Wird angewendet“) erwischt `uiautomator dump` nicht → Endzustand prüfen
 - Python per Bash-Heredoc: Skript in Datei schreiben statt inline; `\r` im Heredoc-Python-String wird echtes CR
 - Earbuds senden gelegentlich einen Akku-Frame `00 64 00` (ein Bud 0 %, Case 0 %) zwischen echten Werten → verworfen (Parser `0x0303` + `ChartData`); Trage-Status hinkt dem „lädt“-Flag Sekunden hinterher („draußen · lädt“)
@@ -89,7 +90,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Nutzer sind fast nur Power-User (2026-12-02): „i“-Erklärung nur, wenn sie Nicht-Offensichtliches sagt (Android-Eigenheit, Quelle/Messung, Datenschutz, Rechenweg); keine Hinweise zu Einleuchtendem (ANC, Multipoint, Trageerkennung, Farben). `SettingRow(hint = null)` = ohne „i“
 - Keine Firmware-Updates, kein Werksreset, kein Umbenennen
 - App-Icon: Produktbild nur lokal, im Repo Kopfhörer-Symbol als Ersatz
-- BLE-Werbung (2026-12-02, Nutzerwahl „voll bauen, später bestätigen“): `BLUETOOTH_SCAN` (`neverForLocation`), Scan nur bei sichtbarer App, gefiltert auf `0x034B` + MAC-Ende; liefert Akku/Case/Deckel ohne Verbindung (`UiState.shown`/`live`); Format nur aus Code bis S25-Test
+- BLE-Werbung (2026-12-02, Nutzerwahl „voll bauen, später bestätigen“): `BLUETOOTH_SCAN` (`neverForLocation`), Scan nur bei sichtbarer App, gefiltert auf `0x034B` + MAC-Ende; liefert Akku/Case/Deckel ohne Verbindung (`UiState.shown`/`live`); Akkuwerte am S25 bestätigt (2026-12-04)
 
 ## Session Log
 

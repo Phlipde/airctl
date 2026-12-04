@@ -1,6 +1,8 @@
 package app.airctl.ui
 
 import android.content.res.Resources
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +38,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -58,17 +66,15 @@ internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSe
         var editing by remember { mutableStateOf<Gesture?>(null) }
         var changed by remember { mutableStateOf<Gesture?>(null) } // last gesture sent, to show the new value while applying
 
-        if (sides.size > 1) ChoiceRow(sides, sides[pager.currentPage], true, { scope.launch { pager.animateScrollToPage(sides.indexOf(it)) } }) {
-            res.side(if (it == 1) "L" else "R")
-        }
+        val select = { side: Int -> scope.launch { pager.animateScrollToPage(sides.indexOf(side)) }; Unit }
+        // targetPage: greys the other bud at once, not halfway through the slide
+        val selected = sides[pager.targetPage]
+        if (vendorImage("l", e.color) != 0) Row(Modifier.fillMaxWidth().selectableGroup()) {
+            for (side in sides) BudChoice(side, side == selected, e.color, Modifier.weight(1f)) { select(side) }
+        } else if (sides.size > 1) ChoiceRow(sides, selected, true, select) { res.side(if (it == 1) "L" else "R") }
         HorizontalPager(pager, Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
             val side = sides[page]
             Column(Modifier.padding(top = 8.dp)) {
-                val img = vendorImage(if (side == 1) "l" else "r", e.color)
-                if (img != 0) Image(
-                    painterResource(img), null,
-                    Modifier.height(120.dp).fillMaxWidth().padding(bottom = 8.dp),
-                )
                 for (g in e.gestures.filter { it.side == side }) {
                     val shown = changed?.takeIf { applying && it.side == g.side && it.tap == g.tap } ?: g
                     Row(
@@ -107,6 +113,28 @@ internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSe
                 }
             }
         }
+    }
+}
+
+/** One earbud as a button; the side not chosen is grey and faded. */
+@Composable
+private fun BudChoice(side: Int, selected: Boolean, color: String?, modifier: Modifier, onClick: () -> Unit) {
+    val on by animateFloatAsState(if (selected) 1f else 0f, tween(200), label = "bud")
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).selectable(selected, role = Role.RadioButton, onClick = onClick).padding(8.dp),
+    ) {
+        Image(
+            painterResource(vendorImage(if (side == 1) "l" else "r", color)), null,
+            Modifier.height(200.dp).fillMaxWidth().alpha(0.35f + 0.65f * on),
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(on) }),
+        )
+        Text(
+            LocalResources.current.side(if (side == 1) "L" else "R"),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 

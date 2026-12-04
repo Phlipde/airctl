@@ -27,6 +27,9 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 | 34 | Auswahl als runde Symbole mit Text darunter (Geräusche) oder als schmale Balken (Klang, Links/Rechts, Zeitraum) statt M3E-Knopfblock – **Nutzer**, Vorlagen: Nothing und Sony | Der Knopfblock gefiel nicht, die Symbole schon |
 | 35 | „Verbinden“ steht unten am Bildschirmrand – **Nutzer** | Mit dem Daumen erreichbar |
 | 36 | Symbole bei den Touch-Gesten – **Nutzer**; einzelne Dateien von fonts.google.com/icons (Apache 2.0) statt der Compose-Bibliothek | Nur zehn kleine Dateien, keine neue Abhängigkeit. Beim Wechsel zwischen zwei Modi steht das Symbol des zuerst genannten |
+| 37 | Beim Öffnen verbindet sich die App nur selbst, wenn das Handy schon Ton an die Earbuds schickt; sonst Knopf „Verbinden“ und Hinweis „Kein Ton von diesem Handy“ | S25-Test: Öffnet die App die Verbindung zuerst, fehlt der Ton. Aufbauen darf ihn nur Android |
+| 38 | Touch-Seite zeigt beide Earbuds groß, der nicht gewählte ist grau – **Nutzer** | – |
+| 39 | Kein aufklappender Text beim Gerätewechsel; Klangbeschreibung unter dem Titel – **Nutzer** | – |
 | 11 | Diagnose nur nach 7× Tippen auf die **Version** (früher: auf die Firmware) | Plan |
 
 ## Verhalten

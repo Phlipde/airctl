@@ -2,30 +2,35 @@
 
 Vorher: die alte App `AIR+ Control` und die Libratone-App beenden (Einstellungen › Apps › Beenden erzwingen). Nur eine App kann die Earbuds steuern.
 
-Ohne Handy nicht prüfbar waren alle Befehle an die Earbuds, der Ton, der Standort und die Berechtigungsseite.
+Abgehakt = am 2026-12-04 am S25 geprüft.
 
 ## Startseite
 
-- [ ] Nach dem Emulator-Test geändert, noch nicht angesehen: sanfter Symbolwechsel bei den Geräuschmodi, „Trennen“ führt zur Startseite
-- [ ] Verbindet beim Öffnen einmal, die Seite springt nicht
-- [ ] Alle vier Geräuschmodi umschalten: Knopf wechselt sofort und bleibt
-- [ ] ANC-Stärke ziehen: hörbar anders, Wert bleibt stehen
-- [ ] Klang-Presets umschalten; im Equalizer Bass und Höhen ziehen: hörbar, oder springt es zurück?
+- [x] Nach dem Emulator-Test geändert, noch nicht angesehen: sanfter Symbolwechsel bei den Geräuschmodi, „Trennen“ führt zur Startseite
+- [x] Verbindet beim Öffnen einmal, die Seite springt nicht
+- [x] Alle vier Geräuschmodi umschalten: Knopf wechselt sofort und bleibt
+- [x] ANC-Stärke: Wert bleibt stehen (50 %)
+- [ ] ANC-Stärke: hörbar anders?
+- [x] Klang-Presets umschalten: bleiben stehen
+- [x] Equalizer ziehen: die Earbuds lehnen den eigenen Klang ab, der Regler springt zurück und ein Hinweis kommt
 - [ ] Zweites Gerät verbinden
 - [ ] Buds ins Case, Deckel zu: Seite zeigt „Verbinden“ und „Zuletzt gesehen“
+
+- [ ] Earbuds sind draußen, aber nicht mit dem Handy verbunden → App öffnen: verbindet sich nicht selbst; nach „Verbinden“ erscheint „Kein Ton von diesem Handy“
 
 ## Earbuds finden (Einstellungen)
 
 - [ ] Buds aus dem Ohr und aus dem Case nehmen, Ton links, dann rechts: nur die gewählte Seite piept
 - [ ] Danach ist die Medienlautstärke wie vorher
-- [ ] Bud ins Ohr: Knopf gesperrt, laufender Ton endet
+- [x] Bud im Ohr: Ton-Knopf gesperrt
+- [ ] Bud ins Ohr: laufender Ton endet
 - [ ] „Ort speichern“ einschalten: erst Standort, dann „Immer zulassen“
 - [ ] App schließen, Buds ins Case, App öffnen: Uhrzeit, Ort und „Karte öffnen“ stimmen
 - [ ] Schalter aus: Ort ist weg
 
 ## Einstellungen
 
-- [ ] Touch-Geste ändern, dann „Rückgängig“
+- [x] Touch-Geste ändern, dann „Rückgängig“
 - [ ] Gerät umbenennen (nur in der App)
 - [ ] Über: 7× auf die Version tippen öffnet die Diagnose
 - [ ] Schnelleinstellungs-Kachel lange drücken, Widget der neuen App hinzufügen

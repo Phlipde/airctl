@@ -2,6 +2,9 @@ package app.airctl.ui
 
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,7 +32,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +58,7 @@ import app.airctl.Earbuds
 import app.airctl.R
 import app.airctl.UiState
 import app.airctl.airApp
+import app.airctl.belongsTo
 import app.airctl.setAnc
 import app.airctl.setEq
 import app.airctl.switchDevice
@@ -81,6 +87,7 @@ fun HomeScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, scrol
                 HeroImage(state.shown, state.live, Modifier.height(image).alpha(if (state.live || shown) 1f else 0.55f))
                 if (state.live || shown) BatteryRow(state.shown, state.caseReading)
                 if (shown) {
+                    if (on && !vm.demo) NoAudioCard(state)
                     if (e.anc != null) SectionCard(stringResource(R.string.home_noise)) { NoiseControls(e, on, vm::setAnc) }
                     if (e.eqPreset != null) SoundCard(e, on, vm::setEq) { onPage(Page.Equalizer) }
                     if (e.devices.isNotEmpty()) HomeDevicesCard(state, vm::switchDevice) { onPage(Page.Devices) }
@@ -157,6 +164,28 @@ private fun Connect(state: UiState, vm: Earbuds, modifier: Modifier) {
             if (state.busy) LoadingIndicator(Modifier.padding(end = 12.dp).size(32.dp), color = MaterialTheme.colorScheme.onPrimary)
             Text(stringResource(if (state.busy) R.string.link_connecting else label), style = MaterialTheme.typography.titleMedium)
         }
+    }
+}
+
+/** Android alone opens the audio connection; without it the app works, but music plays elsewhere. */
+@Composable
+private fun NoAudioCard(state: UiState) {
+    val ctx = LocalContext.current
+    val device = state.selected ?: return
+    val audio = remember { ctx.getSystemService(AudioManager::class.java) }
+    fun here() = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.belongsTo(device) }
+    var playsHere by remember(device) { mutableStateOf(here()) }
+    DisposableEffect(device) {
+        val callback = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) { playsHere = here() }
+            override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) { playsHere = here() }
+        }
+        audio.registerAudioDeviceCallback(callback, null)
+        onDispose { audio.unregisterAudioDeviceCallback(callback) }
+    }
+    if (!playsHere) SectionCard(stringResource(R.string.home_no_audio)) {
+        Text(stringResource(R.string.home_no_audio_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }) { Text(stringResource(R.string.home_bt_settings)) }
     }
 }
 

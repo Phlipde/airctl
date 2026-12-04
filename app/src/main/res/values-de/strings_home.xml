@@ -26,4 +26,6 @@
     <string name="home_not_paired">Noch keine AIR+ 3 gekoppelt. Koppel sie in den Bluetooth-Einstellungen und komm dann zurück.</string>
     <string name="home_failed">Die Earbuds haben nicht geantwortet.\n• Nimm sie aus dem Case.\n• Beende andere Apps, die sie steuern: Libratone oder das ältere AIR+ Control.</string>
     <string name="home_last_battery">Letzter bekannter Akkustand</string>
+    <string name="home_no_audio">Kein Ton von diesem Handy</string>
+    <string name="home_no_audio_hint">Die Earbuds lassen sich steuern, aber das Handy spielt nicht über sie. Tippe sie in den Bluetooth-Einstellungen an.</string>
 </resources>

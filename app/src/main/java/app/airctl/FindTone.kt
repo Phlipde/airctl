@@ -164,10 +164,10 @@ object FindTone {
     private fun AudioManager.playsMusicOn(device: Device) =
         (if (Build.VERSION.SDK_INT >= 33) getAudioDevicesForAttributes(media) else getDevices(AudioManager.GET_DEVICES_OUTPUTS).toList())
             .any { it.belongsTo(device) }
-
-    /** Android may mask the start of the address (XX:XX:XX:XX:AB:CD) or leave it out. */
-    private fun AudioDeviceInfo.belongsTo(device: Device) =
-        (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLE_HEADSET) &&
-            if (address.isEmpty()) productName.toString() == device.name
-            else address.takeLast(5).equals(device.address.takeLast(5), ignoreCase = true)
 }
+
+/** Android may mask the start of the address (XX:XX:XX:XX:AB:CD) or leave it out. */
+internal fun AudioDeviceInfo.belongsTo(device: Device) =
+    (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLE_HEADSET) &&
+        if (address.isEmpty()) productName.toString() == device.name
+        else address.takeLast(5).equals(device.address.takeLast(5), ignoreCase = true)

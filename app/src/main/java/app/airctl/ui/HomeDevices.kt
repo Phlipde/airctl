@@ -1,13 +1,8 @@
 package app.airctl.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +22,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +40,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.airctl.R
 import app.airctl.UiState
-import app.airctl.protocol.DeviceMeta
 import app.airctl.protocol.PairedDevice
 import app.airctl.protocol.shownName
 
@@ -67,7 +60,6 @@ internal fun HomeDevicesCard(state: UiState, onConnect: (String) -> Unit, onMana
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            SwitchHint(devices, state.deviceMeta, state.switching, Modifier.padding(top = 4.dp))
         }
         for (d in devices.sortedBy { order.indexOf(it.mac) }) DeviceRow(d, state, onConnect)
         TextButton(onClick = onManage, modifier = Modifier.align(Alignment.End)) {
@@ -128,31 +120,6 @@ internal fun DeviceStatus(d: PairedDevice, switching: String?, color: Color = Ma
             style = MaterialTheme.typography.labelMedium,
             color = if (r == R.string.device_ui_status_connecting) MaterialTheme.colorScheme.primary else color,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-    }
-}
-
-/**
- * One line while a switch runs: the target, and when the earbuds already held two devices that one of them is
- * disconnected for it (seen on the S25: the count drops to 1 first, then the new device joins).
- */
-@Composable
-internal fun SwitchHint(devices: List<PairedDevice>, meta: Map<String, DeviceMeta>, switching: String?, modifier: Modifier = Modifier) {
-    val target = devices.firstOrNull { it.mac == switching }
-    // Taken when the switch starts (during it the earbuds already report one device less) and kept while fading out
-    var shown by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    LaunchedEffect(switching) { if (target != null) shown = target.shownName(meta) to (devices.count { it.isConnected } >= 2) }
-    AnimatedVisibility(
-        target != null,
-        enter = fadeIn(tween(200)) + expandVertically(tween(200)),
-        exit = fadeOut(tween(150)) + shrinkVertically(tween(200)),
-    ) {
-        val (name, full) = shown ?: return@AnimatedVisibility
-        Text(
-            stringResource(if (full) R.string.multipoint_switching_drop else R.string.multipoint_switching, name),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }

@@ -71,7 +71,7 @@ Daraus: v2 `0x01xx` (< 0x180) → Feature `0x10`, v2 `0x018x–0x01FF` → Featu
 
 ## BLE-Werbung (Akku + Deckel ohne Verbindung)
 
-Status: **aus Code** (Hersteller-App 8.3.1: BLE-Scan während die App offen ist, Parser für Earbud-Protokoll „V1“), am S25 **noch nicht bestätigt**. Eigene Umsetzung: `protocol/BleAdvert.kt`, `transport/BleScanner.kt`.
+Status: **aus Code** (Hersteller-App 8.3.1: BLE-Scan während die App offen ist, Parser für Earbud-Protokoll „V1“), am S25 **bestätigt** (2026-12-04: Akku links, rechts und Case kamen vor der Steuerverbindung und stimmten danach überein; Deckel-Meldung nicht einzeln geprüft). Eigene Umsetzung: `protocol/BleAdvert.kt`, `transport/BleScanner.kt`.
 
 - Herstellerdaten (AD-Typ `FF`) mit Firmen-ID `0x034B` (dieselbe wie der GAIA-Vendor; als Rohbytes `4B 03`).
 - Nutzdaten nach der Firmen-ID: `TT FF FF MM MM MM LL RR CC SN[10]`

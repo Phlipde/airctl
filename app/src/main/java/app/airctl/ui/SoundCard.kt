@@ -62,15 +62,17 @@ internal fun SoundCard(e: EarbudState, enabled: Boolean, onSet: (Int) -> Unit, o
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
         }
     }
+    // Always two lines, so the presets below stay put when the text changes
+    Text(
+        listOfNotNull(DESC[e.eqPreset]?.let { stringResource(it) }, stringResource(R.string.home_eq_levels, signed(bass), signed(treble))).joinToString("\n"),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        minLines = 2,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
     SoundCurve(bass, treble, 72.dp)
     Spacer(Modifier.height(8.dp))
     ChoiceRow(presets, e.eqPreset, enabled, onSet) { res.eqName(it) }
-    Text(
-        listOfNotNull(DESC[e.eqPreset]?.let { stringResource(it) }, stringResource(R.string.home_eq_levels, signed(bass), signed(treble))).joinToString(" · "),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 12.dp),
-    )
 }
 
 /** Bass and treble by hand on the wave dial (no card around it: user's wish); moving a knob switches to the custom sound. */
