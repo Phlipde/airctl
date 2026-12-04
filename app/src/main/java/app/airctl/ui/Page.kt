@@ -4,6 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
@@ -30,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -131,12 +135,13 @@ internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, onS
     ) {
         for (option in options) {
             val on = option == selected
+            val press = remember { MutableInteractionSource() }
             val tint by animateColorAsState(if (on) colors.onPrimary else colors.onSurface, tween(180), label = "tint")
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                    .selectable(on, enabled = enabled, role = Role.RadioButton) {
+                modifier = Modifier.weight(1f)
+                    .selectable(on, press, indication = null, enabled = enabled, role = Role.RadioButton) {
                         if (!on) {
                             haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                             onSelect(option)
@@ -144,8 +149,9 @@ internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, onS
                     }
                     .heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
             ) {
-                // Same size as the mark drawn behind
-                Box(Modifier.height(if (icon != null) 60.dp else 8.dp), contentAlignment = Alignment.Center) {
+                // Same size as the mark drawn behind; the whole column takes the tap, only the mark shows it
+                val mark = if (icon != null) Modifier.size(60.dp) else Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(8.dp)
+                Box(mark.clip(CircleShape).indication(press, LocalIndication.current), contentAlignment = Alignment.Center) {
                     if (icon != null) Icon(painterResource(icon(option)), contentDescription = null, Modifier.size(26.dp), tint = tint)
                 }
                 // Shrinks only with a large system font, instead of clipping "Transparenz"
