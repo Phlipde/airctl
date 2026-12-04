@@ -76,7 +76,7 @@
     <string name="config_ui_diag_link">Verbindung</string>
 
     <!-- Rules card -->
-    <string name="rules_title">Automatisch</string>
+    <string name="rules_title">Regeln</string>
     <string name="rules_empty">Keine Regeln. Beispiel: „Beim Verbinden → Transparenz“ oder „Akku ≤ 20 % → ANC Min“ (spart Strom).</string>
     <string name="rules_remove">Entfernen</string>
     <string name="rules_last">Zuletzt: %1$s</string>

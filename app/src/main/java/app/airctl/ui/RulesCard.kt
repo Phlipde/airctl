@@ -73,8 +73,8 @@ private fun AddRuleDialog(state: UiState, onDismiss: () -> Unit, onAdd: (AutoRul
                     for (t in triggers) FilterChip(trigger == t, { trigger = t }, label = { Text(res.ruleTrigger(t)) })
                 }
                 Text(stringResource(R.string.rules_then), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (a in actions) FilterChip(action == a, { action = a }, label = { Text(res.ruleAction(a)) })
+                for (group in actions.partition { it is RuleAction.SetAnc }.toList()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (a in group) FilterChip(action == a, { action = a }, label = { Text(res.ruleAction(a)) })
                 }
                 Text(
                     stringResource(if (trigger is Trigger.BatteryAtMost) R.string.rules_hint_battery else R.string.rules_hint_connect),

@@ -48,7 +48,7 @@ import app.airctl.protocol.shownName
  * runs, so rows only change their status text and regroup once the earbuds report the result.
  */
 @Composable
-internal fun HomeDevicesCard(state: UiState, onConnect: (String) -> Unit, onManage: () -> Unit) = Card(Modifier.fillMaxWidth()) {
+internal fun HomeDevicesCard(state: UiState, onConnect: (String) -> Unit, onManage: () -> Unit) = Card(Modifier.fillMaxWidth(), colors = cardColors()) {
     val devices = state.earbuds.devices
     var order by remember { mutableStateOf(emptyList<String>()) }
     if (state.switching == null) order = devices.sortedByDescending { it.rank }.map { it.mac }

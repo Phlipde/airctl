@@ -50,7 +50,7 @@ internal fun Earbuds.runRules(e: EarbudState) {
     firedRules = fired
     for (r in due) {
         when (val a = r.action) {
-            is RuleAction.SetAnc -> if (e.anc?.let { it.mode == a.mode && (a.mode != Codes.ANC_ON || it.level == a.level) } != true) setAnc(a.mode, a.level)
+            is RuleAction.SetAnc -> if (e.anc?.let { it.mode == a.mode && (a.mode != Codes.ANC_ON || it.level == a.level) } != true) setAncExact(a.mode, a.level)
             is RuleAction.SetEq -> if (e.eqPreset != a.preset && (e.eqPresets.isEmpty() || a.preset in e.eqPresets)) setEq(a.preset)
         }
         note("Regel: ${app.resources.ruleLabel(r.trigger, r.action)}")
@@ -81,7 +81,7 @@ fun Earbuds.importConfig(c: AppConfig) {
     if (c.devices.isNotEmpty()) saveMeta(_state.value.deviceMeta + c.devices)
     if (!_state.value.connected) return
     val e = _state.value.earbuds
-    c.anc?.takeIf { it != e.anc && it.mode in Codes.ancModes }?.let { setAnc(it.mode, it.level) }
+    c.anc?.takeIf { it != e.anc && it.mode in Codes.ancModes }?.let { setAncExact(it.mode, it.level) }
     c.eqPreset?.takeIf { it != e.eqPreset && it != Codes.EQ_CUSTOM && (e.eqPresets.isEmpty() || it in e.eqPresets) }?.let(::setEq)
     c.gestures.filter { it !in e.gestures && it.action in Codes.actionsFor(e.gestureCaps[it.side to it.tap]) }.forEach(::setGesture)
     c.wearDetect?.takeIf { e.wearDetect != null && it != e.wearDetect }?.let(::setWearDetect)

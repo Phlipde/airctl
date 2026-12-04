@@ -40,3 +40,9 @@ Abgehakt = am 2026-12-04 am S25 geprüft.
 Die neue App hat eigene Daten. Alte App: Mehr › Einstellungen sichern › „Akkuverlauf mitsichern“ › Exportieren. Neue App: Einstellungen › Einstellungen sichern › Importieren.
 
 Danach Geräuschmodus, Klang und Gesten wieder so einstellen wie vorher.
+
+## Nach der Übernahme in main
+
+- [x] Update über die alte App: Akkuverlauf bleibt
+- [x] Getrennt: letzte Akkustände groß und gedämpft
+- [ ] Regel „Beim Verbinden → ANC Min“ aus Transparenz: ANC-Stärke steht danach auf Min

@@ -11,14 +11,13 @@ android {
     }
 
     defaultConfig {
-        // Redesign branch: own id, so it installs next to the main app (docs/redesign/ENTSCHEIDUNGEN.md)
-        applicationId = "app.airctl.redesign"
+        applicationId = "app.airctl"
         // Android 12+: one permission model (BLUETOOTH_CONNECT), the target phone runs Android 17
         minSdk = 31
         targetSdk = 37
         // Release pipeline: tag v1.2.3 → versionName 1.2.3, versionCode = workflow run number
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "0.3.0-redesign"
+        versionName = System.getenv("VERSION_NAME") ?: "0.3.0"
     }
 
     // Release key only from the environment (GitHub secrets, see .github/workflows/release.yml); without it the

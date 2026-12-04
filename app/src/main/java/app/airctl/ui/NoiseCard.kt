@@ -49,14 +49,13 @@ private val INFO = mapOf(
 internal fun NoiseControls(e: EarbudState, enabled: Boolean, onSet: (Int, Int) -> Unit) = Column {
     val res = LocalResources.current
     val anc = e.anc
-    val ancShort = stringResource(R.string.audio_anc_short)
-    ChoiceRow(Codes.ancModes, anc?.mode, enabled, { onSet(it, 100) }, ICONS::getValue) { if (it == Codes.ANC_ON) ancShort else res.ancMode(it) }
+    ChoiceRow(Codes.ancModes, anc?.mode, enabled, { onSet(it, 100) }, ICONS::getValue) { res.ancMode(it) }
     AnimatedVisibility(
         anc?.mode == Codes.ANC_ON,
         enter = fadeIn(tween(200)) + expandVertically(tween(200)),
         exit = fadeOut(tween(100)) + shrinkVertically(tween(200)),
     ) { Strength(anc?.level ?: 0, enabled) { onSet(Codes.ANC_ON, it) } }
-    anc?.let { INFO[it.mode] }?.let {
+    anc?.let { if (it.off) R.string.home_noise_anc_min else INFO[it.mode] }?.let {
         Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
     }
 }

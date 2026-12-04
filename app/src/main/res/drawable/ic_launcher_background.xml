@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Redesign branch: amber instead of the main app's blue-grey, so the two icons are easy to tell apart -->
+<!-- Soft cool gradient; the black case reads well on it -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="270"
-        android:endColor="#FFF2A65A"
-        android:startColor="#FFFFE3BF" />
+        android:endColor="#FFC3D1E3"
+        android:startColor="#FFF3F6FA" />
 </shape>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Shared labels for protocol codes (ui/Labels.kt). English is the default; German in values-de. -->
 <resources>
-    <string name="app_name">AIR+ Redesign</string>
+    <string name="app_name">AIR+ Control</string>
     <string name="percent">%1$d%%</string>
     <string name="on">on</string>
     <string name="off">off</string>
@@ -10,7 +10,7 @@
     <string name="case_label">Case</string>
 
     <string name="anc_transparent">Transparency</string>
-    <string name="anc_on">Noise cancelling</string>
+    <string name="anc_on">ANC</string>
     <string name="anc_auto">Auto</string>
     <string name="anc_sport">Sport</string>
     <string name="anc_mode_unknown">Mode %1$d</string>

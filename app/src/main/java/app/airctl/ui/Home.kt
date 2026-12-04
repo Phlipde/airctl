@@ -98,7 +98,7 @@ fun HomeScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, scrol
                         transformOrigin = TransformOrigin(0.5f, 1f)
                     }.alpha(if (state.live || shown) 1f else 0.55f),
                 )
-                if (state.live || shown) BatteryRow(state.shown, state.caseReading)
+                if (state.live || shown) BatteryRow(state.shown, state.caseReading) else LastBattery()
                 if (shown) {
                     if (on && !vm.demo) NoAudioCard(state)
                     if (e.anc != null) SectionCard(stringResource(R.string.home_noise)) { NoiseControls(e, on, vm::setAnc) }
@@ -106,7 +106,6 @@ fun HomeScreen(state: UiState, vm: Earbuds, contentPadding: PaddingValues, scrol
                     if (e.devices.isNotEmpty()) HomeDevicesCard(state, vm::switchDevice) { onPage(Page.Devices) }
                 } else {
                     LastSeenCard()
-                    if (!state.live) LastBatteryCard()
                 }
             }
             if (!shown) Connect(state, vm, Modifier.padding(start = 16.dp, end = 16.dp, bottom = bottom))
@@ -202,21 +201,21 @@ private fun NoAudioCard(state: UiState) {
     }
 }
 
+/** Last stored levels where the live ones stand otherwise, muted and with their age. */
 @Composable
-private fun LastBatteryCard() {
+private fun LastBattery() {
     val history = LocalContext.current.airApp.batteryHistory
     val last = remember { history.load(System.currentTimeMillis() - BatteryHistory.KEEP_MS).lastOrNull() } ?: return
     val res = LocalResources.current
-    val caseName = stringResource(R.string.case_label)
-    SectionCard(stringResource(R.string.home_last_battery)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row {
+            BatteryValue(res.side("L"), last.left, Modifier.weight(1f), null, stale = true)
+            BatteryValue(stringResource(R.string.case_label), last.case, Modifier.weight(1f), null, stale = true)
+            BatteryValue(res.side("R"), last.right, Modifier.weight(1f), null, stale = true)
+        }
         Text(
-            listOfNotNull(
-                last.left?.let { "${res.side("L")} ${res.percent(it.percent)}" },
-                last.case?.let { "$caseName ${res.percent(it.percent)}" },
-                last.right?.let { "${res.side("R")} ${res.percent(it.percent)}" },
-                res.ageText(last.time, System.currentTimeMillis()),
-            ).joinToString(" · "),
-            style = MaterialTheme.typography.bodyMedium,
+            stringResource(R.string.home_last_battery, res.ageText(last.time, System.currentTimeMillis())),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

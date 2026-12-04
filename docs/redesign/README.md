@@ -4,11 +4,8 @@ Ziel: Alles Tägliche auf eine Startseite, alles andere hinter das Zahnrad (Spez
 
 ## Zweig-Strategie
 
-- Zweig `redesign` im selben Repo. `main` bleibt die alte App (v0.2.0).
-- App-ID `app.airctl.redesign` (in `app/build.gradle.kts`): beide Apps lassen sich nebeneinander installieren.
-- Zurück zur alten App: `main` nutzen.
-- Übernehmen: `redesign` in `main` mergen und die App-ID auf `app.airctl` zurücksetzen.
-- Auf `redesign` kein `vX.Y.Z`-Tag (sonst baut die Pipeline ein Release).
+- Seit 2026-12-04 in `main` übernommen, App-ID wieder `app.airctl`.
+- Zurück zur alten App: Tag `v0.2.0`.
 
 ## Dokumente
 

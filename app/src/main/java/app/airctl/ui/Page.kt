@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,7 +53,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.airctl.R
 
 /** Every screen of the app; back goes to [parent]. */
@@ -100,10 +101,14 @@ internal fun SubPage(page: Page, contentPadding: PaddingValues, onBack: () -> Un
     }
 }
 
+/** With some wallpaper palettes Material would give cards the muted text colour, titles included. */
+@Composable
+internal fun cardColors() = CardDefaults.cardColors(contentColor = MaterialTheme.colorScheme.onSurface)
+
 @Composable
 internal fun SectionCard(title: String?, content: @Composable () -> Unit) {
     val shown = title?.takeIf { it != LocalPageTitle.current }
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), colors = cardColors()) {
         Column(Modifier.padding(16.dp)) {
             if (shown != null) Text(shown, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
             content()
@@ -160,7 +165,7 @@ internal fun ChoiceRow(options: List<Int>, selected: Int?, enabled: Boolean, onS
                     label(option),
                     maxLines = 1,
                     style = style.copy(color = if (on) colors.onSurface else colors.onSurfaceVariant),
-                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize),
+                    autoSize = TextAutoSize.StepBased(minFontSize = with(LocalDensity.current) { 9.dp.toSp() }, maxFontSize = style.fontSize),
                 )
             }
         }

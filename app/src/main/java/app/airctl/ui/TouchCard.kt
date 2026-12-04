@@ -79,9 +79,9 @@ internal fun TouchCard(e: EarbudState, enabled: Boolean, applying: Boolean, onSe
                     val shown = changed?.takeIf { applying && it.side == g.side && it.tap == g.tap } ?: g
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
                             .clickable(enabled = enabled && !applying, role = Role.Button) { editing = g }
-                            .padding(vertical = 8.dp),
+                            .padding(8.dp),
                     ) {
                         val color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         Box(Modifier.size(44.dp).background(color.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {

@@ -5,7 +5,10 @@ import app.airctl.protocol.Codes
 import app.airctl.protocol.Commands
 import app.airctl.protocol.Gesture
 import app.airctl.protocol.Setters
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /* Earbud and app settings of [Earbuds]: one write each, read back where a GET exists (Earbuds.write). */
 
@@ -35,6 +38,16 @@ fun Earbuds.refreshBattery() = sendFrame(0x0303, Commands.unixTime(), "Akku")
 fun Earbuds.setAnc(mode: Int, level: Int) {
     val modeChange = _state.value.earbuds.anc?.mode != mode
     write(Setters.anc(mode, level)) { it.copy(anc = Anc(mode, if (modeChange) it.anc?.level ?: level else level)) }
+}
+
+/** Like [setAnc], but also sure to set the strength: the earbuds ignore it during a mode change, so it goes out again after. */
+internal fun Earbuds.setAncExact(mode: Int, level: Int) {
+    val modeChange = _state.value.earbuds.anc?.mode != mode
+    setAnc(mode, level)
+    if (modeChange && mode == Codes.ANC_ON) scope.launch {
+        val now = withTimeoutOrNull(5_000) { _state.first { it.earbuds.anc?.mode == mode } }?.earbuds?.anc
+        if (now != null && now.level != level) setAnc(mode, level)
+    }
 }
 
 /** Off = ANC at strength 0; on again restores the mode used before. */

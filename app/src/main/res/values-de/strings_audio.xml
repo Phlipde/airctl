@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="audio_anc_short">ANC</string>
     <string name="audio_eq_title">Klang</string>
     <string name="audio_eq_bass">Bass</string>
     <string name="audio_eq_treble">Höhen</string>

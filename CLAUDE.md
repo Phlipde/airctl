@@ -9,7 +9,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - `Earbuds.kt` -- eine RFCOMM-Verbindung für die ganze App (Activity, Service, Kachel, Widget): Verbinden, Pakete, `write` mit Zurücklesen, Log; `UiState.kt` (StateFlow-Zustand); Einstellungen als Erweiterungsfunktionen in `EarbudsSettings.kt` (ANC, EQ, Gesten, App-Schalter) und `EarbudsDevices.kt` (Geräte, Regeln, Export/Import) -- in `ui/` brauchen sie `import app.airctl.setAnc` usw.
 - `AirApp.kt` -- Collector: Widget-Update, Akku-Verlauf (`files/battery.csv`), Earbud-Farbe in Prefs; `vendorImage()` Helfer
 - `transport/Link.kt` -- Verbindungs-Zustandsmaschine ohne Android (Disconnected/Connecting/Checking/Connected/Failed, Retries, 8-s-Prüfung), getestet in `LinkTest`
-- UI (Branch `redesign`): `MainActivity` (Navigation über `ui/Page.kt` `Page`-Enum mit `parent`), `ui/Home.kt` (Startseite: Akku, `NoiseCard`, `SoundCard`, `HomeDevices`; getrennt: Verbinden + zuletzt gesehen), `ui/SettingsPages.kt` (Zahnrad-Liste + alle Unterseiten), `ui/ErrorOverlay.kt`, `FindTone.kt` (Ton auf einem Earbud), `LastSeen.kt` (Zeit/Ort beim Trennen); Plan und Entscheidungen in `docs/redesign/`
+- UI: `MainActivity` (Navigation über `ui/Page.kt` `Page`-Enum mit `parent`), `ui/Home.kt` (Startseite: Akku, `NoiseCard`, `SoundCard`, `HomeDevices`; getrennt: Verbinden + zuletzt gesehen), `ui/SettingsPages.kt` (Zahnrad-Liste + alle Unterseiten), `ui/ErrorOverlay.kt`, `FindTone.kt` (Ton auf einem Earbud), `LastSeen.kt` (Zeit/Ort beim Trennen); Plan und Entscheidungen in `docs/redesign/`
 - Texte: `res/values*/strings_<thema>.xml` (Englisch Standard, Deutsch `values-de`); Codes → Text nur in `ui/Labels.kt` (`Resources`-Erweiterungen), `protocol/` bleibt Android-frei
 - BLE-Werbung: `protocol/BleAdvert.kt` (Parser, getestet) + `transport/BleScanner.kt` (Scan nur bei sichtbarer App); `UiState.shown`/`live` = Steuerverbindung, sonst Werbung
 - Design: `PRODUCT.md` + `DESIGN.md` (+ `.impeccable/design.json`, Kritiken in `.impeccable/critique/`) über `/impeccable`; `ui/Theme.kt` `AirTheme` = Material 3 Expressive + Dynamic Color bzw. MaterialKolor (Earbud-Farbe)
@@ -19,14 +19,14 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 ### Commands
 
 - `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"; ./gradlew -q assembleDebug testDebugUnitTest` -- Build + Unit-Tests (Git Bash)
-- `adb -s RFCY3005MWE install -r --user 0 app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25; immer `--user 0`, sonst landet die App auch im Dual-App-Profil (Nutzerwunsch 2026-12-02). Redesign-App: `am start -n app.airctl.redesign/app.airctl.MainActivity`, `run-as app.airctl.redesign`; vorher die alte App `app.airctl` stoppen (nur eine kann verbunden sein)
+- `adb -s RFCY3005MWE install -r --user 0 app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25; immer `--user 0`, sonst landet die App auch im Dual-App-Profil (Nutzerwunsch 2026-12-02). Starten: `am start -n app.airctl/app.airctl.MainActivity`, `run-as app.airctl`; vorher die alte App `app.airctl` stoppen (nur eine kann verbunden sein)
 - `git tag vX.Y.Z && git push origin vX.Y.Z` -- Release: GitHub Actions baut signierte R8-APK + Release (Repo `Phlipde/airctl`, privat; Schlüssel außerhalb des Repos, siehe `docs/RELEASE.md`); nie lokal gebaute Release-APK weitergeben (enthält Herstellerbilder)
 - `adb shell uiautomator dump //sdcard/ui.xml; adb exec-out cat //sdcard/ui.xml` -- UI per adb lesen (doppelter Slash in Git Bash)
 - `"$SDK/build-tools/*/aapt2.exe" dump xmltree <apk> --file res/...` -- prüfen, welche Ressource im APK gelandet ist
-- `adb exec-out run-as app.airctl.redesign cat files/recording.txt > app/src/vendor/assets/recording.txt` -- Earbud-Frames der letzten Verbindung (Debug-Build am Handy) holen; im Emulator (Debug, `ranchu`) spielt `ReplayTransport` sie als Fake-Earbuds ab (gitignored, enthält Namen/MACs/Seriennummer)
+- `adb exec-out run-as app.airctl cat files/recording.txt > app/src/vendor/assets/recording.txt` -- Earbud-Frames der letzten Verbindung (Debug-Build am Handy) holen; im Emulator (Debug, `ranchu`) spielt `ReplayTransport` sie als Fake-Earbuds ab (gitignored, enthält Namen/MACs/Seriennummer)
 - `"/c/Program Files/kdenlive/bin/ffmpeg.exe"` -- Bilder/WebP ansehen, Kontaktbögen, Icon-Vorschau (kein PIL installiert)
 - `SDK=~/Documents/Projects/android-sdk; "$SDK/emulator/emulator.exe" -avd airctl_test -no-snapshot-save -no-boot-anim &` -- Emulator starten (AVD `airctl_test`, API 37 google_apis x86_64, WHPX, Boot ~55 s)
-- `until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done` -- warten bis gebootet; danach `adb -s emulator-5554 install -r <apk>` + `shell am start -n app.airctl.redesign/app.airctl.MainActivity`; beenden: `adb -s emulator-5554 emu kill`
+- `until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; done` -- warten bis gebootet; danach `adb -s emulator-5554 install -r <apk>` + `shell am start -n app.airctl/app.airctl.MainActivity`; beenden: `adb -s emulator-5554 emu kill`
 - `curl -s https://repo1.maven.org/maven2/<group/path>/<artifact>/maven-metadata.xml` -- aktuelle Bibliotheksversion; API per `-sources.jar` (Maven) bzw. `javap` auf `classes.jar` im Gradle-Cache-AAR prüfen statt raten
 
 ### Gotchas
@@ -108,3 +108,4 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - 2026-12-02: [Decisions] UX-Review (`docs/ux-review/`) → Phase 5 (`docs/phase5/`); Bestätigungs-Snackbar verworfen; „i“-Hinweise nur für Nicht-Offensichtliches (Power-User)
 - 2026-12-02: [Architecture] Hersteller-App liest Akku/Deckel per BLE-Werbung (Firma `0x034B`, Typ `04`/`06`, Flags LE) → nachgebaut, Format in `PROTOCOL.md` „BLE-Werbung“, S25-Bestätigung offen (Rohdaten im Log)
 - 2026-12-03: [Architecture] Branch `redesign`: eigene App-ID `app.airctl.redesign`, eine Startseite statt vier Tabs, Earbuds finden, zuletzt gesehen; Entscheidungen in `docs/redesign/ENTSCHEIDUNGEN.md`; `main` = alte App
+- 2026-12-04: [Decisions] Redesign ist in `main` übernommen (App-ID wieder `app.airctl`); alte 4-Tab-App = Tag `v0.2.0`

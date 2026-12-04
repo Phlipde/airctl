@@ -65,6 +65,14 @@ Einzelne Teile übernehmen: `git checkout redesign -- <Datei>` auf `main`, oder 
 | 32 | Verschoben (machbar): abgelehnte Befehle automatisch noch einmal senden | Die App liest nach und meldet „nicht übernommen“; ein zweites Senden würde ignorierte Werte nicht ändern |
 | 33 | Verschoben (machbar): eigener Hinweis, wenn die Libratone-App installiert ist, und mehrseitige Einführung | Die Fehlermeldung beim Verbinden nennt die App schon, die Berechtigungsseite erklärt den Start |
 
+## Übernahme und Design-Kritik (2026-12-04)
+
+| Nr. | Entscheidung | Grund |
+|---|---|---|
+| 41 | Redesign ist die neue `main`-Version – **Nutzer**. App-ID und Symbol wieder wie vorher (ersetzt 1–3) | Alte App bleibt als Tag `v0.2.0` |
+| 42 | Keine Klangkurve mehr auf der Startseite | Equalizer wird selten genutzt; die Kurve gibt es auf der Equalizer-Seite |
+| 43 | Tippen auf ANC lässt die gespeicherte Stärke, Regeln und Import setzen sie nach dem Moduswechsel noch einmal | Die Earbuds ignorieren die Stärke beim Moduswechsel |
+
 ## Offene Fragen an dich
 
 1. Was macht der Sport-Modus hörbar anders als ANC? Dann schreibe ich einen richtigen Erklärtext.

@@ -6,10 +6,9 @@
     <string name="home_strength">Strength</string>
     <string name="home_noise_transparent">Lets your surroundings in: announcements, traffic and conversations.</string>
     <string name="home_noise_anc">Blocks out noise around you.</string>
+    <string name="home_noise_anc_min">Barely blocks any noise at this strength.</string>
     <string name="home_noise_auto">Meant to adjust noise cancelling to your surroundings by itself.</string>
     <string name="home_noise_sport">Meant for sport. Libratone does not describe this mode any further.</string>
-    <string name="home_eq_levels">Bass %1$s, treble %2$s</string>
-    <string name="home_eq_mids">Mids</string>
     <string name="home_eq_switches">Moving a knob switches the sound to “Custom”.</string>
     <string name="home_devices_count">%1$d connected · %2$d paired</string>
     <string name="home_devices_this">This phone</string>
@@ -24,8 +23,8 @@
     <string name="home_bt_off">Bluetooth is off on this phone.</string>
     <string name="home_bt_settings">Open Bluetooth settings</string>
     <string name="home_not_paired">No AIR+ 3 paired yet. Pair them in the Bluetooth settings, then come back.</string>
-    <string name="home_failed">The earbuds did not answer.\n• Take them out of the case.\n• Force stop other apps that control them: Libratone or the older AIR+ Control.</string>
-    <string name="home_last_battery">Last known battery</string>
+    <string name="home_failed">The earbuds did not answer.\n• Take them out of the case.\n• Force stop other apps that control them, such as Libratone.</string>
+    <string name="home_last_battery">Last reading: %1$s</string>
     <string name="home_no_audio">No sound from this phone</string>
     <string name="home_no_audio_hint">The earbuds can be controlled, but this phone does not play through them. Tap them in the Bluetooth settings.</string>
 </resources>

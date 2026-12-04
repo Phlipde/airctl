@@ -26,7 +26,7 @@ Betrifft: `ui/Theme.kt`, `Earbuds.kt`, `EarbudsSettings.kt`, `transport/Link.kt`
 - [ ] Zurücklesen nicht blockierend
 
 ## Release und Betrieb
-- [ ] App-ID `app.airctl.redesign` beibehalten bis zur Übernahme
+- [x] App-ID `app.airctl.redesign` beibehalten bis zur Übernahme
 - [ ] versionCode aus Workflow-Lauf: existiert (`app/build.gradle.kts`)
 - [ ] Releases über GitHub: existiert; kein Tag auf `redesign`
 - [ ] Texte vollständig DE/EN: `py -I research/scripts/check_strings.py` vor jedem Commit mit Textänderung

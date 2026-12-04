@@ -160,7 +160,7 @@ Das Produktbild steht ohne Form und ohne Karte direkt auf dem Seitenhintergrund 
 
 ## Components
 
-**Redesign (Branch `redesign`):** Statt der Knopfgruppe unten `ChoiceRow` (`ui/Page.kt`): runde 60-dp-Symbole mit Text darunter, ohne Symbole schmale Balken.
+**Seit dem Redesign:** Statt der Knopfgruppe unten `ChoiceRow` (`ui/Page.kt`): runde 60-dp-Symbole mit Text darunter, ohne Symbole schmale Balken.
 
 ### Verbundene Knopfgruppe (Geräuschsteuerung)
 - **Charakter:** die zentrale Bedienung, ein Tipp pro Wechsel.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AIR+ Redesign</string>
+    <string name="app_name">AIR+ Control</string>
     <string name="percent">%1$d %%</string>
     <string name="on">an</string>
     <string name="off">aus</string>
@@ -9,7 +9,7 @@
     <string name="case_label">Case</string>
 
     <string name="anc_transparent">Transparenz</string>
-    <string name="anc_on">Geräuschreduzierung</string>
+    <string name="anc_on">ANC</string>
     <string name="anc_auto">Auto</string>
     <string name="anc_sport">Sport</string>
     <string name="anc_mode_unknown">Modus %1$d</string>

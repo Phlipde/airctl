@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tile_label">Redesign: Noise</string>
+    <string name="tile_label">Noise control</string>
 
 
     <string name="perm_title">Access to your earbuds</string>

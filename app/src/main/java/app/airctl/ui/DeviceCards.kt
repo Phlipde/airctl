@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Card
 import androidx.compose.material3.AlertDialog
@@ -62,11 +63,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import app.airctl.protocol.Battery
 import app.airctl.protocol.Codes
 import app.airctl.protocol.EarbudState
@@ -152,7 +156,13 @@ internal fun DevicesCard(
     for (d in e.devices) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.device_ui_details)) { open = d.mac }.padding(vertical = 8.dp),
+            // The press effect reaches 8 dp past the text on both sides; the text stays in line with the rows above
+            modifier = Modifier.layout { m, c ->
+                val edge = 8.dp.roundToPx()
+                val row = m.measure(c.offset(horizontal = 2 * edge))
+                layout(row.width - 2 * edge, row.height) { row.place(-edge, 0) }
+            }.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.device_ui_details)) { open = d.mac }.padding(8.dp),
         ) {
             Icon(painterResource(deviceIcon(meta[d.mac]?.type)), contentDescription = meta[d.mac]?.type?.let(res::deviceType), modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))

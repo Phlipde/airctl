@@ -6,10 +6,9 @@
     <string name="home_strength">Stärke</string>
     <string name="home_noise_transparent">Lässt die Umgebung durch: Durchsagen, Verkehr und Gespräche.</string>
     <string name="home_noise_anc">Blendet Geräusche um dich herum aus.</string>
+    <string name="home_noise_anc_min">Blendet bei dieser Stärke kaum Geräusche aus.</string>
     <string name="home_noise_auto">Soll die Geräuschunterdrückung selbst an die Umgebung anpassen.</string>
     <string name="home_noise_sport">Für Sport gedacht. Genauer beschreibt Libratone den Modus nicht.</string>
-    <string name="home_eq_levels">Bass %1$s, Höhen %2$s</string>
-    <string name="home_eq_mids">Mitten</string>
     <string name="home_eq_switches">Sobald du einen Regler bewegst, wechselt der Klang auf „Eigene“.</string>
     <string name="home_devices_count">%1$d verbunden · %2$d gekoppelt</string>
     <string name="home_devices_this">Dieses Handy</string>
@@ -24,8 +23,8 @@
     <string name="home_bt_off">Bluetooth ist auf diesem Handy aus.</string>
     <string name="home_bt_settings">Bluetooth-Einstellungen öffnen</string>
     <string name="home_not_paired">Noch keine AIR+ 3 gekoppelt. Koppel sie in den Bluetooth-Einstellungen und komm dann zurück.</string>
-    <string name="home_failed">Die Earbuds haben nicht geantwortet.\n• Nimm sie aus dem Case.\n• Beende andere Apps, die sie steuern: Libratone oder das ältere AIR+ Control.</string>
-    <string name="home_last_battery">Letzter bekannter Akkustand</string>
+    <string name="home_failed">Die Earbuds haben nicht geantwortet.\n• Nimm sie aus dem Case.\n• Beende andere Apps, die sie steuern, z. B. Libratone.</string>
+    <string name="home_last_battery">Letzter Stand: %1$s</string>
     <string name="home_no_audio">Kein Ton von diesem Handy</string>
     <string name="home_no_audio_hint">Die Earbuds lassen sich steuern, aber das Handy spielt nicht über sie. Tippe sie in den Bluetooth-Einstellungen an.</string>
 </resources>
