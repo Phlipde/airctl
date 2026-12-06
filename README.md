@@ -6,6 +6,17 @@ account, no internet permission, everything stays on the phone.
 **Not affiliated with, endorsed by or supported by Libratone.** "Libratone" and "AIR+" are trademarks of their
 owner and are only used to say which earbuds this app works with.
 
+<p>
+  <img src="docs/screenshots/home.png" width="24%" alt="Home: battery of both earbuds and the case, noise control, sound">
+  <img src="docs/screenshots/eq.png" width="24%" alt="Equalizer with bass and treble dial">
+  <img src="docs/screenshots/settings.png" width="24%" alt="Settings list">
+  <img src="docs/screenshots/battery.png" width="24%" alt="Battery history chart and battery ageing">
+</p>
+
+> **No product pictures.** The official app shows photos of the earbuds and the case. They belong to the
+> manufacturer, so they are not in this repository or in the released APK. The app works the same without them;
+> the home page simply has no picture at the top.
+
 ## Features
 
 - Noise control: ANC with strength, transparency, sport and auto mode
@@ -21,6 +32,25 @@ owner and are only used to say which earbuds this app works with.
 - English and German
 
 What it does not do, on purpose: firmware updates, factory reset, renaming or unpairing the earbuds.
+
+## How it works
+
+The app talks to the earbuds the same way the official app does: over a Bluetooth Classic (RFCOMM) control
+channel with Libratone's commands. Every setting is read back from the earbuds after it is sent, so what the app
+shows is what the earbuds report, not what it hoped to set. When the control channel is not open, battery levels
+still come from the earbuds' Bluetooth broadcasts.
+
+- **Battery history** is recorded only while the app is connected (optionally in the background) and kept on the
+  phone for 30 days. Battery ageing needs about two months of data before it says anything.
+- **Background connection** keeps the link open for the widget, tile, notification and rules. It costs little
+  battery; turn it off in Settings › App settings if you only want the app while it is open.
+- **Multipoint**: the earbuds hold two active connections. Switching to a third device replaces the one that is
+  not playing. Some laptops (seen with Windows) do not accept the incoming connection; connect from the laptop then.
+- **Custom sound**: bass and treble from −3 to +3. The earbuds accept and report it, but they do not list it as a
+  supported preset, so the app marks it as experimental.
+
+Tested on a Samsung Galaxy S25 (Android 17) with AIR+ 3 firmware 277 (case 60). Other phones and
+firmware versions should work; reports are welcome.
 
 ## Install
 

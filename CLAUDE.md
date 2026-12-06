@@ -80,7 +80,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 - Subagenten: Sonnet für einfache Aufgaben, Haiku für Routine (Suchen, Umbenennen, Doku-Abgleich); bei Unsicherheit Nutzer fragen
 - „Aus“-Modus = ANC Stärke 0: Earbuds haben keinen Aus-Modus (`00` wird ignoriert)
 - `0x0343` (Gerät entfernen) und `0x0351` (Farbe) auf Nutzerwunsch freigegeben (2026-11-30), Entfernen nur mit Rückfrage, nicht für aktives Gerät
-- `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ (`0x0104 0D bass treble`) ist bei AIR+ 3 unzuverlässig (Hersteller-App schickt BT-Geräten nur 1 Byte) → auf Nutzerwunsch (2026-12-02) trotzdem immer angeboten, mit Bogenreglern wie Hersteller-App (`ui/SoundDial.kt`) und Hinweis „experimentell“, wenn `0D` nicht in der Liste; Zurücklesen zeigt, ob übernommen
+- `0x0122` (DEVICE_TEST, „Custom EQ“-Debugseite) bleibt gesperrt; eigener EQ (`0x0104 0D bass treble`) geht bei AIR+ 3 (Zurücklesen bestätigt 2026-12-06, Hersteller-App schickt AIR+ 3 auch 3 Byte; Hörwirkung offen) → auf Nutzerwunsch (2026-12-02) trotzdem immer angeboten, mit Bogenreglern wie Hersteller-App (`ui/SoundDial.kt`) und Hinweis „experimentell“, wenn `0D` nicht in der Liste; Zurücklesen zeigt, ob übernommen
 - ANC „Auto“ `07` als 4. Klangmodus (S25: angenommen + zurückgemeldet; Wirkung nicht gehört)
 - Emulator `airctl_test` eingerichtet (2026-12-01, SDK unter `Projects/android-sdk`); Aufzeichnung bleibt lokal, enthält Namen/MACs/Seriennummer
 - Anzeige (Redesign): Auswahl sofort zeigen (`UiState.wanted`), Zurücklesen bestätigt, sonst springt sie zurück + Hinweis „nicht übernommen“; ANC-Vergleich außerhalb Modus ANC nur über Modus (Transparenz meldet Stärke 0, Auto 100)
