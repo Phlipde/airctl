@@ -12,5 +12,4 @@
     <string name="eq_desc_bass">More punch in the bass</string>
     <string name="eq_desc_vocal">More treble for clear vocals</string>
     <string name="eq_desc_custom">Set bass and treble yourself</string>
-    <string name="eq_custom_unlisted">Experimental: these earbuds do not list a custom sound and may ignore it</string>
 </resources>

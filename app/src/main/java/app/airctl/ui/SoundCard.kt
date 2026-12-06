@@ -81,7 +81,6 @@ internal fun EqualizerDial(e: EarbudState, enabled: Boolean, onCustom: (Int, Int
     )
     Column(Modifier.fillMaxWidth()) {
         if (e.eqPreset != Codes.EQ_CUSTOM) HintText(stringResource(R.string.home_eq_switches))
-        if (e.eqPresets.isNotEmpty() && Codes.EQ_CUSTOM !in e.eqPresets) HintText(stringResource(R.string.eq_custom_unlisted))
     }
 }
 

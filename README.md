@@ -20,7 +20,7 @@ owner and are only used to say which earbuds this app works with.
 ## Features
 
 - Noise control: ANC with strength, transparency, sport and auto mode
-- Sound: presets and a bass/treble dial (custom EQ is experimental on the AIR+ 3)
+- Sound: presets and a bass/treble dial
 - Touch controls for both earbuds
 - Multipoint: see the paired devices, switch the active one, names, types and case LED colours
 - Battery: earbuds and case, history chart, discharge rate and battery ageing over time
@@ -46,8 +46,8 @@ still come from the earbuds' Bluetooth broadcasts.
   battery; turn it off in Settings › App settings if you only want the app while it is open.
 - **Multipoint**: the earbuds hold two active connections. Switching to a third device replaces the one that is
   not playing. Some laptops (seen with Windows) do not accept the incoming connection; connect from the laptop then.
-- **Custom sound**: bass and treble from −3 to +3. The earbuds accept and report it, but they do not list it as a
-  supported preset, so the app marks it as experimental.
+- **Custom sound**: bass and treble from −3 to +3. The earbuds keep the levels while another preset is active, so
+  switching back to Custom restores them.
 
 Tested on a Samsung Galaxy S25 (Android 17) with AIR+ 3 firmware 277 (case 60). Other phones and
 firmware versions should work; reports are welcome.
