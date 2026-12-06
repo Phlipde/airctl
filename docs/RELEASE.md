@@ -39,4 +39,4 @@ The workflow `CI` builds and tests every push to `main` and every pull request, 
 ## Installing over the debug build
 
 Debug and release builds share the package `app.airctl` but not the key: uninstall the debug build first
-(`adb -s RFCY3005MWE uninstall app.airctl`, app data is lost) or keep using debug builds on the test phone.
+(`adb -s <serial> uninstall app.airctl`, app data is lost) or keep using debug builds on the test phone.

@@ -19,7 +19,7 @@ Protokoll: `docs/PROTOCOL.md` (jede Aussage mit Status). Fortschritt/Plan: `docs
 ### Commands
 
 - `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"; ./gradlew -q assembleDebug testDebugUnitTest` -- Build + Unit-Tests (Git Bash)
-- `adb -s RFCY3005MWE install -r --user 0 app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25; immer `--user 0`, sonst landet die App auch im Dual-App-Profil (Nutzerwunsch 2026-12-02). Starten: `am start -n app.airctl/app.airctl.MainActivity`, `run-as app.airctl`; vorher die alte App `app.airctl` stoppen (nur eine kann verbunden sein)
+- `adb -s <serial> install -r --user 0 app/build/outputs/apk/debug/app-debug.apk` -- auf Galaxy S25; immer `--user 0`, sonst landet die App auch im Dual-App-Profil (Nutzerwunsch 2026-12-02). Starten: `am start -n app.airctl/app.airctl.MainActivity`, `run-as app.airctl`; vorher die alte App `app.airctl` stoppen (nur eine kann verbunden sein)
 - `git tag vX.Y.Z && git push origin vX.Y.Z` -- Release: GitHub Actions baut signierte R8-APK + Release (Repo `Phlipde/airctl`, privat; Schlüssel außerhalb des Repos, siehe `docs/RELEASE.md`); nie lokal gebaute Release-APK weitergeben (enthält Herstellerbilder)
 - `adb shell uiautomator dump //sdcard/ui.xml; adb exec-out cat //sdcard/ui.xml` -- UI per adb lesen (doppelter Slash in Git Bash)
 - `"$SDK/build-tools/*/aapt2.exe" dump xmltree <apk> --file res/...` -- prüfen, welche Ressource im APK gelandet ist
