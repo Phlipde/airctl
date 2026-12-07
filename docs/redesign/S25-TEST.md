@@ -12,7 +12,7 @@ Abgehakt = am 2026-12-04 am S25 geprüft.
 - [x] ANC-Stärke: Wert bleibt stehen (50 %)
 - [ ] ANC-Stärke: hörbar anders?
 - [x] Klang-Presets umschalten: bleiben stehen
-- [x] Equalizer ziehen: die Earbuds lehnen den eigenen Klang ab, der Regler springt zurück und ein Hinweis kommt
+- [x] Equalizer ziehen: Earbuds übernehmen den eigenen Klang (zurückgelesen, hörbar, 2026-12-06)
 - [ ] Zweites Gerät verbinden
 - [ ] Buds ins Case, Deckel zu: Seite zeigt „Verbinden“ und „Zuletzt gesehen“
 
