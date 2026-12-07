@@ -31,8 +31,8 @@ Abgehakt = am 2026-12-04 am S25 geprüft.
 ## Einstellungen
 
 - [x] Touch-Geste ändern, dann „Rückgängig“
-- [ ] Gerät umbenennen (nur in der App)
-- [ ] Über: 7× auf die Version tippen öffnet die Diagnose
+- [x] Gerät umbenennen (nur in der App) – 2026-12-07: Tastatur verdeckte Feld und „Speichern“, behoben (Sheet ganz offen, über der Tastatur, „Fertig“ speichert)
+- [ ] Über: 7× auf die Version tippen öffnet die Diagnose (2026-12-07: war schon freigeschaltet, Konsole öffnet; Freischalten selbst nicht neu geprüft)
 - [ ] Schnelleinstellungs-Kachel lange drücken, Widget der neuen App hinzufügen
 
 ## Akkuverlauf übernehmen
@@ -45,4 +45,6 @@ Danach Geräuschmodus, Klang und Gesten wieder so einstellen wie vorher.
 
 - [x] Update über die alte App: Akkuverlauf bleibt
 - [x] Getrennt: letzte Akkustände groß und gedämpft
-- [ ] Regel „Beim Verbinden → ANC Min“ aus Transparenz: ANC-Stärke steht danach auf Min
+- [x] Regel „Beim Verbinden → ANC Min“ aus Transparenz: ANC-Stärke steht danach auf Min (2026-12-07)
+- [ ] Libratone-App installiert + Verbinden scheitert: Knopf „Libratone-App beenden“ öffnet deren App-Info
+- [ ] Eigener Klang: bleibt bei Moduswechsel und Neuverbinden (2026-12-07); einmal von selbst auf `00 00 00` gefallen – Buds ins Case/Deckel zu als Ursache prüfen

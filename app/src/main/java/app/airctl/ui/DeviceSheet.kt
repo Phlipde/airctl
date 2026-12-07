@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -50,10 +55,11 @@ internal fun DeviceSheet(
     onRemove: () -> Unit,
     onMeta: (DeviceMeta) -> Unit,
     onDismiss: () -> Unit,
-) = ModalBottomSheet(onDismissRequest = onDismiss) {
+) = ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
     var removing by remember { mutableStateOf(false) }
     val res = LocalResources.current
-    Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
+    // Expanded and above the keyboard, or the keyboard covers the name field and Save (S25 2026-12-07)
+    Column(Modifier.imePadding().padding(horizontal = 24.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
         Text(meta.alias ?: d.name, style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.device_ui_bt_name, d.name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -107,9 +113,14 @@ internal fun DeviceSheet(
 @Composable
 internal fun AliasField(mac: String, meta: DeviceMeta, placeholder: String, onMeta: (DeviceMeta) -> Unit) {
     var alias by remember(mac) { mutableStateOf(meta.alias.orEmpty()) }
+    val save = { onMeta(meta.copy(alias = alias.trim().ifEmpty { null })) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(alias, { alias = it.take(40) }, singleLine = true, placeholder = { Text(placeholder) }, modifier = Modifier.weight(1f))
-        TextButton(onClick = { onMeta(meta.copy(alias = alias.trim().ifEmpty { null })) }, enabled = alias.trim() != meta.alias.orEmpty()) {
+        OutlinedTextField(
+            alias, { alias = it.take(40) }, singleLine = true, placeholder = { Text(placeholder) }, modifier = Modifier.weight(1f),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { save() }),
+        )
+        TextButton(onClick = save, enabled = alias.trim() != meta.alias.orEmpty()) {
             Text(stringResource(R.string.device_ui_save))
         }
     }

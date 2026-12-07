@@ -6,6 +6,7 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.provider.Settings
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -176,8 +177,15 @@ private fun Connect(state: UiState, vm: Earbuds, modifier: Modifier) {
             if (state.busy) LoadingIndicator(Modifier.padding(end = 12.dp).size(32.dp), color = MaterialTheme.colorScheme.onPrimary)
             Text(stringResource(if (state.busy) R.string.link_connecting else label), style = MaterialTheme.typography.titleMedium)
         }
+        // The official app takes the control connection; its app info page has "Force stop"
+        val libratone = remember { runCatching { ctx.packageManager.getPackageInfo(LIBRATONE, 0) }.isSuccess }
+        if (failed && libratone) TextButton(onClick = {
+            ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", LIBRATONE, null)))
+        }) { Text(stringResource(R.string.home_stop_libratone)) }
     }
 }
+
+private const val LIBRATONE = "com.libratone"
 
 /** Android alone opens the audio connection; without it the app works, but music plays elsewhere. */
 @Composable

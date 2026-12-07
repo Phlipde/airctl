@@ -16,6 +16,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Only to offer stopping the official app when it holds the earbuds' control connection -->
+    <queries>
+        <package android:name="com.libratone" />
+    </queries>
+
     <application
         android:name=".AirApp"
         android:allowBackup="false"

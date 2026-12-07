@@ -259,8 +259,8 @@ class Earbuds(internal val app: Application) {
             // still report the old value 200 ms later (S25 2026-12-01: ANC read back one step behind), so ask once more
             if (expect(e).forCompare() != e.forCompare()) {
                 if (retried.add(p.v2)) awaitReadBack(p.v2, expect, 1_000)
-                else _state.update { it.copy(error = app.getString(R.string.err_not_applied)) }
-            } else retried.remove(p.v2)
+                else if (!resend(p.v2, expect)) _state.update { it.copy(error = app.getString(R.string.err_not_applied)) }
+            } else { retried.remove(p.v2); resent.remove(p.v2) }
         }
         runRules(e)
         val case = e.case
@@ -297,11 +297,26 @@ class Earbuds(internal val app: Application) {
         }
         sendFrame(cmd.first, cmd.second, "UI")
         retried.remove(back)
+        resent.remove(back)
+        sent[back] = cmd
         awaitReadBack(back, update, 200)
     }
 
     /** Read-backs that already got their one second chance. */
     private val retried = ConcurrentHashMap.newKeySet<Int>()
+
+    /** Last command per read-back, and the ones already sent a second time. */
+    private val sent = ConcurrentHashMap<Int, Pair<Int, ByteArray>>()
+    private val resent = ConcurrentHashMap.newKeySet<Int>()
+
+    /** Sends a refused or unanswered command once more (user wish 2026-12-07); false when that was done already. */
+    private fun resend(back: Int, expect: (EarbudState) -> EarbudState): Boolean {
+        val cmd = sent[back] ?: return false
+        if (!link.isOpen || !resent.add(back)) return false
+        sendFrame(cmd.first, cmd.second, "Erneut")
+        awaitReadBack(back, expect, 200)
+        return true
+    }
 
     private fun awaitReadBack(back: Int, expect: (EarbudState) -> EarbudState, after: Long) {
         readBacks.remove(back)?.first?.cancel()
@@ -312,6 +327,7 @@ class Earbuds(internal val app: Application) {
             delay(3_000)
             readBacks.remove(back)
             retried.remove(back)
+            if (resend(back, expect)) return@launch
             _state.update {
                 it.copy(pending = it.pending - back, error = if (link.isOpen) app.getString(R.string.err_not_confirmed) else it.error)
             }
